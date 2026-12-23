@@ -5,13 +5,17 @@ import type { ReactNode } from 'react';
 import App from './App';
 
 const auth = vi.hoisted(() => ({ user: null as null | { _id: string }, loading: false }));
+const statusProps = vi.hoisted(() => ({ enabled: undefined as boolean | undefined }));
 
 vi.mock('@/context/AuthContext', () => ({
   AuthProvider: ({ children }: { children: ReactNode }) => children,
   useAuth: () => auth
 }));
 vi.mock('@/context/StatusContext', () => ({
-  StatusProvider: ({ children }: { children: ReactNode }) => children
+  StatusProvider: ({ children, enabled }: { children: ReactNode; enabled?: boolean }) => {
+    statusProps.enabled = enabled;
+    return children;
+  }
 }));
 vi.mock('@/context/AgentsContext', () => ({
   AgentsProvider: ({ children }: { children: ReactNode }) => children
@@ -35,24 +39,28 @@ const visit = (path: string) =>
 beforeEach(() => {
   auth.user = null;
   auth.loading = false;
+  statusProps.enabled = undefined;
 });
 afterEach(cleanup);
 
-it('shows the landing page at the root to signed-out visitors', () => {
+it('shows the landing page at the root to signed-out visitors without polling status', () => {
   visit('/');
   expect(screen.getByText('Landing page')).toBeTruthy();
+  expect(statusProps.enabled).toBe(false);
 });
 
-it('still asks signed-out visitors to sign in for private pages', () => {
+it('still asks signed-out visitors to sign in for private pages', async () => {
   visit('/expenses');
-  expect(screen.getByText('login page')).toBeTruthy();
+  expect(await screen.findByText('login page')).toBeTruthy();
+  expect(statusProps.enabled).toBe(true);
 });
 
-it('keeps the dashboard at the root for signed-in users', () => {
+it('keeps the dashboard at the root for signed-in users', async () => {
   auth.user = { _id: 'user' };
   visit('/');
-  expect(screen.getByText('Dashboard')).toBeTruthy();
+  expect(await screen.findByText('Dashboard')).toBeTruthy();
   expect(screen.queryByText('Landing page')).toBeNull();
+  expect(statusProps.enabled).toBe(true);
 });
 
 it('waits for the session check before choosing a page', () => {

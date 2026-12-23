@@ -50,6 +50,7 @@ it('explains the app to signed-out visitors and points to sign up and sign in', 
   }
   expect(screen.getByRole('heading', { name: 'How it works' })).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'What you can track in MeSarva' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Common questions' })).toBeTruthy();
   expect(container.textContent).not.toMatch(/[\u2013\u2014]/);
 
   fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));

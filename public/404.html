@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found | MeSarva</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/mesarva-favicon.svg" />
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        margin: auto;
+        max-width: 38rem;
+        padding: clamp(1.5rem, 6vw, 4rem) clamp(1.25rem, 5vw, 2rem);
+        font: 1.05rem/1.6 system-ui, sans-serif;
+        background: light-dark(#faf9f3, #0c1f1c);
+        color: light-dark(#102f2a, #fff8ec);
+      }
+      a { color: light-dark(#10574c, #93e1be); font-weight: 600; text-underline-offset: .25em; }
+      img { display: block; }
+      h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); letter-spacing: -.04em; line-height: 1.15; margin: 1.2em 0 .4em; }
+      p { margin: 0 0 1.25rem; }
+      nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/" aria-label="MeSarva home">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="/brand/mesarva-reverse.svg" />
+          <img src="/brand/mesarva.svg" width="156" height="39" alt="MeSarva" />
+        </picture>
+      </a>
+    </header>
+    <main>
+      <h1>This page does not exist</h1>
+      <p>The link may be outdated or mistyped. You can head back to the MeSarva home page or sign in to your space.</p>
+      <nav aria-label="Recovery">
+        <a href="/">Go to MeSarva home</a>
+        <a href="/login">Sign in</a>
+      </nav>
+    </main>
+  </body>
+</html>

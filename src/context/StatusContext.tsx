@@ -33,7 +33,13 @@ interface StatusValue {
 
 const StatusContext = createContext<StatusValue | null>(null);
 
-export function StatusProvider({ children }: { children: ReactNode }) {
+export function StatusProvider({
+  children,
+  enabled = true
+}: {
+  children: ReactNode;
+  enabled?: boolean;
+}) {
   const [status, setStatus] = useState<AppStatus>(UNKNOWN);
   const [offline, setOffline] = useState(false);
 
@@ -52,6 +58,8 @@ export function StatusProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
+
     void refresh();
 
     // Only poll while the tab is actually being looked at. A background tab
@@ -71,7 +79,7 @@ export function StatusProvider({ children }: { children: ReactNode }) {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [refresh]);
+  }, [enabled, refresh]);
 
   const value = useMemo(() => ({ status, offline, refresh }), [status, offline, refresh]);
 

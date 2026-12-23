@@ -24,6 +24,29 @@ const features = [
   { icon: UploadIcon, title: 'Bills and statements', text: 'Upload a bill or bank statement. Review the entries and choose which ones to save.' }
 ];
 
+export const LANDING_FAQS = [
+  {
+    q: 'Can I log expenses and meals in Hinglish or by voice?',
+    a: 'Yes. Speak or type naturally in English, Hinglish or a mix of both, such as "Dinner mein paneer aur 2 roti khayi, ₹180 lage." One message can record both a meal and an expense.'
+  },
+  {
+    q: 'Does MeSarva estimate calories and protein for Indian meals?',
+    a: 'Yes. Everyday Indian home food and restaurant dishes are logged with estimated calories, protein, carbs and fat against daily targets worked out from your body profile.'
+  },
+  {
+    q: 'Can I import bank statements or bills instead of typing?',
+    a: 'Yes. Upload a bank statement PDF or CSV, or a photo of a bill. MeSarva reads the entries and lets you review and choose which rows to save.'
+  },
+  {
+    q: 'Can I use my own AI API key?',
+    a: 'Yes. You can connect your own key in Settings from supported providers including Google Gemini, OpenAI, Anthropic Claude, Groq, OpenRouter and DeepSeek.'
+  },
+  {
+    q: 'Is MeSarva the same app as SaarthiOS?',
+    a: 'Yes. MeSarva was previously called SaarthiOS. Your existing account, sign-in details and saved records continue to work on mesarva.com.'
+  }
+];
+
 export function LandingPage() {
   return <LandingPageView {...useTheme()} />;
 }
@@ -132,6 +155,8 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
 
         <Privacy />
 
+        <Faq />
+
         <section aria-labelledby="start-title" className="landing-width py-16 text-center sm:py-24">
           <h2 id="start-title" className="landing-title">What did you do today?</h2>
           <p className="mt-4 leading-relaxed text-ink/75 sm:text-lg">Start with lunch, your commute or a few pages of a book.</p>
@@ -184,6 +209,27 @@ function Privacy() {
           <a href="/privacy.html" className="mt-5 inline-flex items-center gap-1 rounded py-2 font-semibold text-brand-700 underline underline-offset-4">
             Who can access my data? <ChevronRightIcon className="h-4 w-4 shrink-0" />
           </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Faq() {
+  return (
+    <section id="faq" aria-labelledby="faq-title" className="landing-width pt-14 sm:pt-20">
+      <div className="mx-auto max-w-3xl">
+        <h2 id="faq-title" className="landing-title">Common questions</h2>
+        <div className="mt-6 divide-y divide-line border-y border-line">
+          {LANDING_FAQS.map(({ q, a }) => (
+            <details key={q} className="group py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink sm:text-base">
+                <span>{q}</span>
+                <ChevronDownIcon className="h-4 w-4 shrink-0 text-ink/60 transition group-open:rotate-180" />
+              </summary>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink/75 sm:text-base">{a}</p>
+            </details>
+          ))}
         </div>
       </div>
     </section>
