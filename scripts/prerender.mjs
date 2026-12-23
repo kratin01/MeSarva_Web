@@ -44,7 +44,7 @@ const schema = {
       name: 'MeSarva',
       alternateName: 'SaarthiOS',
       url: home,
-      image: home + 'icon-512.png?v=ms',
+      image: home + 'icon-512.png?v=ms2',
       applicationCategory: 'LifestyleApplication',
       operatingSystem: 'Web browser',
       inLanguage: ['en', 'hi-Latn'],

@@ -1,6 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 420" role="img" aria-label="MeSarva">
-<g transform="translate(16 16) scale(1)">
-<path fill="#93E1BE" d="M0 304V138C0 60 60 0 134 0C173 0 205 16 225 47C246 16 280 0 320 0C392 0 448 55 448 127C448 188 413 224 353 237C316 245 268 251 228 263C200 271 181 282 181 298C181 312 196 320 219 320C252 320 302 302 356 287C371 283 381 280 394 280C418 280 432 295 432 318V382C432 387 428 389 424 386L382 360C369 352 358 351 343 356C296 370 249 386 211 386C145 386 106 355 106 303C106 233 182 208 262 190L331 176C363 170 379 154 379 127C379 96 353 71 321 71C286 71 259 98 259 136V174C232 180 208 186 187 194V135C187 98 164 71 131 71C96 71 69 100 69 138V304C69 314 62 321 52 321H17C7 321 0 314 0 304Z"/>
-<circle fill="#FFA563" cx="320" cy="126" r="23"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 420" fill="none" role="img" aria-label="MeSarva">
+<defs>
+<linearGradient id="mmd-m" x1="32" y1="10" x2="32" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#CCF5E2"/><stop offset="100%" stop-color="#59B594"/></linearGradient>
+<linearGradient id="mmd-s" x1="12" y1="20" x2="52" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#8AD9B8"/><stop offset="100%" stop-color="#35806B"/></linearGradient>
+<linearGradient id="mmd-d" x1="29" y1="27" x2="35" y2="37" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F5D2A8"/><stop offset="100%" stop-color="#D69B63"/></linearGradient>
+</defs>
+<g transform="translate(-32 -67) scale(8.5)">
+<path d="M31.5 47.5C20 47.5 11.2 40.4 9.5 28.5C19.8 27.6 28.6 34.4 31.5 47.5Z" fill="url(#mmd-s)" opacity="0.72"/>
+<path d="M32.5 47.5C44 47.5 52.8 40.4 54.5 28.5C44.2 27.6 35.4 34.4 32.5 47.5Z" fill="url(#mmd-s)" opacity="0.72"/>
+<path d="M31.8 47.5C22.4 43.2 17.5 32.2 18.8 18.8C27.5 22.8 32.6 33.4 31.8 47.5Z" fill="url(#mmd-m)" opacity="0.58"/>
+<path d="M32.2 47.5C41.6 43.2 46.5 32.2 45.2 18.8C36.5 22.8 31.4 33.4 32.2 47.5Z" fill="url(#mmd-m)" opacity="0.58"/>
+<path d="M32 10.5C39.2 19.6 41.2 33.4 32 47.8C22.8 33.4 24.8 19.6 32 10.5Z" fill="url(#mmd-m)" opacity="0.92"/>
+<circle cx="32" cy="33.5" r="3.8" fill="url(#mmd-d)"/>
+<path d="M18 53.5H46" stroke="#6FB89B" stroke-width="2.4" stroke-linecap="round" opacity="0.55"/>
 </g>
 </svg>
