@@ -36,6 +36,13 @@ export const ChatIcon = (p: Props) => (
   </Svg>
 );
 
+export const ShieldCheckIcon = (p: Props) => (
+  <Svg {...p}>
+    <path d="M12 2.5c2.4 1.8 5 2.9 8 3.5v5c0 5-3.4 8.4-8 10.5C7.4 19.4 4 16 4 11V6c3-.6 5.6-1.7 8-3.5Z" />
+    <path d="m8.5 11.8 2.4 2.4 4.8-5" />
+  </Svg>
+);
+
 export const WalletIcon = (p: Props) => (
   <Svg {...p}>
     <path d="M3 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2" />

@@ -5,10 +5,12 @@ import { useTheme } from '@/context/ThemeContext';
 import {
   ChatIcon,
   CheckIcon,
+  ChevronRightIcon,
   LeafIcon,
   MicIcon,
   MoonIcon,
   RepeatIcon,
+  ShieldCheckIcon,
   SparkIcon,
   SunIcon,
   TrendIcon,
@@ -140,6 +142,14 @@ export function LandingPage() {
                 I already have an account
               </Link>
             </div>
+            <a
+              href="#privacy"
+              className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium text-brand-700 hover:bg-brand-50 focus-visible:outline-brand-500 sm:text-sm"
+            >
+              <ShieldCheckIcon className="h-4 w-4 shrink-0" />
+              Your personal records are encrypted at rest
+              <ChevronRightIcon className="h-3.5 w-3.5 shrink-0" />
+            </a>
           </div>
 
           <div id="sample-entry" hidden={!showExample}>
@@ -197,24 +207,48 @@ export function LandingPage() {
           </ul>
         </section>
 
-        <section aria-labelledby="trust-title" className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
-          <div className="card grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-2 lg:items-center">
-            <div>
-              <h2 id="trust-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        <section id="privacy" aria-labelledby="privacy-title" className="mx-auto w-full max-w-6xl scroll-mt-6 px-4 pb-16 sm:px-6">
+          <div className="card grid grid-cols-1 overflow-hidden lg:grid-cols-2">
+            <div className="bg-brand-50 p-6 text-brand-900 sm:p-8">
+              <ShieldCheckIcon className="mb-4 h-7 w-7 text-brand-700" />
+              <h2 id="privacy-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                How we protect your data
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-brand-800">
+                SaarthiOS encrypts your chats, expenses, investments, meals and tracker entries
+                with AES-256-GCM before saving them. We keep the key separate from the database.
+              </p>
+              <details className="mt-4 text-sm leading-relaxed">
+                <summary className="w-fit cursor-pointer rounded py-1 font-semibold hover:underline">
+                  Who can read my data?
+                </summary>
+                <div className="mt-2 space-y-3 text-brand-800">
+                  <p>
+                    The server decrypts your records to show your dashboards and answer questions.
+                    AI features can share relevant details with your configured AI provider.
+                  </p>
+                  <p>
+                    Record IDs, timestamps and activity counts remain visible in storage.
+                    The admin dashboard shows account details and usage, but keeps your chats
+                    and entries private. Authorised operators can review individual records
+                    for security investigations using a tool that logs each request.
+                  </p>
+                </div>
+              </details>
+            </div>
+            <div className="p-6 sm:p-8">
+              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
                 Careful with your numbers
               </h2>
-              <p className="mt-3 text-muted">
-                The assistant suggests and the app checks everything before it is saved.
-              </p>
+              <ul className="mt-5 space-y-3">
+                {PROMISES.map((promise) => (
+                  <li key={promise} className="flex gap-3 text-sm">
+                    <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-health" />
+                    {promise}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="space-y-3">
-              {PROMISES.map((promise) => (
-                <li key={promise} className="flex gap-3 text-sm">
-                  <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-health" />
-                  {promise}
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 
@@ -245,6 +279,9 @@ export function LandingPage() {
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-muted sm:px-6">
           <p>© {new Date().getFullYear()} SaarthiOS</p>
           <nav aria-label="Footer" className="flex gap-4">
+            <a href="#privacy" className="hover:text-ink">
+              Data protection
+            </a>
             <Link to="/login" className="hover:text-ink">
               Sign in
             </Link>

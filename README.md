@@ -1,14 +1,24 @@
 # SaarthiOS Web
 
-SaarthiOS is a small personal app for the everyday things that are easy to lose track of: what you
-spent, what you ate, and what you put away.
-
-The idea is simple. Instead of filling forms or keeping a spreadsheet alive, you just say what
-happened and the app files it for you.
+Track your spending, meals, investments and habits in one chat. Tell SaarthiOS what happened
+and it updates your records and dashboards.
 
 **Live at [saarthios.space](https://saarthios.space)**
 
 This is the web app. The API lives in [SaarthiOS](https://github.com/kratin01/SaarthiOS).
+
+## Your personal records are encrypted at rest
+
+SaarthiOS encrypts your chats, expenses, investments, meals, custom trackers and account
+details with **AES-256-GCM** before saving them. The key stays on the server, separate
+from the database and the web app.
+
+The server decrypts records to display your dashboards and answer questions. AI features
+may send relevant details to your configured provider. IDs, timestamps and activity counts
+remain visible in storage. The admin dashboard shows account details and usage. Authorised
+operators can review individual records through an audited investigation tool.
+
+[Read about storage and access](https://github.com/kratin01/SaarthiOS/blob/main/STORAGE.md)
 
 ---
 

@@ -9,6 +9,22 @@ vi.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ theme: 'light', to
 
 afterEach(cleanup);
 
+it('links to the encryption details and explains how records can be accessed', () => {
+  const { container } = render(<MemoryRouter><LandingPage /></MemoryRouter>);
+  const link = screen.getByRole('link', { name: 'Your personal records are encrypted at rest' });
+  const privacy = screen.getByRole('region', { name: 'How we protect your data' });
+  expect(link.getAttribute('href')).toBe('#' + privacy.id);
+  expect(screen.getByRole('link', { name: 'Data protection' }).getAttribute('href')).toBe('#' + privacy.id);
+  expect(privacy.textContent).toContain('AES-256-GCM');
+  const summary = screen.getByText('Who can read my data?');
+  fireEvent.click(summary);
+  expect(summary.closest('details')?.open).toBe(true);
+  expect(privacy.textContent).toContain('server decrypts');
+  expect(privacy.textContent).toContain('AI provider');
+  expect(privacy.textContent).toContain('security investigations');
+  expect(container.textContent).not.toMatch(/end.to.end encrypted|totally encrypted|only you can read/i);
+});
+
 it('explains the app to signed-out visitors and points to sign up and sign in', () => {
   const { container } = render(
     <MemoryRouter>
