@@ -10,7 +10,7 @@ them in the same chat. MeSarva was previously called SaarthiOS.
 
 [Try the examples](https://mesarva.com/) · [Watch the 34-second demo](https://mesarva.com/#demo) · [How we protect your data](https://mesarva.com/#privacy)
 
-This is the web app. The API lives in [SaarthiOS](https://github.com/kratin01/SaarthiOS).
+This is the web app. The API lives in [MeSarva](https://github.com/kratin01/MeSarva).
 
 ## Your personal records are encrypted at rest
 
@@ -23,7 +23,7 @@ may send relevant details to your configured provider. IDs, timestamps and activ
 remain visible in storage. The admin dashboard shows account details and usage. Authorised
 operators can review individual records through an audited investigation tool.
 
-[Read about storage and access](https://github.com/kratin01/SaarthiOS/blob/main/STORAGE.md)
+[Read about storage and access](https://github.com/kratin01/MeSarva/blob/main/STORAGE.md)
 
 ---
 
@@ -193,8 +193,8 @@ drawer below 1024px.
 Contributions are very welcome, whether that is a bug report, a rough idea, or a pull request.
 
 ```bash
-git clone https://github.com/kratin01/SaarthiOS_Web.git
-cd SaarthiOS_Web && npm install
+git clone https://github.com/kratin01/MeSarva_Web.git
+cd MeSarva_Web && npm install
 npm run dev     # needs the API running on :5000
 ```
 
