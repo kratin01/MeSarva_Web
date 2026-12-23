@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="How MeSarva protects your saved chats and entries, who can access them and how AI features use them." />
+    <title>Who can access my data? | MeSarva</title>
+    <link rel="icon" type="image/svg+xml" href="/brand/mesarva-favicon.svg" />
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        margin: auto;
+        max-width: 41rem;
+        padding: clamp(1.25rem, 5vw, 3rem);
+        font: 1.05rem/1.6 system-ui, sans-serif;
+        background: light-dark(#faf9f3, #0c1f1c);
+        color: light-dark(#102f2a, #fff8ec);
+      }
+      a { color: light-dark(#10574c, #93e1be); font-weight: 600; text-underline-offset: .25em; }
+      img { display: block; }
+      h1, h2 { line-height: 1.15; text-wrap: balance; }
+      h1 { font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -.05em; margin: 1em 0 .4em; }
+      h2 { font-size: 1.2rem; letter-spacing: -.02em; margin: 1.4em 0 .25em; }
+      p { margin: 0; }
+      footer { margin-top: 2rem; border-top: 1px solid light-dark(#c5d7cc, #39554d); padding-top: 1.25rem; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/" aria-label="MeSarva home">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="/brand/mesarva-reverse.svg" />
+          <img src="/brand/mesarva.svg" width="156" height="39" alt="MeSarva" />
+        </picture>
+      </a>
+    </header>
+    <main>
+      <h1>Who can access my data?</h1>
+      <p>Other users can’t see your chats or entries. MeSarva reads the records it needs to show your dashboards and answer your questions.</p>
+      <h2>What can admins see?</h2>
+      <p>The admin dashboard shows account details and usage. It doesn’t show your messages or personal entries.</p>
+      <h2>What happens during a security review?</h2>
+      <p>Authorised staff can review individual records for security investigations. The review tool logs each request.</p>
+      <h2>What does the AI see?</h2>
+      <p>When you use AI features, the AI provider may receive your message and relevant details from your records.</p>
+      <h2>How are my records stored?</h2>
+      <p>We encrypt your chats and entries with AES-256-GCM and store the key separately. A copy of the database alone can’t reveal their contents. Record IDs, timestamps and activity counts remain visible.</p>
+    </main>
+    <footer><a href="/#privacy">Back to MeSarva</a></footer>
+  </body>
+</html>

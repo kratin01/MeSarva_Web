@@ -16,18 +16,19 @@ it('links to the encryption details and explains how records can be accessed', (
   expect(link.getAttribute('href')).toBe('#' + privacy.id);
   expect(screen.getByRole('link', { name: 'Data protection' }).getAttribute('href')).toBe('#' + privacy.id);
   expect(privacy.textContent).toContain('Other users can’t see your records');
-  expect(privacy.textContent).toContain('separate key');
-  expect(privacy.textContent).toContain('AES-256-GCM');
-  const summary = screen.getByText('Who can read my data?');
-  fireEvent.click(summary);
-  expect(summary.closest('details')?.open).toBe(true);
-  expect(privacy.textContent).toContain('MeSarva unlocks');
-  expect(privacy.textContent).toContain('logs each request');
   expect(privacy.textContent).toContain('before saving them');
-  expect(privacy.textContent).toContain('hides your chats and entries');
-  expect(privacy.textContent).toContain('AI provider');
-  expect(privacy.textContent).toContain('security investigations');
-  expect(container.textContent).not.toMatch(/end.to.end encrypted|totally encrypted|only you can read/i);
+  expect(privacy.textContent).toContain('stay off the admin dashboard');
+  expect(privacy.textContent).toContain('encryption key separate');
+  expect(privacy.textContent).not.toMatch(/AES-256-GCM|security investigations|AI provider/);
+  const access = screen.getByRole('link', { name: 'Who can access my data?' });
+  expect(access.getAttribute('href')).toBe('/privacy.html');
+  const guide = readFileSync('public/privacy.html', 'utf8');
+  expect(guide).toContain('security investigations');
+  expect(guide).toContain('logs each request');
+  expect(guide).toContain('AI provider may receive');
+  expect(guide).toContain('AES-256-GCM');
+  expect(guide).toContain('href="/#privacy"');
+  expect(container.textContent + guide).not.toMatch(/end.to.end encrypted|totally encrypted|only you can read/i);
 });
 
 it('explains the app to signed-out visitors and points to sign up and sign in', () => {

@@ -22,20 +22,10 @@ This is the web app. The API lives in [MeSarva](https://github.com/kratin01/MeSa
 ## How we protect your data
 
 MeSarva encrypts your chats, expenses, investments, meals, tracker entries and account
-details before saving them. Even with a copy of the database, someone would need the
-separate key to read your entries.
+details before saving them. Other users can’t see your records. Your chats and entries
+stay off the admin dashboard.
 
-- **Other users** can’t see your records. The admin dashboard shows account details and
-  usage, but hides chats and entries.
-- **MeSarva** unlocks records to show your dashboards and answer questions. AI features may
-  send your message and relevant details to the configured AI provider.
-- **Authorised staff** can review individual records for security investigations. A
-  separate tool logs each request.
-
-We use AES-256-GCM and keep the key outside MongoDB. Record IDs, timestamps, activity
-counts and some operational details remain visible in storage.
-
-[Read about storage and access](https://github.com/kratin01/MeSarva/blob/main/STORAGE.md)
+[Who can access my data?](https://mesarva.com/privacy.html) · [Read about storage and access](https://github.com/kratin01/MeSarva/blob/main/STORAGE.md)
 
 ---
 

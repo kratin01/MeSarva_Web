@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import {
-  BookIcon, ChatIcon, ChevronDownIcon, ChevronRightIcon, LeafIcon,
+  BookIcon, ChatIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, LeafIcon,
   MicIcon, MoonIcon, RepeatIcon, SendIcon, ShieldCheckIcon, SparkIcon, SunIcon,
   TrendIcon, UploadIcon, WalletIcon
 } from '@/components/ui/Icons';
@@ -155,47 +155,35 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
   );
 }
 
-const privacyQuestions = [
-  {
-    question: 'Who can read my data?',
-    answer: 'The admin dashboard shows account details and usage, but hides your chats and entries. For security investigations, authorised staff can review individual records through a separate tool that logs each request.'
-  },
-  {
-    question: 'What does the AI see?',
-    answer: 'MeSarva unlocks records to show your dashboards and answer questions. When you use AI, we may send your message and relevant details from your records to the AI provider.'
-  },
-  {
-    question: 'How does encryption work?',
-    answer: 'We use AES-256-GCM encryption and keep the key separate from the database. Some details, such as record IDs, dates and activity counts, stay visible.'
-  }
-];
-
 function Privacy() {
   return (
     <section id="privacy" aria-labelledby="privacy-title" className="landing-width scroll-mt-6">
-      <div className="landing-privacy grid grid-cols-1 items-center gap-7 rounded-3xl px-5 py-8 sm:p-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:p-16">
+      <div className="landing-privacy grid grid-cols-1 items-center gap-6 rounded-3xl px-6 py-8 sm:p-12 lg:grid-cols-2 lg:gap-16 lg:p-16">
         <div>
           <div className="landing-lock mb-5 flex h-12 w-12 items-center justify-center rounded-2xl">
             <ShieldCheckIcon className="h-7 w-7" />
           </div>
           <h2 id="privacy-title" className="landing-title">How we protect your data</h2>
-          <p className="mt-5 leading-relaxed sm:text-lg">
+          <p className="mt-4 leading-relaxed text-ink/85 sm:text-lg">
             We encrypt your chats, expenses, investments, meals and tracker entries before saving them.
           </p>
-          <p className="mt-3 leading-relaxed text-ink/80">
-            Other users can’t see your records. Even someone with a copy of the database would need a separate key to read your entries.
-          </p>
         </div>
-        <div className="divide-y divide-brand-200 border-y border-brand-200">
-          {privacyQuestions.map(({ question, answer }) => (
-            <details className="group" key={question}>
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded py-5 font-semibold tracking-tight hover:text-brand-600 sm:text-lg [&::-webkit-details-marker]:hidden">
-                {question}
-                <ChevronDownIcon className="h-5 w-5 shrink-0 text-brand-600 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="pb-5 leading-relaxed text-ink/80">{answer}</p>
-            </details>
-          ))}
+        <div>
+          <ul className="space-y-4 font-medium">
+            {[
+              'Other users can’t see your records.',
+              'Your chats and entries stay off the admin dashboard.',
+              'We keep the encryption key separate from the database.'
+            ].map(point => (
+              <li key={point} className="flex items-start gap-3">
+                <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
+                {point}
+              </li>
+            ))}
+          </ul>
+          <a href="/privacy.html" className="mt-5 inline-flex items-center gap-1 rounded py-2 font-semibold text-brand-700 underline underline-offset-4">
+            Who can access my data? <ChevronRightIcon className="h-4 w-4 shrink-0" />
+          </a>
         </div>
       </div>
     </section>
