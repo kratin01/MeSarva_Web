@@ -62,7 +62,7 @@ export function AdminPage() {
     <Page>
       <PageHeader
         title="Admin"
-        subtitle="How people use SaarthiOS. You see counts and dates, never anyone's chats or entries."
+        subtitle="How people use MeSarva. You see counts and dates, never anyone's chats or entries."
       />
 
       {loading && !data ? (

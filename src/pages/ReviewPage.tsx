@@ -1172,7 +1172,7 @@ function moments(data: MonthReview, money: (value: number) => string): MomentDat
       key: 'assistant',
       icon: ChatIcon,
       accent: ACCENT.brand,
-      label: 'Chats with Saarthi',
+      label: 'Chats with MeSarva',
       value: plural(assistant.messages, 'message'),
       detail: m.viaChatShare !== null
         ? `${m.viaChatShare}% of expenses were logged by chat`
@@ -1315,7 +1315,7 @@ const prefersStill = () =>
 function recapText(data: MonthReview, story: ReviewStory | null, money: (value: number) => string) {
   const m = data.money;
   return [
-    `My ${data.label}${data.isCurrent ? ' so far' : ''} on SaarthiOS${story ? `: ${story.persona}` : ''}`,
+    `My ${data.label}${data.isCurrent ? ' so far' : ''} on MeSarva${story ? `: ${story.persona}` : ''}`,
     story?.headline ?? '',
     `Spent ${money(m.total)} across ${plural(m.transactions, 'transaction')}.`,
     m.longestNoSpend ? `Longest no-spend streak: ${plural(m.longestNoSpend.days, 'day')}.` : '',

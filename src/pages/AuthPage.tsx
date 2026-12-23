@@ -60,10 +60,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         <div className="mb-8 text-center">
           <Link
             reloadDocument to="/"
-            aria-label="SaarthiOS home"
+            aria-label="MeSarva home"
             className="mx-auto mb-4 inline-flex items-center gap-2 rounded-lg text-xl font-semibold text-brand-900"
           >
-            <img src="/saarthios.svg" width="40" height="40" alt="" /> SaarthiOS
+            <img src="/saarthios.svg" width="40" height="40" alt="" /> MeSarva
           </Link>
           <h1 className="text-xl font-semibold tracking-tight text-ink">
             {isRegister ? 'Create your space' : 'Welcome back'}
@@ -71,7 +71,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           <p className="mt-1.5 text-sm text-muted">
             {isRegister
               ? 'One quiet place for your money, meals and investments.'
-              : 'Pick up where you left off.'}
+              : 'Formerly SaarthiOS. Use the same sign-in details.'}
           </p>
         </div>
 
@@ -201,7 +201,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         </p>
         <p className="mt-2 text-center text-sm">
           <Link reloadDocument to="/" className="text-muted hover:text-ink">
-            See what SaarthiOS does
+            See what MeSarva does
           </Link>
         </p>
       </div>

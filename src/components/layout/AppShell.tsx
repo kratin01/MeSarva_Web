@@ -175,7 +175,7 @@ export function AppShell() {
           >
             <MenuIcon />
           </button>
-          <span className="text-sm font-semibold text-ink">{current?.label ?? 'SaarthiOS'}</span>
+          <span className="text-sm font-semibold text-ink">{current?.label ?? 'MeSarva'}</span>
         </header>
 
         <main className="min-w-0 flex-1">
@@ -191,7 +191,7 @@ function Brand() {
     <div className="flex items-center gap-2.5">
       <img src="/saarthios.svg" width="32" height="32" alt="" />
       <div className="leading-tight">
-        <p className="text-sm font-semibold tracking-tight text-ink">SaarthiOS</p>
+        <p className="text-sm font-semibold tracking-tight text-ink">MeSarva</p>
         <p className="text-[11px] text-muted">Your daily journal</p>
       </div>
     </div>

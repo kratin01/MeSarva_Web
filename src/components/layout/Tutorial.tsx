@@ -47,7 +47,7 @@ export function Tutorial() {
       <button type="button" className="btn-quiet w-full justify-start" onClick={() => { setStep(0); setOpen(true); }}>
         <BookIcon className="h-4 w-4 shrink-0" /> Quick tour
       </button>
-      <Modal open={open} title="Welcome to SaarthiOS" closeLabel="Skip tutorial" onClose={() => finish('skipped')}>
+      <Modal open={open} title="Welcome to MeSarva" closeLabel="Skip tutorial" onClose={() => finish('skipped')}>
         <div className="flex items-center justify-between gap-2 text-xs text-muted">
           <span role="status">Step {step + 1} of {STEPS.length}</span>
           <span>Example only</span>

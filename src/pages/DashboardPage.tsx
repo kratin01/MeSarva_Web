@@ -90,7 +90,7 @@ export function DashboardPage() {
           </button>
           <Link to="/chat" className="btn-primary">
             <SparkIcon className="h-4 w-4" />
-            Ask Saarthi
+            Ask MeSarva
           </Link>
         </div>
       }

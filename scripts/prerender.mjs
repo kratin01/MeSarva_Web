@@ -5,16 +5,20 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
-const home = 'https://saarthios.space/';
-const title = 'SaarthiOS | Track expenses, meals and habits in Hinglish or English';
+// mesarva.com is canonical. SITE_ORIGIN=https://saarthios.space only rebuilds the old host for rollback.
+// Never derive URLs from request headers.
+const origin = process.env.SITE_ORIGIN ?? 'https://mesarva.com';
+assert(['https://saarthios.space', 'https://mesarva.com'].includes(origin), 'Unknown SITE_ORIGIN');
+const home = origin + '/';
+const title = 'MeSarva | Track expenses, meals and habits in Hinglish or English';
 const description = 'Log meals and expenses in one message. Build your own trackers and ask about your day in English or Hinglish. Personal records are encrypted at rest.';
 const schema = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'WebSite', name: 'SaarthiOS', url: home },
+    { '@type': 'WebSite', name: 'MeSarva', alternateName: 'SaarthiOS', url: home },
     {
       '@type': 'WebApplication',
-      name: 'SaarthiOS',
+      name: 'MeSarva',
       url: home,
       applicationCategory: 'LifestyleApplication',
       operatingSystem: 'Web browser',
@@ -24,7 +28,7 @@ const schema = {
 };
 
 const shell = await readFile('dist/index.html', 'utf8');
-const heading = '<title>SaarthiOS</title>';
+const heading = '<title>MeSarva</title>';
 const root = '<div id="root"></div>';
 assert(shell.includes(heading) && shell.includes(root), 'Unexpected Vite shell');
 
@@ -45,14 +49,14 @@ const metadata = `<title>${title}</title>
     <meta name="description" content="${description}" />
     <link rel="canonical" href="${home}" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="SaarthiOS" />
+    <meta property="og:site_name" content="MeSarva" />
     <meta property="og:title" content="${title}" />
     <meta property="og:description" content="${description}" />
     <meta property="og:url" content="${home}" />
-    <meta property="og:image" content="${home}saarthios-preview.png" />
+    <meta property="og:image" content="${home}mesarva-preview.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="One Hinglish lunch message logs a ₹150 expense and a meal in SaarthiOS." />
+    <meta property="og:image:alt" content="One Hinglish lunch message logs a ₹150 expense and a meal in MeSarva." />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">${JSON.stringify(schema)}</script>`;
 
@@ -64,7 +68,7 @@ const app = shell.replace(heading, `${heading}\n    <meta name="robots" content=
 assert(landing.includes('<h1') && landing.includes('id="privacy"'));
 assert(!landing.includes('noindex') && landing.includes('aria-label="Sample entry"'));
 assert(app.includes('noindex') && app.includes(root) && !app.includes('rel="canonical"'));
-assert((await readFile('dist/saarthios-preview.png')).length > 0);
+assert((await readFile('dist/mesarva-preview.png')).length > 0);
 await Promise.all([
   writeFile('dist/index.html', landing),
   writeFile('dist/app.html', app),

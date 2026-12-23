@@ -58,5 +58,5 @@ it('keeps the dashboard at the root for signed-in users', () => {
 it('waits for the session check before choosing a page', () => {
   auth.loading = true;
   visit('/');
-  expect(screen.getByText(/Opening SaarthiOS/)).toBeTruthy();
+  expect(screen.getByText(/Opening MeSarva/)).toBeTruthy();
 });

@@ -1,20 +1,20 @@
-# SaarthiOS Web
+# MeSarva Web
 
 **One message. Your day, logged.** Speak or type in English or Hinglish.
 
 > Lunch mein do roti aur dal khayi, ₹150 lage.
 
-SaarthiOS records **₹150 for food** and **a meal of two rotis and dal**. Ask how much you
+MeSarva records **₹150 for food** and **a meal of two rotis and dal**. Ask how much you
 spent on food today, or build a tracker for your reading, workouts or study hours and log
-them in the same chat.
+them in the same chat. MeSarva was previously called SaarthiOS.
 
-[Try the examples](https://saarthios.space/) · [Watch the 34-second demo](https://saarthios.space/#demo) · [How we protect your data](https://saarthios.space/#privacy)
+[Try the examples](https://mesarva.com/) · [Watch the 34-second demo](https://mesarva.com/#demo) · [How we protect your data](https://mesarva.com/#privacy)
 
 This is the web app. The API lives in [SaarthiOS](https://github.com/kratin01/SaarthiOS).
 
 ## Your personal records are encrypted at rest
 
-SaarthiOS encrypts your chats, expenses, investments, meals, custom trackers and account
+MeSarva encrypts your chats, expenses, investments, meals, custom trackers and account
 details with **AES-256-GCM** before saving them. The key stays on the server, separate
 from the database and the web app.
 
@@ -120,15 +120,18 @@ app cannot reach the server. Leave it blank for the normal setup.
 > not.
 
 The build renders the public homepage into `index.html`. Its canonical URL,
-structured data, social preview, robots.txt and sitemap use https://saarthios.space/.
-Update the public origin in [scripts/prerender.mjs](scripts/prerender.mjs) if you host a fork.
+structured data, social preview, robots.txt and sitemap use https://mesarva.com/ by default.
+`SITE_ORIGIN=https://saarthios.space npm run build` rebuilds the former host for rollback only.
+Update the allowed origins in [scripts/prerender.mjs](scripts/prerender.mjs) if you host a fork.
 
 - Serve the landing page at `/` and use `app.html` for sign-in and known app routes.
   The latter carries `noindex`. Authentication and API permissions still protect personal data.
 - Serve real files directly and return 404 for missing paths. Keep both HTML files
   revalidated on every visit. Only hashed assets should be cached indefinitely.
-- For nginx, include [deploy/pages.conf](deploy/pages.conf) in the site block alongside
-  the existing API and assets locations. Keep it and [public/_redirects](public/_redirects)
+- For nginx, use [deploy/mesarva.conf](deploy/mesarva.conf) as the site block and install
+  [deploy/pages.conf](deploy/pages.conf) as the snippet it includes. The former domain uses
+  [deploy/saarthios-redirect.conf](deploy/saarthios-redirect.conf). Keep pages.conf and
+  [public/_redirects](public/_redirects)
   in sync with [App.tsx](src/App.tsx). Test the nginx configuration before reloading.
 
 ## Installable app

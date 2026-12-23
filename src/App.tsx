@@ -62,7 +62,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <Loading label="Opening SaarthiOS" />
+        <Loading label="Opening MeSarva" />
       </div>
     );
   }

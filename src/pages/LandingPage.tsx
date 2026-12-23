@@ -1,4 +1,4 @@
-/** The public front door: what SaarthiOS does, before anyone is asked to sign in. */
+/** The public front door: what MeSarva does, before anyone is asked to sign in. */
 import { useState, type ComponentType } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import {
@@ -28,7 +28,7 @@ const STEPS: { title: string; text: string; icon: Icon }[] = [
   },
   {
     title: 'It gets sorted',
-    text: 'SaarthiOS sorts each entry into expenses, meals, investments, subscriptions or a tracker you made. It asks if a portion is unclear.',
+    text: 'MeSarva sorts each entry into expenses, meals, investments, subscriptions or a tracker you made. It asks if a portion is unclear.',
     icon: SparkIcon
   },
   {
@@ -93,9 +93,9 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-5 sm:px-6">
-        <a href="/" className="flex items-center gap-2.5 rounded-lg" aria-label="SaarthiOS home">
+        <a href="/" className="flex items-center gap-2.5 rounded-lg" aria-label="MeSarva home">
           <img src="/saarthios.svg" width="38" height="38" alt="" />
-          <span className="text-xl font-semibold tracking-tight text-brand-900">SaarthiOS</span>
+          <span className="text-xl font-semibold tracking-tight text-brand-900">MeSarva</span>
         </a>
 
         <nav aria-label="Account" className="flex items-center gap-1.5 sm:gap-2">
@@ -129,7 +129,7 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
               <span className="block italic text-brand-600">Your day, logged.</span>
             </h1>
             <p className="mt-5 max-w-md text-base leading-relaxed text-ink/80 sm:text-lg">
-              Tell SaarthiOS about lunch by voice or text. It logs the meal and the expense
+              Tell MeSarva about lunch by voice or text. It logs the meal and the expense
               together. Create your own trackers for reading, workouts and more.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -161,7 +161,7 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
               </h2>
               <p className="mt-4 max-w-sm leading-relaxed text-ink/80">
                 Follow a lunch, an auto ride and dinner from one message to your dashboards.
-                Then see SaarthiOS answer from the entries you saved.
+                Then see MeSarva answer from the entries you saved.
               </p>
             </div>
             <ProductFilm />
@@ -195,7 +195,7 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
           className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6"
         >
           <h2 id="features-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            What you can track in SaarthiOS
+            What you can track in MeSarva
           </h2>
           <p className="mt-3 max-w-2xl text-ink/70">
             Each area has its own page with charts, a list you can edit and tips based on your
@@ -225,7 +225,7 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
                 How we protect your data
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-brand-800">
-                SaarthiOS encrypts your chats, expenses, investments, meals and tracker entries
+                MeSarva encrypts your chats, expenses, investments, meals and tracker entries
                 with AES-256-GCM before saving them. We keep the key separate from the database.
               </p>
               <details className="mt-4 text-sm leading-relaxed">
@@ -287,7 +287,7 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
 
       <footer className="border-t border-line">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-ink/70 sm:px-6">
-          <p>© {new Date().getFullYear()} SaarthiOS</p>
+          <p>© {new Date().getFullYear()} MeSarva · Formerly SaarthiOS</p>
           <nav aria-label="Footer" className="flex gap-4">
             <a href="#privacy" className="hover:text-ink">
               Data protection
@@ -393,7 +393,7 @@ function ProductFilm() {
   return (
     <figure className="mx-auto w-full min-w-0 max-w-2xl">
       <video
-        aria-label="SaarthiOS product demo"
+        aria-label="MeSarva product demo"
         aria-describedby="demo-caption"
         className="aspect-video h-auto w-full rounded-2xl bg-surface"
         width="1600"
@@ -425,11 +425,11 @@ function ProductFilm() {
       <details className="mt-3 text-xs text-ink/70">
         <summary className="w-fit cursor-pointer rounded py-1 hover:text-ink">Video transcript</summary>
         <div className="mt-2 max-w-2xl space-y-2 text-sm leading-relaxed">
-          <p>A day in SaarthiOS, using sample data. Type "Spent 250 on lunch and 80 on an auto. Had 2 rotis and dal for dinner."</p>
+          <p>A day in MeSarva, using sample data. Type "Spent 250 on lunch and 80 on an auto. Had 2 rotis and dal for dinner."</p>
           <p>The expense and health agents record INR 330 of expenses and a meal estimated at 420 kcal and 18 g protein.</p>
           <p>The Overview shows the spending and nutrition totals. The Expenses page separates food from transport.</p>
           <p>Ask "How much did I spend on food today?" The assistant answers INR 250 from the saved lunch expense.</p>
-          <p>SaarthiOS. Your day, connected.</p>
+          <p>MeSarva. Your day, connected.</p>
         </div>
       </details>
     </figure>

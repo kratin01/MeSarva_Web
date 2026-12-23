@@ -147,7 +147,7 @@ it('copies a plain recap of the month', async () => {
   fireEvent.click(screen.getByRole('button', { name: /Copy recap/ }));
   await screen.findByText('Copied');
   const text = writeText.mock.calls[0][0] as string;
-  expect(text).toContain('My October 2026 on SaarthiOS: The Quiet Saver');
+  expect(text).toContain('My October 2026 on MeSarva: The Quiet Saver');
   expect(text).toContain('Longest no-spend streak: 4 days.');
   expect(text).toContain('Next month: Try one more no-spend weekend');
 });
