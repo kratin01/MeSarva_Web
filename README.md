@@ -132,7 +132,8 @@ Update the allowed origins in [scripts/prerender.mjs](scripts/prerender.mjs) if 
   revalidated on every visit. Only hashed assets should be cached indefinitely.
 - For nginx, use [deploy/mesarva.conf](deploy/mesarva.conf) as the site block and install
   [deploy/pages.conf](deploy/pages.conf) as the snippet it includes. The former domain uses
-  [deploy/saarthios-redirect.conf](deploy/saarthios-redirect.conf). Keep pages.conf and
+  [deploy/saarthios-redirect.conf](deploy/saarthios-redirect.conf), and
+  [deploy/catch-all.conf](deploy/catch-all.conf) refuses any other hostname. Keep pages.conf and
   [public/_redirects](public/_redirects)
   in sync with [App.tsx](src/App.tsx). Test the nginx configuration before reloading.
 
