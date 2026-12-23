@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { installFilm } from './demo-film.mjs';
 
-const tools = createRequire(join(process.env.DEMO_TOOLS || join(tmpdir(), 'saarthios-video-tools'), 'package.json'));
+const tools = createRequire(join(process.env.DEMO_TOOLS || join(tmpdir(), 'mesarva-video-tools'), 'package.json'));
 const { chromium } = tools('playwright');
 const ffmpeg = tools('ffmpeg-static');
 const baseUrl = process.env.DEMO_URL || 'http://127.0.0.1:5173';
@@ -133,8 +133,15 @@ try {
   });
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({ content: '*, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; scroll-behavior: auto !important; }' });
-  const logo = await readFile(join(output, '../saarthios.svg'));
-  const images = { logo: 'data:image/svg+xml;base64,' + logo.toString('base64') };
+  async function wordmark(name) {
+    const svg = await readFile(join(output, '../brand', name), 'utf8');
+    const sized = svg.replace('<svg ', '<svg width="1344" height="336" ');
+    return 'data:image/svg+xml;base64,' + Buffer.from(sized).toString('base64');
+  }
+  const images = {
+    logo: await wordmark('mesarva.svg'),
+    reverse: await wordmark('mesarva-reverse.svg')
+  };
   const capture = async (name, locator) => {
     images[name] = `data:image/png;base64,${(await locator.screenshot()).toString('base64')}`;
   };
@@ -181,7 +188,7 @@ try {
     window.drawFilm(time);
     return document.querySelector('canvas').toDataURL('image/jpeg', quality).split(',')[1];
   }, { time, quality }), 'base64');
-  await writeFile(join(output, 'saarthios-demo.jpg'), await frame(-1, 0.94));
+  await writeFile(join(output, 'mesarva-demo.jpg'), await frame(-1, 0.94));
   for (const time of [1.5, 6, 11, 17, 23, 28, 32]) {
     await writeFile(join(scratch, `scene-${time}.jpg`), await frame(time));
   }
@@ -217,7 +224,7 @@ try {
     }
     const audioPath = join(scratch, 'original-score.wav');
     await writeFile(audioPath, audio);
-    const moviePath = join(output, 'saarthios-demo.rendering.mp4');
+    const moviePath = join(output, 'mesarva-demo.rendering.mp4');
     const encoder = spawn(ffmpeg, [
       '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '24', '-vcodec', 'mjpeg', '-i', 'pipe:0',
       '-i', audioPath, '-c:v', 'libx264', '-preset', 'medium', '-crf', '22', '-pix_fmt', 'yuv420p',
@@ -233,8 +240,8 @@ try {
     encoder.stdin.end();
     const [code] = await completed;
     assert.equal(code, 0, encoderError);
-    await rename(moviePath, join(output, 'saarthios-demo.mp4'));
-    const movie = await readFile(join(output, 'saarthios-demo.mp4'));
+    await rename(moviePath, join(output, 'mesarva-demo.mp4'));
+    const movie = await readFile(join(output, 'mesarva-demo.mp4'));
     console.log(`Rendered 1600x900, ${duration}s, 24 fps, ${(movie.length / 1024 / 1024).toFixed(2)} MB.`);
   }
 } finally {

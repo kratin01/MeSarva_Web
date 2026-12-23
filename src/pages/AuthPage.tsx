@@ -1,6 +1,7 @@
 /** Sign in and sign up share one calm, centred layout. */
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useAuth } from '@/context/AuthContext';
 import { authApi } from '@/api';
 import { errorMessage } from '@/api/http';
@@ -63,7 +64,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             aria-label="MeSarva home"
             className="mx-auto mb-4 inline-flex items-center gap-2 rounded-lg text-xl font-semibold text-brand-900"
           >
-            <img src="/saarthios.svg" width="40" height="40" alt="" /> MeSarva
+            <BrandLogo className="w-48" />
           </Link>
           <h1 className="text-xl font-semibold tracking-tight text-ink">
             {isRegister ? 'Create your space' : 'Welcome back'}

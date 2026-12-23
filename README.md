@@ -1,3 +1,10 @@
+<a href="https://mesarva.com/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/mesarva-reverse.svg">
+    <img src="public/brand/mesarva.svg" width="224" alt="MeSarva">
+  </picture>
+</a>
+
 # MeSarva Web
 
 **One message. Your day, logged.** Speak or type in English or Hinglish.
@@ -12,16 +19,21 @@ them in the same chat. MeSarva was previously called SaarthiOS.
 
 This is the web app. The API lives in [MeSarva](https://github.com/kratin01/MeSarva).
 
-## Your personal records are encrypted at rest
+## How we protect your data
 
-MeSarva encrypts your chats, expenses, investments, meals, custom trackers and account
-details with **AES-256-GCM** before saving them. The key stays on the server, separate
-from the database and the web app.
+MeSarva encrypts your chats, expenses, investments, meals, tracker entries and account
+details before saving them. Even with a copy of the database, someone would need the
+separate key to read your entries.
 
-The server decrypts records to display your dashboards and answer questions. AI features
-may send relevant details to your configured provider. IDs, timestamps and activity counts
-remain visible in storage. The admin dashboard shows account details and usage. Authorised
-operators can review individual records through an audited investigation tool.
+- **Other users** can’t see your records. The admin dashboard shows account details and
+  usage, but hides chats and entries.
+- **MeSarva** unlocks records to show your dashboards and answer questions. AI features may
+  send your message and relevant details to the configured AI provider.
+- **Authorised staff** can review individual records for security investigations. A
+  separate tool logs each request.
+
+We use AES-256-GCM and keep the key outside MongoDB. Record IDs, timestamps, activity
+counts and some operational details remain visible in storage.
 
 [Read about storage and access](https://github.com/kratin01/MeSarva/blob/main/STORAGE.md)
 

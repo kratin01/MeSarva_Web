@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { AgentsProvider } from '@/context/AgentsContext';
 import { StatusProvider } from '@/context/StatusContext';
 import { AppShell } from '@/components/layout/AppShell';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Loading } from '@/components/ui/States';
 import { AuthPage } from '@/pages/AuthPage';
 import { LandingPage } from '@/pages/LandingPage';
@@ -61,7 +62,8 @@ function RequireAuth({ children }: { children: ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4">
+        <BrandLogo />
         <Loading label="Opening MeSarva" />
       </div>
     );

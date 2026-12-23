@@ -50,8 +50,7 @@ export async function installFilm({ images, wordCount }) {
     for (let position = 0; position < 900; position += 80) rule(0, position, 1600, dark ? '#2B403A' : '#EDF0EA');
   };
   const brand = (dark = false) => {
-    context.drawImage(shots.logo, 59, 36, 33, 33);
-    text('MeSarva', 100, 62, 28, dark ? paper : ink, 600);
+    context.drawImage(dark ? shots.reverse : shots.logo, 60, 28, 176, 44);
     text('PRODUCT FILM  /  SAMPLE DATA', 1130, 60, 19, dark ? '#BFD6C8' : muted);
   };
   const heading = (chapter, title, time, colour = sage) => {
@@ -163,7 +162,7 @@ export async function installFilm({ images, wordCount }) {
       text('Less logging.', 64, 318, 138, paper, 600);
       text('More living.', 64, 478, 138, '#BFD6C8', 600);
       rule(64, 566, 1472, '#486459');
-      text('MeSarva', 64, 676, 68, paper, 600);
+      context.drawImage(shots.reverse, 64, 591, 350, 87.5);
       text('Your day, connected.', 64, 738, 35, '#BFD6C8');
       text('mesarva.com', 1170, 820, 31, '#BFD6C8');
       context.restore();

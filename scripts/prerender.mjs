@@ -20,6 +20,7 @@ const schema = {
       '@type': 'WebApplication',
       name: 'MeSarva',
       url: home,
+      image: home + 'icon-512.png?v=ms',
       applicationCategory: 'LifestyleApplication',
       operatingSystem: 'Web browser',
       description
@@ -53,7 +54,7 @@ const metadata = `<title>${title}</title>
     <meta property="og:title" content="${title}" />
     <meta property="og:description" content="${description}" />
     <meta property="og:url" content="${home}" />
-    <meta property="og:image" content="${home}mesarva-preview.png" />
+    <meta property="og:image" content="${home}brand/mesarva-share.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="One Hinglish lunch message logs a ₹150 expense and a meal in MeSarva." />
@@ -68,7 +69,7 @@ const app = shell.replace(heading, `${heading}\n    <meta name="robots" content=
 assert(landing.includes('<h1') && landing.includes('id="privacy"'));
 assert(!landing.includes('noindex') && landing.includes('aria-label="Sample entry"'));
 assert(app.includes('noindex') && app.includes(root) && !app.includes('rel="canonical"'));
-assert((await readFile('dist/mesarva-preview.png')).length > 0);
+assert((await readFile('dist/brand/mesarva-share.png')).length > 0);
 await Promise.all([
   writeFile('dist/index.html', landing),
   writeFile('dist/app.html', app),

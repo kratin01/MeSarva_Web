@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import type { ComponentType } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useAgents } from '@/context/AgentsContext';
@@ -87,7 +88,7 @@ export function AppShell() {
                     ${open ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <div className="flex items-center justify-between px-5 py-5">
-          <Brand />
+          <BrandLogo className="w-36" />
           <button
             type="button"
             onClick={() => setOpen(false)}
@@ -176,23 +177,12 @@ export function AppShell() {
             <MenuIcon />
           </button>
           <span className="text-sm font-semibold text-ink">{current?.label ?? 'MeSarva'}</span>
+          <BrandLogo className="ml-auto w-8" compact />
         </header>
 
         <main className="min-w-0 flex-1">
           <Outlet />
         </main>
-      </div>
-    </div>
-  );
-}
-
-function Brand() {
-  return (
-    <div className="flex items-center gap-2.5">
-      <img src="/saarthios.svg" width="32" height="32" alt="" />
-      <div className="leading-tight">
-        <p className="text-sm font-semibold tracking-tight text-ink">MeSarva</p>
-        <p className="text-[11px] text-muted">Your daily journal</p>
       </div>
     </div>
   );

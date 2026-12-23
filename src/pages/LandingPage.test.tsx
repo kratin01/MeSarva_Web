@@ -11,15 +11,20 @@ afterEach(cleanup);
 
 it('links to the encryption details and explains how records can be accessed', () => {
   const { container } = render(<MemoryRouter><LandingPage /></MemoryRouter>);
-  const link = screen.getByRole('link', { name: 'Your personal records are encrypted at rest' });
+  const link = screen.getByRole('link', { name: 'Your chats and entries are encrypted' });
   const privacy = screen.getByRole('region', { name: 'How we protect your data' });
   expect(link.getAttribute('href')).toBe('#' + privacy.id);
   expect(screen.getByRole('link', { name: 'Data protection' }).getAttribute('href')).toBe('#' + privacy.id);
+  expect(privacy.textContent).toContain('Other users can’t see your records');
+  expect(privacy.textContent).toContain('separate key');
   expect(privacy.textContent).toContain('AES-256-GCM');
   const summary = screen.getByText('Who can read my data?');
   fireEvent.click(summary);
   expect(summary.closest('details')?.open).toBe(true);
-  expect(privacy.textContent).toContain('server decrypts');
+  expect(privacy.textContent).toContain('MeSarva unlocks');
+  expect(privacy.textContent).toContain('logs each request');
+  expect(privacy.textContent).toContain('before saving them');
+  expect(privacy.textContent).toContain('hides your chats and entries');
   expect(privacy.textContent).toContain('AI provider');
   expect(privacy.textContent).toContain('security investigations');
   expect(container.textContent).not.toMatch(/end.to.end encrypted|totally encrypted|only you can read/i);
@@ -58,8 +63,8 @@ it('embeds a responsive, user-controlled film with a poster, captions and transc
   expect(video.autoplay).toBe(false);
   expect(video.playsInline).toBe(true);
   expect(video.preload).toBe('none');
-  expect(video.poster).toContain('/demo/saarthios-demo.jpg');
-  expect(video.querySelector('source')?.getAttribute('src')).toBe('/demo/saarthios-demo.mp4');
+  expect(video.poster).toContain('/demo/mesarva-demo.jpg');
+  expect(video.querySelector('source')?.getAttribute('src')).toBe('/demo/mesarva-demo.mp4');
   expect(video.querySelector('track')?.getAttribute('kind')).toBe('captions');
   expect(screen.getByText('Video transcript').closest('details')?.textContent).toContain('INR 250');
   expect(screen.getByText('Product demo · Sample data')).toBeTruthy();
@@ -72,13 +77,13 @@ it('embeds a responsive, user-controlled film with a poster, captions and transc
 });
 
 it('ships the actual movie, poster and timed captions', () => {
-  const movie = readFileSync('public/demo/saarthios-demo.mp4');
+  const movie = readFileSync('public/demo/mesarva-demo.mp4');
   expect(movie.subarray(4, 8).toString()).toBe('ftyp');
   expect(movie.indexOf('moov')).toBeLessThan(movie.indexOf('mdat'));
   expect(movie.length).toBeLessThan(5 * 1024 * 1024);
-  const poster = readFileSync('public/demo/saarthios-demo.jpg');
+  const poster = readFileSync('public/demo/mesarva-demo.jpg');
   expect(poster.subarray(0, 3).toString('hex')).toBe('ffd8ff');
-  const captions = readFileSync('public/demo/saarthios-demo.vtt', 'utf8');
+  const captions = readFileSync('public/demo/mesarva-demo.vtt', 'utf8');
   expect(captions.startsWith('WEBVTT')).toBe(true);
   expect(captions).toContain('00:34.000');
 });
@@ -90,12 +95,35 @@ it('lets visitors switch between sample entries without signing in', () => {
   expect(screen.getByText('₹150')).toBeTruthy();
   expect(screen.getByText('2 rotis and dal')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Auto and chai' }));
+  const question = screen.getByRole('button', { name: 'What did I spend in total?' });
+  fireEvent.click(question);
+  expect(question.getAttribute('aria-expanded')).toBe('true');
+  expect(screen.getByText(/You spent ₹120 in total/).hidden).toBe(false);
   expect(screen.getByText('₹80')).toBeTruthy();
   expect(screen.getByText('₹40')).toBeTruthy();
   expect(screen.queryByText('2 rotis and dal')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Reading' }));
   expect(screen.getByText('My reading tracker')).toBeTruthy();
+  expect(screen.getByText(/You read 24 pages/).hidden).toBe(true);
+  expect(screen.queryByText(/You spent ₹120 in total/)).toBeNull();
   expect(screen.getByText('24 pages')).toBeTruthy();
   expect(screen.getByText('₹120')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Lunch' }).getAttribute('aria-pressed')).toBe('false');
+});
+
+it('ships the MeSarva wordmark, favicon and install icons referenced by the page', () => {
+  render(<MemoryRouter><LandingPage /></MemoryRouter>);
+  const logo = screen.getByRole('link', { name: 'MeSarva home' });
+  for (const suffix of ['', '-reverse']) {
+    const path = '/brand/mesarva' + suffix + '.svg';
+    expect(logo.querySelector('img[src="' + path + '"]')).toBeTruthy();
+    expect(readFileSync('public' + path, 'utf8')).toContain('aria-label="MeSarva"');
+  }
+  const shell = readFileSync('index.html', 'utf8');
+  expect(shell).toContain('/brand/mesarva-favicon.svg');
+  const manifest = JSON.parse(readFileSync('public/manifest.json', 'utf8'));
+  for (const { src, sizes } of manifest.icons) {
+    const png = readFileSync('public' + src.split('?')[0]);
+    expect(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20)).toBe(sizes);
+  }
 });

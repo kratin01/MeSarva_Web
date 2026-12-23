@@ -1,0 +1,86 @@
+/* The public page shares the app's semantic colours with a warmer paper and the logo's pine. */
+.landing {
+  --canvas: 250 249 243;
+  --surface: 255 255 252;
+  --ink: 16 47 42;
+  --line: 219 228 218;
+  --brand-600: 16 87 76;
+  --brand-700: 15 78 67;
+  --brand-solid: 16 87 76;
+  --brand-solid-hover: 14 73 63;
+  --ember: 224 106 34;
+  --pine: 14 73 63;
+  --mint: 147 225 190;
+  --cream: 255 248 236;
+  --wash: 224 240 230;
+}
+
+.dark .landing {
+  --canvas: 12 31 28;
+  --surface: 23 47 42;
+  --ink: var(--cream);
+  --line: 46 72 63;
+  --brand-600: var(--mint);
+  --brand-700: 172 229 201;
+  --brand-solid: var(--mint);
+  --brand-solid-hover: 176 238 210;
+  --ember: 255 166 101;
+  --wash: 25 55 48;
+}
+
+.landing-width {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+
+.landing-label {
+  @apply flex items-center gap-2 text-xs font-semibold text-brand-700 sm:uppercase sm:tracking-[0.12em];
+}
+
+.landing-label::before {
+  content: '';
+  background: rgb(var(--ember));
+  @apply h-2 w-2 shrink-0 rounded-full;
+}
+
+.landing-stroke {
+  color: rgb(var(--ember));
+}
+
+.landing-title {
+  text-wrap: balance;
+  @apply text-3xl font-semibold leading-tight tracking-[-0.045em] sm:text-[2.65rem] sm:leading-[1.12];
+}
+
+.landing-example,
+.landing-lock {
+  background: rgb(var(--pine));
+  color: rgb(var(--cream));
+}
+
+.landing-option {
+  border-color: rgb(var(--cream) / 0.35);
+  background: rgb(var(--pine));
+}
+
+.landing-option:hover,
+.landing-question {
+  background: rgb(var(--cream) / 0.12);
+}
+
+.landing-option[aria-pressed='true'] {
+  background: rgb(var(--cream));
+  color: rgb(var(--pine));
+}
+
+.landing-message {
+  background: rgb(var(--mint));
+  color: rgb(var(--pine));
+}
+
+.landing-question:hover {
+  background: rgb(var(--cream) / 0.2);
+}
+
+.landing-privacy {
+  background: rgb(var(--wash));
+}
