@@ -2,7 +2,7 @@
   "id": "/",
   "name": "SaarthiOS",
   "short_name": "SaarthiOS",
-  "description": "One calm place for your money, meals and investments.",
+  "description": "Track expenses, meals and your own habits in one English or Hinglish chat.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

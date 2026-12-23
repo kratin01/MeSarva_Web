@@ -1,1 +1,11 @@
-/*    /index.html   200
+/login    /app.html   200
+/register    /app.html   200
+/chat    /app.html   200
+/expenses    /app.html   200
+/health    /app.html   200
+/investments    /app.html   200
+/subscriptions    /app.html   200
+/review    /app.html   200
+/a/:slug    /app.html   200
+/settings    /app.html   200
+/admin    /app.html   200

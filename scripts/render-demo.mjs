@@ -21,6 +21,7 @@ const question = 'How much did I spend on food today?';
 const paging = (total) => ({ limit: 30, offset: 0, total, hasMore: false });
 const user = {
   _id: 'demo-user', name: 'Aarav', email: 'demo@example.invalid', currency: 'INR',
+  overviewCards: ['spent', 'calories', 'protein', 'spending_trend', 'calories_trend', 'categories', 'activity'],
   tutorialStatus: 'completed', customCategories: [], monthlyBudget: null,
   dailyCalorieGoal: 2000, dailyProteinGoal: 90, isAdmin: false
 };
@@ -102,8 +103,9 @@ try {
     } else if (path === '/dashboard') body = {
       currency: 'INR', period: 'today', periodLabel: 'today', previousLabel: 'yesterday', generatedAt: date,
       expenses: { total: 330, previous: 0, changePct: 100, budget: null, byCategory, series },
-      health: { totals: { calories: 420, protein: 18, carbs: 66, fat: 10, meals: 1 }, calorieGoal: 2000, loggedDays: 1, dailyAverage: 420, series },
-      recent, recentPage: paging(3), insights: []
+      health: { totals: { calories: 420, protein: 18, carbs: 66, fat: 10, meals: 1 }, calorieGoal: 2000, proteinGoal: 90, loggedDays: 1, dailyAverage: 420, dailyProteinAverage: 18, series },
+      investments: { total: 0, count: 0 }, subscriptions: { monthly: 0, activeCount: 0, next: null },
+      agents: [], recent, recentPage: paging(3)
     };
     else if (path === '/expenses') body = {
       items: expenses, page: paging(2),
@@ -131,7 +133,8 @@ try {
   });
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({ content: '*, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; scroll-behavior: auto !important; }' });
-  const images = {};
+  const logo = await readFile(join(output, '../saarthios.svg'));
+  const images = { logo: 'data:image/svg+xml;base64,' + logo.toString('base64') };
   const capture = async (name, locator) => {
     images[name] = `data:image/png;base64,${(await locator.screenshot()).toString('base64')}`;
   };
@@ -151,7 +154,9 @@ try {
   await page.getByRole('button', { name: /agents ran/ }).click();
   await capture('agents', page.locator('.space-y-3.animate-fade-up').last());
   await page.getByRole('link', { name: 'Overview', exact: true }).click();
-  await page.getByText('420 kcal', { exact: true }).waitFor();
+  await page.getByText('420 kcal', { exact: true }).waitFor().catch(async (error) => {
+    throw new Error(JSON.stringify({ errors, unhandled, view: await page.locator('body').innerText() }), { cause: error });
+  });
   await page.locator('.recharts-area-curve').first().waitFor({ state: 'attached' });
   await page.clock.runFor(2000);
   await captureMain('dashboard');

@@ -59,11 +59,11 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       <div className="w-full max-w-sm animate-fade-up">
         <div className="mb-8 text-center">
           <Link
-            to="/"
+            reloadDocument to="/"
             aria-label="SaarthiOS home"
-            className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-brand-500"
+            className="mx-auto mb-4 inline-flex items-center gap-2 rounded-lg text-xl font-semibold text-brand-900"
           >
-            <span className="h-3.5 w-3.5 rounded-full bg-canvas" />
+            <img src="/saarthios.svg" width="40" height="40" alt="" /> SaarthiOS
           </Link>
           <h1 className="text-xl font-semibold tracking-tight text-ink">
             {isRegister ? 'Create your space' : 'Welcome back'}
@@ -200,7 +200,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           </Link>
         </p>
         <p className="mt-2 text-center text-sm">
-          <Link to="/" className="text-muted hover:text-ink">
+          <Link reloadDocument to="/" className="text-muted hover:text-ink">
             See what SaarthiOS does
           </Link>
         </p>

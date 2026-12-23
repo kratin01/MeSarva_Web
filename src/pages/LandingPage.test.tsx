@@ -33,12 +33,17 @@ it('explains the app to signed-out visitors and points to sign up and sign in', 
   );
 
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-    'SaarthiOS'
+    'One message. Your day, logged.'
   );
   expect(screen.getAllByRole('link', { name: 'Get started' })[0].getAttribute('href')).toBe('/register');
-  expect(screen.getByRole('link', { name: 'I already have an account' }).getAttribute('href')).toBe('/login');
+  expect(screen.getAllByRole('link', { name: 'Sign in' })[0].getAttribute('href')).toBe('/login');
+  for (const label of ['How it works', 'Privacy', 'Watch the demo']) {
+    const target = screen.getByRole('link', { name: label }).getAttribute('href');
+    expect(target?.startsWith('#')).toBe(true);
+    expect(container.querySelector(target!)).toBeTruthy();
+  }
   expect(screen.getByRole('heading', { name: 'How it works' })).toBeTruthy();
-  expect(screen.getByRole('heading', { name: 'Everything in one place' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'What you can track in SaarthiOS' })).toBeTruthy();
   expect(container.textContent).not.toMatch(/[\u2013\u2014]/);
 
   fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
@@ -63,7 +68,7 @@ it('embeds a responsive, user-controlled film with a poster, captions and transc
   expect(screen.getByRole('status').textContent).toContain('read the transcript');
   fireEvent.loadedData(video);
   expect(screen.queryByRole('status')).toBeNull();
-  expect(screen.getByRole('link', { name: 'I already have an account' })).toBeTruthy();
+  expect(screen.getAllByRole('link', { name: 'Sign in' })[0]).toBeTruthy();
 });
 
 it('ships the actual movie, poster and timed captions', () => {
@@ -80,14 +85,17 @@ it('ships the actual movie, poster and timed captions', () => {
 
 it('lets visitors switch between sample entries without signing in', () => {
   render(<MemoryRouter><LandingPage /></MemoryRouter>);
-  const button = screen.getByRole('button', { name: 'Try an example' });
-  expect(button.getAttribute('aria-expanded')).toBe('false');
-  fireEvent.click(button);
+  expect(screen.getByRole('button', { name: 'Lunch' }).getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByText(/Lunch mein/)).toBeTruthy();
+  expect(screen.getByText('₹150')).toBeTruthy();
   expect(screen.getByText('2 rotis and dal')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Auto and chai' }));
   expect(screen.getByText('₹80')).toBeTruthy();
   expect(screen.getByText('₹40')).toBeTruthy();
   expect(screen.queryByText('2 rotis and dal')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Hide example' }));
-  expect(screen.queryByRole('region', { name: 'Sample entry' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Reading' }));
+  expect(screen.getByText('My reading tracker')).toBeTruthy();
+  expect(screen.getByText('24 pages')).toBeTruthy();
+  expect(screen.getByText('₹120')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Lunch' }).getAttribute('aria-pressed')).toBe('false');
 });

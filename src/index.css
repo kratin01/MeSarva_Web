@@ -104,6 +104,10 @@
     transition: none !important;
   }
 
+  .skip-preview [data-public-preview] {
+    display: none;
+  }
+
   body {
     @apply bg-canvas text-ink font-sans antialiased;
   }

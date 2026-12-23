@@ -50,14 +50,7 @@ export async function installFilm({ images, wordCount }) {
     for (let position = 0; position < 900; position += 80) rule(0, position, 1600, dark ? '#2B403A' : '#EDF0EA');
   };
   const brand = (dark = false) => {
-    context.fillStyle = dark ? '#BFD6C8' : sage;
-    context.beginPath();
-    context.arc(76, 52, 13, 0, Math.PI * 2);
-    context.fill();
-    context.fillStyle = dark ? '#233531' : paper;
-    context.beginPath();
-    context.arc(76, 52, 4, 0, Math.PI * 2);
-    context.fill();
+    context.drawImage(shots.logo, 59, 36, 33, 33);
     text('SaarthiOS', 100, 62, 28, dark ? paper : ink, 600);
     text('PRODUCT FILM  /  SAMPLE DATA', 1130, 60, 19, dark ? '#BFD6C8' : muted);
   };

@@ -189,12 +189,10 @@ export function AppShell() {
 function Brand() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500">
-        <span className="h-2.5 w-2.5 rounded-full bg-canvas" />
-      </span>
+      <img src="/saarthios.svg" width="32" height="32" alt="" />
       <div className="leading-tight">
         <p className="text-sm font-semibold tracking-tight text-ink">SaarthiOS</p>
-        <p className="text-[11px] text-muted">Your personal layer</p>
+        <p className="text-[11px] text-muted">Your daily journal</p>
       </div>
     </div>
   );

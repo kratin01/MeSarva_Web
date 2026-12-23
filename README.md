@@ -1,9 +1,14 @@
 # SaarthiOS Web
 
-Track your spending, meals, investments and habits in one chat. Tell SaarthiOS what happened
-and it updates your records and dashboards.
+**One message. Your day, logged.** Speak or type in English or Hinglish.
 
-**Live at [saarthios.space](https://saarthios.space)**
+> Lunch mein do roti aur dal khayi, ₹150 lage.
+
+SaarthiOS records **₹150 for food** and **a meal of two rotis and dal**. Ask how much you
+spent on food today, or build a tracker for your reading, workouts or study hours and log
+them in the same chat.
+
+[Try the examples](https://saarthios.space/) · [Watch the 34-second demo](https://saarthios.space/#demo) · [How we protect your data](https://saarthios.space/#privacy)
 
 This is the web app. The API lives in [SaarthiOS](https://github.com/kratin01/SaarthiOS).
 
@@ -114,12 +119,17 @@ app cannot reach the server. Leave it blank for the normal setup.
 > Anything in a `VITE_` variable ships to the browser as readable text. A URL is fine. A key is
 > not.
 
-Two things must be true wherever `dist/` lands:
+The build renders the public homepage into `index.html`. Its canonical URL,
+structured data, social preview, robots.txt and sitemap use https://saarthios.space/.
+Update the public origin in [scripts/prerender.mjs](scripts/prerender.mjs) if you host a fork.
 
-- **Unknown paths must return `index.html`.** React Router owns the URLs, so without this a
-  refresh on `/chat` gives a 404. In nginx that is `try_files $uri $uri/ /index.html`.
-- **`index.html` must not be cached hard.** Asset filenames contain a content hash and can be
-  cached forever, but a stale `index.html` keeps pointing at the old bundle.
+- Serve the landing page at `/` and use `app.html` for sign-in and known app routes.
+  The latter carries `noindex`. Authentication and API permissions still protect personal data.
+- Serve real files directly and return 404 for missing paths. Keep both HTML files
+  revalidated on every visit. Only hashed assets should be cached indefinitely.
+- For nginx, include [deploy/pages.conf](deploy/pages.conf) in the site block alongside
+  the existing API and assets locations. Keep it and [public/_redirects](public/_redirects)
+  in sync with [App.tsx](src/App.tsx). Test the nginx configuration before reloading.
 
 ## Installable app
 

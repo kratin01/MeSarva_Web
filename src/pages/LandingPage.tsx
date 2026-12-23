@@ -1,8 +1,8 @@
 /** The public front door: what SaarthiOS does, before anyone is asked to sign in. */
-import { Link } from 'react-router-dom';
 import { useState, type ComponentType } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import {
+  BookIcon,
   ChatIcon,
   CheckIcon,
   ChevronRightIcon,
@@ -28,7 +28,7 @@ const STEPS: { title: string; text: string; icon: Icon }[] = [
   },
   {
     title: 'It gets sorted',
-    text: 'Each part goes to the right place: expenses, meals, investments, subscriptions or a tracker you made. If a portion is unclear, it asks once.',
+    text: 'SaarthiOS sorts each entry into expenses, meals, investments, subscriptions or a tracker you made. It asks if a portion is unclear.',
     icon: SparkIcon
   },
   {
@@ -85,80 +85,90 @@ const PROMISES = [
 ];
 
 export function LandingPage() {
-  const { theme, toggle } = useTheme();
-  const [showExample, setShowExample] = useState(false);
+  return <LandingPageView {...useTheme()} />;
+}
 
+// The same view renders into the public HTML at build time, without any account or API state.
+export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) {
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-5 sm:px-6">
-        <Link to="/" className="flex items-center gap-2.5 rounded-lg" aria-label="SaarthiOS home">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500">
-            <span className="h-2.5 w-2.5 rounded-full bg-canvas" />
-          </span>
-          <span className="text-sm font-semibold tracking-tight">SaarthiOS</span>
-        </Link>
+        <a href="/" className="flex items-center gap-2.5 rounded-lg" aria-label="SaarthiOS home">
+          <img src="/saarthios.svg" width="38" height="38" alt="" />
+          <span className="text-xl font-semibold tracking-tight text-brand-900">SaarthiOS</span>
+        </a>
 
         <nav aria-label="Account" className="flex items-center gap-1.5 sm:gap-2">
+          <a href="#how" className="btn-quiet hidden md:inline-flex">How it works</a>
+          <a href="#privacy" className="btn-quiet hidden md:inline-flex">Privacy</a>
           <button
             type="button"
             onClick={toggle}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="rounded-lg p-2 text-muted transition hover:bg-surface hover:text-ink"
+            className="rounded-lg p-2 text-ink/70 transition hover:bg-surface hover:text-ink"
           >
             {theme === 'dark' ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
           </button>
-          <Link to="/login" className="btn-quiet px-3 py-2">
+          <a href="/login" className="btn-quiet px-3 py-2">
             Sign in
-          </Link>
-          <Link to="/register" className="btn-primary hidden px-3 py-2 sm:inline-flex">
+          </a>
+          <a href="/register" className="btn-primary hidden px-3 py-2 sm:inline-flex">
             Get started
-          </Link>
+          </a>
         </nav>
       </header>
 
       <main>
-        <section className="mx-auto w-full max-w-6xl px-4 pb-8 pt-4 sm:px-6 sm:pt-6">
-          <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-4xl font-semibold tracking-normal sm:text-5xl sm:leading-tight">
-              SaarthiOS
-            </h1>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-              Just type what happened. Your money, meals and habits find their place.
+        <section className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-7 px-4 pb-10 pt-6 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-14 lg:py-20">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-700">
+              <span className="h-0.5 w-7 bg-expense" /> English &amp; Hinglish
             </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <Link to="/register" className="btn-primary px-4 py-2.5">
-                Get started
-              </Link>
-              <button
-                type="button"
-                className="btn-ghost px-4 py-2.5"
-                aria-expanded={showExample}
-                aria-controls="sample-entry"
-                onClick={() => setShowExample(open => !open)}
-              >
-                {showExample ? 'Hide example' : 'Try an example'}
-              </button>
-              <Link to="/login" className="btn-quiet hidden px-4 py-2.5 sm:inline-flex">
-                I already have an account
-              </Link>
+            <h1 className="mt-4 font-serif text-[clamp(2.2rem,10vw,4rem)] leading-[1.04] tracking-tight text-brand-900 lg:text-[clamp(3rem,5.2vw,4.25rem)]">
+              One message.{' '}
+              <span className="block italic text-brand-600">Your day, logged.</span>
+            </h1>
+            <p className="mt-5 max-w-md text-base leading-relaxed text-ink/80 sm:text-lg">
+              Tell SaarthiOS about lunch by voice or text. It logs the meal and the expense
+              together. Create your own trackers for reading, workouts and more.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <a href="/register" className="btn-primary px-5 py-3">
+                Get started <ChevronRightIcon className="h-4 w-4" />
+              </a>
+              <a href="#demo" className="btn-ghost px-4 py-3">
+                Watch the demo
+              </a>
             </div>
             <a
               href="#privacy"
-              className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium text-brand-700 hover:bg-brand-50 focus-visible:outline-brand-500 sm:text-sm"
+              className="mt-3 inline-flex max-w-full items-center gap-1.5 rounded-lg py-2 text-xs font-medium text-brand-700 hover:underline sm:text-sm"
             >
               <ShieldCheckIcon className="h-4 w-4 shrink-0" />
               Your personal records are encrypted at rest
               <ChevronRightIcon className="h-3.5 w-3.5 shrink-0" />
             </a>
           </div>
-
-          <div id="sample-entry" hidden={!showExample}>
-            {showExample && <SampleEntry />}
-          </div>
-          <ProductFilm />
+          <SampleEntry />
         </section>
 
-        <section aria-labelledby="how-title" className="border-y border-line bg-surface">
+        <section id="demo" aria-labelledby="demo-title" className="scroll-mt-3 border-t border-line bg-brand-50">
+          <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[2fr_3fr] lg:gap-12 lg:py-14">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-brand-700">34-second demo</p>
+              <h2 id="demo-title" className="mt-3 max-w-sm font-serif text-3xl leading-tight text-brand-900 sm:text-4xl">
+                “How much did I spend on food today?”
+              </h2>
+              <p className="mt-4 max-w-sm leading-relaxed text-ink/80">
+                Follow a lunch, an auto ride and dinner from one message to your dashboards.
+                Then see SaarthiOS answer from the entries you saved.
+              </p>
+            </div>
+            <ProductFilm />
+          </div>
+        </section>
+
+        <section id="how" aria-labelledby="how-title" className="border-y border-line bg-surface">
           <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-8 sm:px-6">
             <h2 id="how-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
               How it works
@@ -170,10 +180,10 @@ export function LandingPage() {
                     <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
                       <StepIcon className="h-4 w-4" />
                     </span>
-                    <span className="text-xs font-medium text-muted">Step {index + 1}</span>
+                    <span className="text-xs font-medium text-ink/70">Step {index + 1}</span>
                   </div>
                   <h3 className="mt-4 font-semibold">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-ink/70">{text}</p>
                 </li>
               ))}
             </ol>
@@ -185,9 +195,9 @@ export function LandingPage() {
           className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6"
         >
           <h2 id="features-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            Everything in one place
+            What you can track in SaarthiOS
           </h2>
-          <p className="mt-3 max-w-2xl text-muted">
+          <p className="mt-3 max-w-2xl text-ink/70">
             Each area has its own page with charts, a list you can edit and tips based on your
             numbers.
           </p>
@@ -201,7 +211,7 @@ export function LandingPage() {
                   <FeatureIcon className="h-4 w-4" />
                 </span>
                 <h3 className="mt-4 font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
+                <p className="mt-2 text-sm leading-relaxed text-ink/70">{text}</p>
               </li>
             ))}
           </ul>
@@ -264,30 +274,30 @@ export function LandingPage() {
               Create an account, tell it about your day and watch your dashboards fill in.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Link to="/register" className="btn-primary px-5 py-3">
+              <a href="/register" className="btn-primary px-5 py-3">
                 Create an account
-              </Link>
-              <Link to="/login" className="btn-ghost px-5 py-3">
+              </a>
+              <a href="/login" className="btn-ghost px-5 py-3">
                 Sign in
-              </Link>
+              </a>
             </div>
           </div>
         </section>
       </main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-muted sm:px-6">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-ink/70 sm:px-6">
           <p>© {new Date().getFullYear()} SaarthiOS</p>
           <nav aria-label="Footer" className="flex gap-4">
             <a href="#privacy" className="hover:text-ink">
               Data protection
             </a>
-            <Link to="/login" className="hover:text-ink">
+            <a href="/login" className="hover:text-ink">
               Sign in
-            </Link>
-            <Link to="/register" className="hover:text-ink">
+            </a>
+            <a href="/register" className="hover:text-ink">
               Create an account
-            </Link>
+            </a>
           </nav>
         </div>
       </footer>
@@ -300,16 +310,24 @@ const examples = [
     label: 'Lunch',
     message: 'Lunch mein do roti aur dal khayi, ₹150 lage.',
     entries: [
-      { label: 'Food expense', value: '₹150', icon: WalletIcon },
-      { label: 'Lunch', value: '2 rotis and dal', icon: LeafIcon }
+      { label: 'Food expense', value: '₹150', icon: WalletIcon, tint: 'bg-expense/15 text-ink' },
+      { label: 'Lunch', value: '2 rotis and dal', icon: LeafIcon, tint: 'bg-health/15 text-brand-700' }
     ]
   },
   {
     label: 'Auto and chai',
     message: 'I paid ₹80 for an auto and ₹40 for chai.',
     entries: [
-      { label: 'Travel expense', value: '₹80', icon: WalletIcon },
-      { label: 'Food expense', value: '₹40', icon: WalletIcon }
+      { label: 'Travel expense', value: '₹80', icon: WalletIcon, tint: 'bg-invest/15 text-ink' },
+      { label: 'Food expense', value: '₹40', icon: WalletIcon, tint: 'bg-expense/15 text-ink' }
+    ]
+  },
+  {
+    label: 'Reading',
+    message: 'Café mein ₹120 ki coffee li aur 24 pages padhe.',
+    entries: [
+      { label: 'Coffee expense', value: '₹120', icon: WalletIcon, tint: 'bg-expense/15 text-ink' },
+      { label: 'My reading tracker', value: '24 pages', icon: BookIcon, tint: 'bg-invest/15 text-ink' }
     ]
   }
 ];
@@ -319,15 +337,21 @@ function SampleEntry() {
   const example = examples[selected];
 
   return (
-    <section aria-label="Sample entry" className="mx-auto mt-6 max-w-xl rounded-2xl border border-line bg-surface p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs font-medium text-muted">Sample data · Nothing is saved</span>
-        <div className="flex gap-1 rounded-xl bg-canvas p-1" role="group" aria-label="Choose an example">
+    <section aria-label="Sample entry" className="relative isolate min-w-0">
+      <div aria-hidden="true" className="absolute inset-0 -z-10 rotate-2 rounded-3xl bg-brand-200" />
+      <div className="rounded-3xl border border-brand-200 bg-surface p-4 shadow-card sm:p-7">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold">Try an example</h2>
+          <span className="text-[11px] text-ink/70 sm:text-xs">Sample data only</span>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Choose an example">
           {examples.map(({ label }, index) => (
             <button
               type="button"
               key={label}
-              className={`${index === selected ? 'btn-primary' : 'btn-quiet'} px-3 py-1.5 text-xs`}
+              className={`rounded-full border px-2 py-2 text-xs font-medium transition sm:px-4 sm:text-sm ${
+                index === selected ? 'brand-solid border-transparent' : 'border-line hover:border-brand-400'
+              }`}
               aria-pressed={index === selected}
               onClick={() => setSelected(index)}
             >
@@ -335,17 +359,29 @@ function SampleEntry() {
             </button>
           ))}
         </div>
-      </div>
-      <div aria-live="polite" aria-atomic="true">
-        <p className="my-4 text-base font-medium">{example.message}</p>
-        <dl className="divide-y divide-line rounded-xl border border-line bg-canvas px-3">
-          {example.entries.map(({ label, value, icon: Icon }) => (
-            <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm" key={label}>
-              <dt className="flex items-center gap-2 text-muted"><Icon className="h-4 w-4" />{label}</dt>
-              <dd className="font-semibold">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <div aria-live="polite" aria-atomic="true">
+          <div className="mt-5 rounded-2xl rounded-br-sm bg-brand-50 px-4 py-4 sm:px-5">
+            <p className="text-base font-medium leading-relaxed text-brand-900 sm:text-lg">{example.message}</p>
+          </div>
+          <div className="my-4 flex items-center gap-3 text-xs font-semibold text-brand-700">
+            <span className="h-px w-5 bg-brand-200" />
+            <span>1 message, 2 entries</span>
+            <span className="h-px flex-1 bg-brand-200" />
+          </div>
+          <dl className="divide-y divide-line">
+            {example.entries.map(({ label, value, icon: Icon, tint }) => (
+              <div className="flex flex-wrap items-center justify-between gap-2 py-2.5" key={label}>
+                <dt className="flex items-center gap-2.5 text-xs text-ink/80 sm:text-sm">
+                  <span className={`flex h-8 w-8 items-center justify-center rounded-xl ${tint}`}>
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  {label}
+                </dt>
+                <dd className="text-sm font-semibold tabular-nums sm:text-base">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     </section>
   );
@@ -355,11 +391,11 @@ function ProductFilm() {
   const [failed, setFailed] = useState(false);
 
   return (
-    <figure className="mx-auto mt-7 w-full max-w-[min(64rem,74.6667svh)]">
+    <figure className="mx-auto w-full min-w-0 max-w-2xl">
       <video
         aria-label="SaarthiOS product demo"
         aria-describedby="demo-caption"
-        className="aspect-video h-auto w-full rounded-lg bg-surface"
+        className="aspect-video h-auto w-full rounded-2xl bg-surface"
         width="1600"
         height="900"
         controls
@@ -377,7 +413,7 @@ function ProductFilm() {
         <track kind="captions" src="/demo/saarthios-demo.vtt" srcLang="en" label="English" />
         Your browser cannot play this video. Read the transcript below.
       </video>
-      <figcaption id="demo-caption" className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+      <figcaption id="demo-caption" className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink/70">
         <span className="font-medium text-ink">One message. Everything in its place.</span>
         <span>Product demo · Sample data</span>
       </figcaption>
@@ -386,13 +422,13 @@ function ProductFilm() {
           The demo could not load. You can read the transcript below.
         </p>
       )}
-      <details className="mt-3 text-xs text-muted">
+      <details className="mt-3 text-xs text-ink/70">
         <summary className="w-fit cursor-pointer rounded py-1 hover:text-ink">Video transcript</summary>
         <div className="mt-2 max-w-2xl space-y-2 text-sm leading-relaxed">
-          <p>A day in SaarthiOS, using sample data. Type: "Spent 250 on lunch and 80 on an auto. Had 2 rotis and dal for dinner."</p>
+          <p>A day in SaarthiOS, using sample data. Type "Spent 250 on lunch and 80 on an auto. Had 2 rotis and dal for dinner."</p>
           <p>The expense and health agents record INR 330 of expenses and a meal estimated at 420 kcal and 18 g protein.</p>
           <p>The Overview shows the spending and nutrition totals. The Expenses page separates food from transport.</p>
-          <p>Ask: "How much did I spend on food today?" The assistant answers INR 250 from the saved lunch expense.</p>
+          <p>Ask "How much did I spend on food today?" The assistant answers INR 250 from the saved lunch expense.</p>
           <p>SaarthiOS. Your day, connected.</p>
         </div>
       </details>
