@@ -84,3 +84,37 @@
 .landing-privacy {
   background: rgb(var(--wash));
 }
+
+.landing-agent-card {
+  background: rgb(var(--surface));
+  border-color: rgb(var(--line));
+}
+
+.landing-agent-tab {
+  border-color: rgb(var(--line));
+  background: rgb(var(--canvas));
+  color: rgb(var(--ink) / 0.8);
+}
+
+.landing-agent-tab:hover {
+  border-color: rgb(var(--brand-600) / 0.5);
+  color: rgb(var(--ink));
+}
+
+.landing-agent-tab[aria-pressed='true'] {
+  background: rgb(var(--pine));
+  border-color: rgb(var(--pine));
+  color: rgb(var(--cream));
+}
+
+.dark .landing-agent-tab[aria-pressed='true'] {
+  background: rgb(var(--mint));
+  border-color: rgb(var(--mint));
+  color: rgb(var(--pine));
+}
+
+.landing-agent-chip {
+  background: rgb(var(--wash));
+  color: rgb(var(--brand-700));
+}
+

@@ -10,8 +10,8 @@ import { createServer } from 'vite';
 const origin = process.env.SITE_ORIGIN ?? 'https://mesarva.com';
 assert(['https://saarthios.space', 'https://mesarva.com'].includes(origin), 'Unknown SITE_ORIGIN');
 const home = origin + '/';
-const title = 'MeSarva | AI Expense, Meal and Habit Tracker in Hinglish';
-const description = 'Track daily expenses, Indian meals, investments and habits in one English or Hinglish chat. Import bills or bank statements. Encrypted at rest.';
+const title = 'MeSarva | AI Tracker for Expenses, Meals & Custom Agents';
+const description = 'Track expenses, Indian meals, investments and subscriptions in one English or Hinglish chat, or build your own custom AI tracker agents. Encrypted at rest.';
 const shareImage = home + 'brand/mesarva-share.png';
 const shareAlt = 'One Hinglish lunch message logs a ₹150 expense and a meal in MeSarva.';
 
@@ -50,24 +50,24 @@ const schema = {
       inLanguage: ['en', 'hi-Latn'],
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
       featureList: [
+        'Build your own custom AI tracker agents with custom stats, units and plain-English rules',
         'Log expenses and Indian meals in English or Hinglish by chat or voice',
         'Calorie, protein, carb and fat estimates with personal daily targets',
         'Track SIPs, Indian shares, mutual funds, gold and subscriptions',
         'Import bank statement PDFs, CSVs and bill photos with review',
-        'Build custom habit trackers and ask questions over your records',
         'AES-256-GCM encryption at rest with optional personal AI provider keys'
       ],
       description
     },
     {
       '@type': 'VideoObject',
-      name: 'MeSarva product demo: log meals and expenses in one message',
-      description: '34-second walkthrough showing a Hinglish and English chat message logging lunch, an auto ride and dinner, updating dashboards and answering a spending question.',
+      name: 'MeSarva product walkthrough: expenses, meals, investments, subscriptions and custom agents',
+      description: '68-second guided walkthrough of MeSarva showing account setup, natural chat logging for expenses, meals, SIPs and subscriptions, creating and using a custom Workouts agent, and every updated dashboard.',
       thumbnailUrl: home + 'demo/mesarva-demo.jpg',
       contentUrl: home + 'demo/mesarva-demo.mp4',
       embedUrl: home + '#demo',
-      duration: 'PT34S',
-      uploadDate: '2026-12-23T00:00:00Z'
+      duration: 'PT68S',
+      uploadDate: '2026-12-24T00:00:00Z'
     },
     {
       '@type': 'FAQPage',
@@ -107,7 +107,7 @@ const landing = shell.replace(heading, () => metadata).replace(root, () =>
 const app = shell.replace(heading, `${heading}\n    <meta name="robots" content="noindex" />`);
 const privacy = (await readFile('dist/privacy.html', 'utf8')).replaceAll('https://mesarva.com/', home);
 const today = new Date().toISOString().slice(0, 10);
-assert(landing.includes('<h1') && landing.includes('id="privacy"') && landing.includes('id="faq"'));
+assert(landing.includes('<h1') && landing.includes('id="agents"') && landing.includes('id="privacy"') && landing.includes('id="faq"'));
 assert(!landing.includes('noindex') && landing.includes('aria-label="Sample entry"'));
 assert(app.includes('noindex') && app.includes(root) && !app.includes('rel="canonical"'));
 assert((await readFile('dist/brand/mesarva-share.png')).length > 0);

@@ -3,28 +3,32 @@ import { useState } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import {
-  BookIcon, ChatIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, LeafIcon,
-  MicIcon, MoonIcon, RepeatIcon, SendIcon, ShieldCheckIcon, SparkIcon, SunIcon,
-  TrendIcon, UploadIcon, WalletIcon
+  BookIcon, ChatIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, DropletIcon,
+  DumbbellIcon, LeafIcon, MicIcon, MoonIcon, RepeatIcon, SendIcon, ShieldCheckIcon,
+  SparkIcon, SunIcon, TrendIcon, UploadIcon, WalletIcon
 } from '@/components/ui/Icons';
 import './landing.css';
 
 const steps = [
   { icon: MicIcon, title: 'Tell MeSarva what happened', text: 'Speak or type in English, Hinglish or a mix of both.' },
-  { icon: SparkIcon, title: 'Check your entries', text: 'One lunch message can log a meal and an expense. Edit either one whenever you like.' },
+  { icon: SparkIcon, title: 'The right agents pick it up', text: 'One message can log a meal, an expense, a SIP or an entry in your own custom agent.' },
   { icon: ChatIcon, title: 'Ask about your day', text: '“How much did I spend on food?” MeSarva checks your records and adds it up.' }
 ];
 
 const features = [
+  { icon: SparkIcon, title: 'Custom AI agents', text: 'Build your own tracker agent in seconds for workouts, reading, sleep or anything else. It listens in chat straight away.' },
   { icon: WalletIcon, title: 'Expenses', text: 'See where your money went this month, from the morning auto to the weekend shop.' },
   { icon: LeafIcon, title: 'Meals', text: 'Track each meal with calorie and protein estimates, and see how close you are to your daily goals.' },
   { icon: TrendIcon, title: 'Investments', text: 'Keep your SIPs, shares, funds and gold together. Compare share prices with what you paid.' },
   { icon: RepeatIcon, title: 'Subscriptions', text: 'Check when your gym or streaming plan renews and how much you pay each month.' },
-  { icon: BookIcon, title: 'Your own trackers', text: 'Count pages read, workouts or hours slept. Choose what you want to remember.' },
   { icon: UploadIcon, title: 'Bills and statements', text: 'Upload a bill or bank statement. Review the entries and choose which ones to save.' }
 ];
 
 export const LANDING_FAQS = [
+  {
+    q: 'How do custom tracker agents work?',
+    a: 'In Settings, give your agent a name, an icon, up to 6 stats with units (such as Distance in km or Pages read) and short plain-English instructions. It joins your sidebar immediately with its own totals and chart, and starts logging whenever you mention it in chat.'
+  },
   {
     q: 'Can I log expenses and meals in Hinglish or by voice?',
     a: 'Yes. Speak or type naturally in English, Hinglish or a mix of both, such as "Dinner mein paneer aur 2 roti khayi, ₹180 lage." One message can record both a meal and an expense.'
@@ -59,8 +63,9 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
           <a href="/" aria-label="MeSarva home" className="flex rounded-lg">
             <BrandLogo className="w-32 sm:w-40" />
           </a>
-          <nav aria-label="About MeSarva" className="hidden gap-9 text-sm font-medium text-ink/80 lg:flex">
+          <nav aria-label="About MeSarva" className="hidden gap-8 text-sm font-medium text-ink/80 lg:flex">
             <a className="hover:text-brand-600" href="#how">How it works</a>
+            <a className="hover:text-brand-600" href="#agents">Custom agents</a>
             <a className="hover:text-brand-600" href="#trackers">Trackers</a>
             <a className="hover:text-brand-600" href="#privacy">Privacy</a>
           </nav>
@@ -82,7 +87,7 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
       <main>
         <section className="landing-width grid grid-cols-1 items-center gap-7 py-9 sm:gap-12 sm:py-14 lg:grid-cols-2 lg:py-20">
           <div className="min-w-0">
-            <p className="landing-label">Personal tracking in English &amp; Hinglish</p>
+            <p className="landing-label">Personal tracking &amp; custom AI agents · English &amp; Hinglish</p>
             <h1 className="mt-5 text-[clamp(2.35rem,11vw,4.5rem)] font-semibold leading-[1.06] tracking-[-0.065em] lg:text-[clamp(3.5rem,5.5vw,4.45rem)]">
               One message.{' '}
               <em className="block font-serif font-normal tracking-[-0.05em] text-brand-600">
@@ -94,7 +99,7 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
               </em>
             </h1>
             <p className="mt-8 max-w-md text-base leading-relaxed text-ink/80 sm:mt-9 sm:text-lg sm:leading-relaxed">
-              Speak or type in one chat. MeSarva tracks your expenses, meals and habits, then answers questions about your day.
+              Speak or type in one chat. MeSarva logs your expenses, meals and investments, plus any custom AI tracker agent you build for yourself.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-2 sm:gap-4">
               <a href="/register" className="btn-primary rounded-full px-4 py-3.5 max-[360px]:px-3 max-[360px]:text-xs sm:px-7 sm:text-base">
@@ -139,6 +144,8 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
           </div>
         </section>
 
+        <CustomAgentsShowcase />
+
         <section id="trackers" aria-labelledby="trackers-title" className="landing-width py-14 sm:py-24">
           <h2 className="landing-title" id="trackers-title">What you can track in MeSarva</h2>
           <ul className="mt-8 grid grid-cols-1 gap-x-12 gap-y-6 sm:mt-12 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-3">
@@ -159,7 +166,7 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
 
         <section aria-labelledby="start-title" className="landing-width py-16 text-center sm:py-24">
           <h2 id="start-title" className="landing-title">What did you do today?</h2>
-          <p className="mt-4 leading-relaxed text-ink/75 sm:text-lg">Start with lunch, your commute or a few pages of a book.</p>
+          <p className="mt-4 leading-relaxed text-ink/75 sm:text-lg">Start with lunch, your commute or build your own tracker agent in under a minute.</p>
           <a href="/register" className="btn-primary mt-7 rounded-full px-7 py-3.5 sm:text-base">
             Create an account <ChevronRightIcon className="h-4 w-4" />
           </a>
@@ -177,6 +184,180 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
         </div>
       </footer>
     </div>
+  );
+}
+
+const AGENT_BLUEPRINTS = [
+  {
+    name: 'Workouts',
+    slug: 'workouts',
+    icon: DumbbellIcon,
+    stats: ['Distance (km)', 'Duration (mins)'],
+    instructions: 'Log runs, gym sessions and cycling workouts with distance and duration.',
+    message: 'Ran 5 km in 28 mins this morning.',
+    saved: [
+      { label: 'Distance', value: '5 km' },
+      { label: 'Duration', value: '28 mins' }
+    ]
+  },
+  {
+    name: 'Books',
+    slug: 'books',
+    icon: BookIcon,
+    stats: ['Title (text)', 'Pages (pages)'],
+    instructions: 'Record the book title and pages whenever I mention reading.',
+    message: 'Read 32 pages of Atomic Habits before bed.',
+    saved: [
+      { label: 'Title', value: 'Atomic Habits' },
+      { label: 'Pages', value: '32 pages' }
+    ]
+  },
+  {
+    name: 'Hydration',
+    slug: 'hydration',
+    icon: DropletIcon,
+    stats: ['Water (ml)', 'Glasses (count)'],
+    instructions: 'Track water intake whenever I mention glasses or litres.',
+    message: 'Drank 3 glasses of water, about 750 ml.',
+    saved: [
+      { label: 'Water', value: '750 ml' },
+      { label: 'Glasses', value: '3' }
+    ]
+  },
+  {
+    name: 'Sleep',
+    slug: 'sleep',
+    icon: MoonIcon,
+    stats: ['Hours (hrs)', 'Quality (text)'],
+    instructions: 'Log how long I slept and how rested I felt in the morning.',
+    message: 'Slept 7.5 hrs last night, felt well rested.',
+    saved: [
+      { label: 'Hours', value: '7.5 hrs' },
+      { label: 'Quality', value: 'Well rested' }
+    ]
+  }
+];
+
+function CustomAgentsShowcase() {
+  const [active, setActive] = useState(0);
+  const blueprint = AGENT_BLUEPRINTS[active];
+  const Icon = blueprint.icon;
+
+  return (
+    <section id="agents" aria-labelledby="agents-title" className="border-b border-line bg-canvas">
+      <div className="landing-width grid grid-cols-1 items-center gap-10 py-14 sm:py-24 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+        <div className="min-w-0">
+          <p className="landing-label">Only in MeSarva · Build your own AI tracker</p>
+          <h2 id="agents-title" className="landing-title mt-4">
+            Create your own tracker agent in seconds.
+          </h2>
+          <p className="mt-4 leading-relaxed text-ink/80 sm:text-lg">
+            Expenses, meals, investments and subscriptions come built in. Want to track workouts, reading, water or sleep too? Design your own agent in Settings and it starts working in chat straight away.
+          </p>
+          <ul className="mt-6 space-y-3.5 text-sm font-medium text-ink/90 sm:text-base">
+            {[
+              'Pick a name, an icon and up to 6 stats with units.',
+              'Write short plain-English instructions so the assistant recognises your messages.',
+              'Get a dedicated sidebar page with totals, averages, a trend chart and full history.'
+            ].map((point) => (
+              <li key={point} className="flex items-start gap-3">
+                <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
+          <a
+            href="/register"
+            className="btn-primary mt-7 inline-flex rounded-full px-6 py-3.5 text-sm sm:text-base"
+          >
+            Build your first agent <ChevronRightIcon className="h-4 w-4" />
+          </a>
+        </div>
+
+        <div
+          aria-label="Custom agent preview"
+          className="landing-agent-card min-w-0 rounded-3xl border p-5 shadow-card sm:p-7"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-[0.1em] text-brand-700">
+              Preview a custom agent
+            </span>
+            <span className="text-xs text-ink/60">Sample blueprint</span>
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Choose a custom agent example">
+            {AGENT_BLUEPRINTS.map((item, index) => {
+              const TabIcon = item.icon;
+              return (
+                <button
+                  key={item.slug}
+                  type="button"
+                  aria-pressed={index === active}
+                  onClick={() => setActive(index)}
+                  className="landing-agent-tab inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition sm:text-sm"
+                >
+                  <TabIcon className="h-3.5 w-3.5" />
+                  {item.name}
+                </button>
+              );
+            })}
+          </div>
+
+          <div aria-live="polite" aria-atomic="true" className="mt-5 space-y-4">
+            <div className="rounded-2xl border border-line bg-canvas p-4">
+              <div className="flex items-center gap-3">
+                <span className="landing-agent-chip flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-ink sm:text-base">{blueprint.name}</p>
+                  <p className="text-xs text-ink/65">Sidebar page · /a/{blueprint.slug}</p>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {blueprint.stats.map((stat) => (
+                  <span
+                    key={stat}
+                    className="landing-agent-chip rounded-full px-2.5 py-1 text-xs font-medium"
+                  >
+                    {stat}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-ink/75 sm:text-sm">
+                “{blueprint.instructions}”
+              </p>
+            </div>
+
+            <div className="flex justify-end">
+              <p className="landing-message max-w-[90%] rounded-2xl rounded-br-sm px-4 py-2.5 text-sm font-medium sm:text-base">
+                {blueprint.message}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-line bg-canvas p-4">
+              <div className="flex items-center justify-between gap-2 text-xs font-medium text-brand-700">
+                <span className="inline-flex items-center gap-1.5">
+                  <SparkIcon className="h-3.5 w-3.5" />
+                  {blueprint.name} agent saved it
+                </span>
+                <span className="text-ink/60">Totals &amp; chart updated</span>
+              </div>
+              <dl className="mt-3 grid grid-cols-2 gap-3">
+                {blueprint.saved.map(({ label, value }) => (
+                  <div key={label} className="rounded-xl border border-line bg-surface px-3 py-2.5">
+                    <dt className="text-xs text-ink/65">{label}</dt>
+                    <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink sm:text-base">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -379,11 +560,11 @@ function ProductFilm() {
       <details className="mt-3 text-xs text-ink/70">
         <summary className="w-fit cursor-pointer rounded py-1 hover:text-ink">Video transcript</summary>
         <div className="mt-2 max-w-2xl space-y-2 text-sm leading-relaxed">
-          <p>A day in MeSarva, using sample data. Type "Spent 250 on lunch and 80 on an auto. Had 2 rotis and dal for dinner."</p>
-          <p>The expense and health agents record INR 330 of expenses and a meal estimated at 420 kcal and 18 g protein.</p>
-          <p>The Overview shows the spending and nutrition totals. The Expenses page separates food from transport.</p>
-          <p>Ask "How much did I spend on food today?" The assistant answers INR 250 from the saved lunch expense.</p>
-          <p>MeSarva. Your day, connected.</p>
+          <p>A 68-second guided walkthrough of MeSarva using a test account. Step 1: Create your private space in seconds and preview the quick guided tour.</p>
+          <p>Step 2: Say your day in one message. Type "Spent 250 on lunch and 80 on an auto. Had 2 rotis, 1 bowl of dal and 100g paneer for dinner." The Expense and Health agents save INR 330 (INR 250 for lunch, INR 80 for transport) and estimate dinner at 520 kcal and 24 g protein.</p>
+          <p>Step 3: Log SIPs and subscriptions in the same chat thread, recording an INR 10,000 Nifty 50 SIP and Spotify at INR 119 a month.</p>
+          <p>Step 4 and Step 5: Open Settings to build a custom Workouts agent tracking Distance (km) and Duration (mins), then type "Ran 5 km in 28 mins this morning" to log straight to its new tracker page.</p>
+          <p>Step 6: Tour the automatically updated Overview, Expenses, Health, Investments, Subscriptions and Month review dashboards. MeSarva. Your day, connected.</p>
         </div>
       </details>
     </figure>

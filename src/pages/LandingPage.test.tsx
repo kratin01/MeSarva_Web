@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { readFileSync } from 'node:fs';
@@ -43,12 +43,13 @@ it('explains the app to signed-out visitors and points to sign up and sign in', 
   );
   expect(screen.getAllByRole('link', { name: 'Get started' })[0].getAttribute('href')).toBe('/register');
   expect(screen.getAllByRole('link', { name: 'Sign in' })[0].getAttribute('href')).toBe('/login');
-  for (const label of ['How it works', 'Privacy', 'Watch the demo']) {
+  for (const label of ['How it works', 'Custom agents', 'Privacy', 'Watch the demo']) {
     const target = screen.getByRole('link', { name: label }).getAttribute('href');
     expect(target?.startsWith('#')).toBe(true);
     expect(container.querySelector(target!)).toBeTruthy();
   }
   expect(screen.getByRole('heading', { name: 'How it works' })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Create your own tracker agent in seconds.' })).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'What you can track in MeSarva' })).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'Common questions' })).toBeTruthy();
   expect(container.textContent).not.toMatch(/[\u2013\u2014]/);
@@ -87,7 +88,7 @@ it('ships the actual movie, poster and timed captions', () => {
   expect(poster.subarray(0, 3).toString('hex')).toBe('ffd8ff');
   const captions = readFileSync('public/demo/mesarva-demo.vtt', 'utf8');
   expect(captions.startsWith('WEBVTT')).toBe(true);
-  expect(captions).toContain('00:34.000');
+  expect(captions).toContain('01:08.000');
 });
 
 it('lets visitors switch between sample entries without signing in', () => {
@@ -111,6 +112,18 @@ it('lets visitors switch between sample entries without signing in', () => {
   expect(screen.getByText('24 pages')).toBeTruthy();
   expect(screen.getByText('₹120')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Lunch' }).getAttribute('aria-pressed')).toBe('false');
+});
+
+it('lets visitors preview custom tracker agent blueprints without signing in', () => {
+  render(<MemoryRouter><LandingPage /></MemoryRouter>);
+  const preview = screen.getByLabelText('Custom agent preview');
+  expect(within(preview).getByRole('button', { name: 'Workouts' }).getAttribute('aria-pressed')).toBe('true');
+  expect(within(preview).getByText('Ran 5 km in 28 mins this morning.')).toBeTruthy();
+  expect(within(preview).getByText('5 km')).toBeTruthy();
+  fireEvent.click(within(preview).getByRole('button', { name: 'Hydration' }));
+  expect(within(preview).getByRole('button', { name: 'Hydration' }).getAttribute('aria-pressed')).toBe('true');
+  expect(within(preview).getByText('750 ml')).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Build your first agent' }).getAttribute('href')).toBe('/register');
 });
 
 it('ships the MeSarva wordmark, favicon and install icons referenced by the page', () => {
