@@ -20,9 +20,9 @@ import { PlusIcon, SparkIcon, HistoryIcon, CloseIcon } from '@/components/ui/Ico
 import type { AgentRun, AiStatus, Conversation, PageInfo, ThreadPageInfo } from '@/types';
 
 const SUGGESTIONS = [
-  'I spent ₹200 on food and ₹100 on Rapido',
-  'I had two rotis, dal and paneer for dinner',
-  'Invested ₹10,000 through SIP this month',
+  'I spent 15 on lunch and 8 on transit',
+  'I had grilled chicken, rice and salad for dinner',
+  'Invested 500 in an index fund this month',
   'How much did I spend on food this month?'
 ];
 

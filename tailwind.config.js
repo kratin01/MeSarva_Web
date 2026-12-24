@@ -40,7 +40,8 @@ export default {
         invest: withAlpha('--invest')
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'sans-serif']
+        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'sans-serif'],
+        display: ['Outfit', 'Inter', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'sans-serif']
       },
       borderRadius: {
         xl: '0.875rem',

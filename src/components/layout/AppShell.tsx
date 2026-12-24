@@ -72,7 +72,7 @@ export function AppShell() {
   );
 
   return (
-    <div className="min-h-screen lg:flex">
+    <div className="app-prism-canvas min-h-screen lg:flex">
       {/* Mobile backdrop */}
       {open && (
         <div
@@ -83,7 +83,7 @@ export function AppShell() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-line bg-surface
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-line/80 bg-surface/90 backdrop-blur-md
                     transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0
                     ${open ? 'translate-x-0' : '-translate-x-full'}`}
       >

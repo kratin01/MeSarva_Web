@@ -309,7 +309,7 @@ export function FeatureGuideView({
             <BrandLogo className="w-32" />
           </a>
           <p className="text-xs text-ink/70">
-            © {new Date().getFullYear()} MeSarva · Formerly SaarthiOS
+            © {new Date().getFullYear()} MeSarva
           </p>
           <nav aria-label="Footer" className="flex flex-wrap gap-5 font-medium">
             <a href="/" className="hover:underline">

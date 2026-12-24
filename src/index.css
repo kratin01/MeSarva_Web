@@ -11,80 +11,79 @@
   :root {
     color-scheme: light;
 
-    --canvas: 246 247 244;
-    --surface: 255 255 255;
-    --line: 232 234 228;
-    --ink: 43 50 46;
-    --muted: 120 130 124;
-    --overlay: 43 50 46;
+    --canvas: 249 250 246;
+    --surface: 255 255 254;
+    --line: 222 230 224;
+    --ink: 15 38 33;
+    --muted: 94 114 106;
+    --overlay: 15 38 33;
 
-    --brand-50: 241 246 243;
-    --brand-100: 222 234 227;
-    --brand-200: 191 214 200;
-    --brand-300: 152 188 168;
-    --brand-400: 110 156 132;
-    --brand-500: 78 124 107;
-    --brand-600: 61 100 85;
-    --brand-700: 50 80 69;
-    --brand-800: 42 64 57;
-    --brand-900: 35 53 49;
+    --brand-50: 237 246 241;
+    --brand-100: 216 235 225;
+    --brand-200: 184 214 199;
+    --brand-300: 141 188 166;
+    --brand-400: 88 152 127;
+    --brand-500: 44 120 98;
+    --brand-600: 24 96 81;
+    --brand-700: 18 76 64;
+    --brand-800: 15 60 51;
+    --brand-900: 12 45 38;
 
-    /* Filled buttons and bubbles: a solid block plus the ink that sits on it. */
-    --brand-solid: 78 124 107;
-    --brand-solid-hover: 61 100 85;
+    /* Filled buttons and bubbles: synced with the Quiet Lotus landing palette. */
+    --brand-solid: 20 82 69;
+    --brand-solid-hover: 15 65 55;
     --brand-solid-ink: 255 255 255;
 
     --expense: 192 132 87;
-    --health: 111 158 126;
+    --health: 78 148 116;
     --invest: 107 135 168;
 
-    --shadow: 43 50 46;
-    --shadow-a1: 0.04;
-    --shadow-a2: 0.1;
-    --shadow-a3: 0.16;
+    --shadow: 15 38 33;
+    --shadow-a1: 0.045;
+    --shadow-a2: 0.11;
+    --shadow-a3: 0.18;
 
-    --scrollbar: 213 217 209;
+    --scrollbar: 206 216 209;
   }
 
   .dark {
     color-scheme: dark;
 
-    --canvas: 21 25 23;
-    --surface: 30 35 32;
-    --line: 45 52 48;
-    --ink: 231 235 230;
-    --muted: 141 152 144;
+    --canvas: 9 22 19;
+    --surface: 15 34 30;
+    --line: 34 58 51;
+    --ink: 241 246 242;
+    --muted: 148 170 160;
     --overlay: 0 0 0;
 
     /* The tint end of the scale flips dark and the text end flips light, so
        pairs like `bg-brand-50 text-brand-700` stay readable in both themes. */
-    --brand-50: 28 38 33;
-    --brand-100: 34 46 40;
-    --brand-200: 44 59 51;
-    --brand-300: 58 78 68;
-    --brand-400: 88 122 106;
-    --brand-500: 109 168 142;
-    --brand-600: 138 192 166;
-    --brand-700: 166 212 188;
-    --brand-800: 194 227 209;
-    --brand-900: 222 240 229;
+    --brand-50: 20 46 40;
+    --brand-100: 26 58 50;
+    --brand-200: 36 74 64;
+    --brand-300: 54 102 88;
+    --brand-400: 84 148 126;
+    --brand-500: 114 190 159;
+    --brand-600: 147 224 190;
+    --brand-700: 175 234 207;
+    --brand-800: 202 242 222;
+    --brand-900: 226 248 237;
 
-    /* Light block, dark ink — a mid-tone block with white text fails contrast
-       against a dark page. */
-    --brand-solid: 141 197 172;
-    --brand-solid-hover: 163 212 190;
-    --brand-solid-ink: 18 28 23;
+    /* Light block, dark ink — keeps crisp contrast on deep forest dark mode. */
+    --brand-solid: 147 224 190;
+    --brand-solid-hover: 174 237 209;
+    --brand-solid-ink: 10 28 24;
 
-    --expense: 209 154 112;
-    --health: 133 184 150;
-    --invest: 134 163 196;
+    --expense: 218 160 114;
+    --health: 138 198 162;
+    --invest: 142 174 208;
 
     --shadow: 0 0 0;
-    --shadow-a1: 0.3;
-    --shadow-a2: 0.45;
-    --shadow-a3: 0.55;
+    --shadow-a1: 0.34;
+    --shadow-a2: 0.48;
+    --shadow-a3: 0.6;
 
-    --scrollbar: 58 66 61;
+    --scrollbar: 45 72 64;
   }
 
   html {
@@ -166,7 +165,31 @@
    * that width and the whole page scrolls sideways on a phone.
    */
   .card {
-    @apply min-w-0 rounded-2xl border border-line bg-surface shadow-card;
+    @apply min-w-0 rounded-2xl border border-line bg-surface/95 shadow-card;
+  }
+
+  .dark .card {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.34),
+      0 12px 28px -16px rgb(0 0 0 / 0.52),
+      inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+
+  /* Subtle Quiet Lotus botanical prism aura synced with the public landing page. */
+  .app-prism-canvas {
+    background-color: rgb(var(--canvas));
+    background-image:
+      radial-gradient(56% 36% at 16% 0%, rgb(62 150 120 / 0.11), transparent 68%),
+      radial-gradient(44% 34% at 88% 4%, rgb(218 158 92 / 0.095), transparent 70%),
+      radial-gradient(36% 32% at 62% 100%, rgb(126 105 186 / 0.06), transparent 72%);
+    background-attachment: fixed;
+  }
+
+  .dark .app-prism-canvas {
+    background-image:
+      radial-gradient(56% 36% at 16% 0%, rgb(82 184 146 / 0.13), transparent 68%),
+      radial-gradient(44% 34% at 88% 4%, rgb(232 175 110 / 0.085), transparent 70%),
+      radial-gradient(36% 32% at 62% 100%, rgb(156 138 214 / 0.08), transparent 72%);
   }
 
   .input {

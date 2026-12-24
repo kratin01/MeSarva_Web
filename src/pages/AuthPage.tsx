@@ -56,7 +56,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10">
+    <div className="app-prism-canvas flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm animate-fade-up">
         <div className="mb-8 text-center">
           <Link
@@ -66,13 +66,13 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           >
             <BrandLogo className="w-48" />
           </Link>
-          <h1 className="text-xl font-semibold tracking-tight text-ink">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">
             {isRegister ? 'Create your space' : 'Welcome back'}
           </h1>
           <p className="mt-1.5 text-sm text-muted">
             {isRegister
               ? 'One quiet place for your money, meals and investments.'
-              : 'Formerly SaarthiOS. Use the same sign-in details.'}
+              : 'Sign in to your private space.'}
           </p>
         </div>
 

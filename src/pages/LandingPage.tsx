@@ -10,32 +10,83 @@ import {
 import './landing.css';
 
 const steps = [
-  { icon: MicIcon, title: 'Tell MeSarva what happened', text: 'Speak or type in English, Hinglish or a mix of both.' },
-  { icon: SparkIcon, title: 'The right agents pick it up', text: 'One message can log a meal, an expense, a SIP or an entry in your own custom agent.' },
-  { icon: ChatIcon, title: 'Ask about your day', text: '“How much did I spend on food?” MeSarva checks your records and adds it up.' }
+  {
+    num: '01',
+    icon: MicIcon,
+    title: 'Tell MeSarva what happened',
+    text: 'Speak or type naturally in any language. MeSarva understands and replies in the same language.'
+  },
+  {
+    num: '02',
+    icon: SparkIcon,
+    title: 'The right agents pick it up',
+    text: 'One message can log a meal, an expense, an investment or an entry in your own custom agent.'
+  },
+  {
+    num: '03',
+    icon: ChatIcon,
+    title: 'Ask about your day',
+    text: '“How much did I spend on food?” MeSarva checks your records and answers in your language.'
+  }
 ];
 
 const features = [
-  { icon: SparkIcon, title: 'Custom AI agents', href: '/custom-ai-trackers', text: 'Build your own tracker agent in seconds for workouts, reading, sleep or anything else. It listens in chat straight away.' },
-  { icon: WalletIcon, title: 'Expenses', href: '/hinglish-expense-tracker', text: 'See where your money went this month, from the morning auto to the weekend shop.' },
-  { icon: LeafIcon, title: 'Meals', href: '/indian-meal-calorie-tracker', text: 'Track each meal with calorie and protein estimates, and see how close you are to your daily goals.' },
-  { icon: TrendIcon, title: 'Investments', text: 'Keep your SIPs, shares, funds and gold together. Compare share prices with what you paid.' },
-  { icon: RepeatIcon, title: 'Subscriptions', text: 'Check when your gym or streaming plan renews and how much you pay each month.' },
-  { icon: UploadIcon, title: 'Bills and statements', href: '/hinglish-expense-tracker', text: 'Upload a bill or bank statement. Review the entries and choose which ones to save.' }
+  {
+    icon: SparkIcon,
+    title: 'Custom AI agents',
+    href: '/custom-ai-trackers',
+    badge: 'Signature USP',
+    featured: true,
+    iconBg: 'bg-[#8E7CC3]/15 text-[#6853A8] dark:text-[#C5B6F2]',
+    text: 'Build your own tracker agent in seconds for workouts, reading, sleep or anything else. It listens in chat straight away.'
+  },
+  {
+    icon: WalletIcon,
+    title: 'Expenses',
+    href: '/ai-expense-tracker',
+    iconBg: 'bg-expense/15 text-[#A56738] dark:text-[#E2A87C]',
+    text: 'See where your money went this month, from the morning commute to the weekend grocery run.'
+  },
+  {
+    icon: LeafIcon,
+    title: 'Meals',
+    href: '/meal-calorie-tracker',
+    iconBg: 'bg-health/15 text-brand-700',
+    text: 'Log home cooking or restaurant meals from any cuisine with calorie and protein estimates against your daily goals.'
+  },
+  {
+    icon: TrendIcon,
+    title: 'Investments',
+    iconBg: 'bg-invest/15 text-[#496A8E] dark:text-[#9AB7D8]',
+    text: 'Keep your recurring contributions, shares, funds and gold together. Compare live prices with what you paid.'
+  },
+  {
+    icon: RepeatIcon,
+    title: 'Subscriptions',
+    iconBg: 'bg-[#A8829E]/15 text-[#875D7C] dark:text-[#D5B0CB]',
+    text: 'Check when your gym or streaming plan renews and how much you pay each month.'
+  },
+  {
+    icon: UploadIcon,
+    title: 'Bills and statements',
+    href: '/ai-expense-tracker',
+    iconBg: 'bg-[#C4924A]/15 text-[#946B2B] dark:text-[#DFB575]',
+    text: 'Upload a receipt or bank statement. Review the entries and choose which ones to save.'
+  }
 ];
 
 export const LANDING_FAQS = [
   {
     q: 'How do custom tracker agents work?',
-    a: 'In Settings, give your agent a name, an icon, up to 6 stats with units (such as Distance in km or Pages read) and short plain-English instructions. It joins your sidebar immediately with its own totals and chart, and starts logging whenever you mention it in chat.'
+    a: 'In Settings, give your agent a name, an icon, up to 6 stats with units (such as Distance in km or Pages read) and short plain-language instructions. It joins your sidebar immediately with its own totals and chart, and starts logging whenever you mention it in chat.'
   },
   {
-    q: 'Can I log expenses and meals in Hinglish or by voice?',
-    a: 'Yes. Speak or type naturally in English, Hinglish or a mix of both, such as "Dinner mein paneer aur 2 roti khayi, ₹180 lage." One message can record both a meal and an expense.'
+    q: 'Can I write or speak in any language?',
+    a: 'Yes. Type or speak naturally in whatever language you prefer, or even mix two languages in one sentence. MeSarva understands your message, logs the right entries and replies in the same language.'
   },
   {
-    q: 'Does MeSarva estimate calories and protein for Indian meals?',
-    a: 'Yes. Everyday Indian home food and restaurant dishes are logged with estimated calories, protein, carbs and fat against daily targets worked out from your body profile.'
+    q: 'Does MeSarva estimate calories and protein for everyday meals?',
+    a: 'Yes. Home-cooked meals, snacks and restaurant dishes from any cuisine are logged with estimated calories, protein, carbs and fat against daily targets worked out from your body profile.'
   },
   {
     q: 'Can I import bank statements or bills instead of typing?',
@@ -44,10 +95,6 @@ export const LANDING_FAQS = [
   {
     q: 'Can I use my own AI API key?',
     a: 'Yes. You can connect your own key in Settings from supported providers including Google Gemini, OpenAI, Anthropic Claude, Groq, OpenRouter and DeepSeek.'
-  },
-  {
-    q: 'Is MeSarva the same app as SaarthiOS?',
-    a: 'Yes. MeSarva was previously called SaarthiOS. Your existing account, sign-in details and saved records continue to work on mesarva.com.'
   }
 ];
 
@@ -58,143 +105,400 @@ export function LandingPage() {
 export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) {
   return (
     <div className="landing min-h-screen bg-canvas text-ink">
-      <header className="border-b border-line">
-        <div className="landing-width flex items-center justify-between gap-3 py-4 sm:py-5">
+      <header className="sticky top-0 z-40 border-b border-line/80 bg-canvas/85 backdrop-blur-md">
+        <div className="landing-width flex items-center justify-between gap-3 py-3.5 sm:py-4">
           <a href="/" aria-label="MeSarva home" className="flex rounded-lg">
-            <BrandLogo className="w-32 sm:w-40" />
+            <BrandLogo className="w-32 sm:w-36" />
           </a>
-          <nav aria-label="About MeSarva" className="hidden gap-8 text-sm font-medium text-ink/80 lg:flex">
-            <a className="hover:text-brand-600" href="#how">How it works</a>
-            <a className="hover:text-brand-600" href="#agents">Custom agents</a>
-            <a className="hover:text-brand-600" href="#trackers">Trackers</a>
-            <a className="hover:text-brand-600" href="#privacy">Privacy</a>
+          <nav
+            aria-label="About MeSarva"
+            className="hidden items-center gap-1 rounded-full border border-line/80 bg-surface/80 px-2 py-1 text-sm font-medium text-ink/80 lg:flex"
+          >
+            <a className="rounded-full px-3.5 py-1.5 transition hover:bg-brand-50 hover:text-brand-700" href="#how">How it works</a>
+            <a className="rounded-full px-3.5 py-1.5 transition hover:bg-brand-50 hover:text-brand-700" href="#agents">Custom agents</a>
+            <a className="rounded-full px-3.5 py-1.5 transition hover:bg-brand-50 hover:text-brand-700" href="#trackers">Trackers</a>
+            <a className="rounded-full px-3.5 py-1.5 transition hover:bg-brand-50 hover:text-brand-700" href="#privacy">Privacy</a>
           </nav>
-          <nav aria-label="Account" className="flex items-center gap-1 sm:gap-3">
+          <nav aria-label="Account" className="flex items-center gap-1.5 sm:gap-2.5">
             <button
               type="button"
               onClick={toggle}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="rounded-full p-3 transition hover:bg-brand-100"
+              className="rounded-full border border-line/80 bg-surface/80 p-2.5 text-ink/80 transition hover:border-brand-300 hover:text-ink"
             >
               {theme === 'dark' ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
             </button>
-            <a href="/login" className="btn-quiet px-2 py-3 text-ink">Sign in</a>
-            <a href="/register" className="btn-primary hidden rounded-full px-5 py-3 sm:inline-flex">Get started</a>
+            <a href="/login" className="btn-quiet rounded-full px-3 py-2.5 text-ink">Sign in</a>
+            <a href="/register" className="btn-primary hidden rounded-full px-5 py-2.5 shadow-card sm:inline-flex">Get started</a>
           </nav>
         </div>
       </header>
 
       <main>
-        <section className="landing-width grid grid-cols-1 items-center gap-7 py-9 sm:gap-12 sm:py-14 lg:grid-cols-2 lg:py-20">
-          <div className="min-w-0">
-            <p className="landing-label">Personal tracking &amp; custom AI agents · English &amp; Hinglish</p>
-            <h1 className="mt-5 text-[clamp(2.35rem,11vw,4.5rem)] font-semibold leading-[1.06] tracking-[-0.065em] lg:text-[clamp(3.5rem,5.5vw,4.45rem)]">
-              One message.{' '}
-              <em className="block font-serif font-normal tracking-[-0.05em] text-brand-600">
-                Your day, <span className="relative inline-block">logged.
-                  <svg aria-hidden="true" viewBox="0 0 200 20" className="landing-stroke absolute -bottom-[0.33em] left-0 w-full">
-                    <path fill="currentColor" d="M3 16C52 0 132 -3 195 9Q202 11 194 12C118 8 63 12 5 20Q0 20 3 16Z" />
+        {/* ACT 1: Centered commanding editorial hero + floating live split-workspace */}
+        <div className="landing-hero-wrap overflow-hidden">
+          <div aria-hidden="true" className="landing-hero-grid pointer-events-none absolute inset-0" />
+          <section className="landing-width relative pb-14 pt-12 sm:pb-24 sm:pt-16 lg:pt-20">
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="landing-label">Personal tracking &amp; custom AI agents · Any language</p>
+              <h1 className="landing-display mt-6 text-[clamp(2.75rem,10vw,5.1rem)] font-semibold leading-[1.02] tracking-[-0.045em]">
+                One message.{' '}
+                <span className="landing-hero-accent block">Your day, logged.</span>
+              </h1>
+              <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-ink/75 sm:text-xl sm:leading-relaxed">
+                Speak or type naturally in any language. MeSarva logs your expenses, meals, investments and subscriptions, plus any custom AI tracker agent you build for yourself.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                <a
+                  href="/register"
+                  className="btn-primary rounded-full px-7 py-3.5 text-sm shadow-lift max-[360px]:px-4 max-[360px]:text-xs sm:px-8 sm:text-base"
+                >
+                  Get started <ChevronRightIcon className="h-4 w-4" />
+                </a>
+                <a
+                  href="#demo"
+                  className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/90 px-6 py-3.5 text-sm font-medium text-ink shadow-sm transition hover:border-brand-300 hover:bg-surface max-[360px]:px-4 max-[360px]:text-xs sm:text-base"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 text-brand-600">
+                    <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                    <path d="M10 7.5 17 12l-7 4.5Z" fill="currentColor" />
                   </svg>
-                </span>
-              </em>
-            </h1>
-            <p className="mt-8 max-w-md text-base leading-relaxed text-ink/80 sm:mt-9 sm:text-lg sm:leading-relaxed">
-              Speak or type in one chat. MeSarva logs your expenses, meals and investments, plus any custom AI tracker agent you build for yourself.
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-2 sm:gap-4">
-              <a href="/register" className="btn-primary rounded-full px-4 py-3.5 max-[360px]:px-3 max-[360px]:text-xs sm:px-7 sm:text-base">
-                Get started <ChevronRightIcon className="h-4 w-4" />
-              </a>
-              <a href="#demo" className="btn-quiet rounded-full px-2 py-3.5 text-ink max-[360px]:px-1 max-[360px]:text-xs sm:px-4 sm:text-base">
-                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5">
-                  <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                  <path d="M10 7.5 17 12l-7 4.5Z" fill="currentColor" />
-                </svg>
-                Watch the demo
-              </a>
+                  Watch the demo
+                </a>
+              </div>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-ink/70 sm:text-sm">
+                <a href="#privacy" className="inline-flex items-center gap-1.5 font-medium text-brand-700 hover:underline">
+                  <ShieldCheckIcon className="h-4 w-4 shrink-0" />
+                  Your chats and entries are encrypted
+                  <ChevronRightIcon className="h-3.5 w-3.5 shrink-0" />
+                </a>
+                <span className="text-ink/55">Free to start · Voice &amp; chat · Optional own AI key</span>
+              </div>
             </div>
-            <a href="#privacy" className="mt-3 inline-flex items-center gap-1.5 rounded py-2 text-xs font-medium text-brand-700 hover:underline sm:text-sm">
-              <ShieldCheckIcon className="h-4 w-4 shrink-0" />
-              Your chats and entries are encrypted
-              <ChevronRightIcon className="h-3.5 w-3.5 shrink-0" />
-            </a>
-          </div>
-          <SampleEntry />
-        </section>
 
-        <section id="how" aria-labelledby="how-title" className="border-y border-line bg-surface">
-          <div className="landing-width grid grid-cols-1 items-center gap-8 py-12 sm:py-20 lg:grid-cols-[0.85fr_1.25fr] lg:gap-16">
-            <div>
-              <h2 id="how-title" className="landing-title">How it works</h2>
-              <ol className="mt-7 space-y-6 sm:mt-9">
-                {steps.map(({ icon: Icon, title, text }) => (
-                  <li key={title} className="flex gap-4">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+            <div className="mx-auto mt-10 max-w-5xl sm:mt-14">
+              <SampleEntry />
+            </div>
+          </section>
+        </div>
+
+        {/* ACT 2: Full-width Deep Botanical Cinema Stage for the V2 walkthrough */}
+        <section id="how" aria-labelledby="how-title" className="landing-cinema py-16 sm:py-24">
+          <div className="landing-width">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="landing-label-dark">68-second real walkthrough</p>
+              <h2 id="how-title" className="landing-title mt-4 text-[#FAF8F2]">How it works</h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#D2E6DC]/80 sm:text-base">
+                Watch a live account go from sign-up to multi-agent logging, a custom Workouts tracker and every updated dashboard.
+              </p>
+            </div>
+
+            <div className="mx-auto mt-10 max-w-4xl scroll-mt-24 sm:mt-12" id="demo">
+              <ProductFilm />
+            </div>
+
+            <ol className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-4 sm:mt-12 lg:grid-cols-3">
+              {steps.map(({ num, icon: Icon, title, text }) => (
+                <li key={title} className="landing-cinema-step rounded-2xl p-5 backdrop-blur-sm">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#9AE3C3]">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <div>
-                      <h3 className="font-semibold tracking-tight sm:text-lg">{title}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-ink/75 sm:text-base">{text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <div className="min-w-0 scroll-mt-8" id="demo"><ProductFilm /></div>
+                    <span className="landing-display text-xs font-semibold tracking-[0.16em] text-[#9AE3C3]/70">
+                      {num}
+                    </span>
+                  </div>
+                  <h3 className="landing-display mt-4 text-lg font-semibold tracking-tight text-[#FAF8F2]">
+                    {title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#D2E6DC]/75">{text}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
+        {/* ACT 3: Signature USP Custom AI Agent Studio */}
         <CustomAgentsShowcase />
 
-        <section id="trackers" aria-labelledby="trackers-title" className="landing-width py-14 sm:py-24">
-          <h2 className="landing-title" id="trackers-title">What you can track in MeSarva</h2>
-          <ul className="mt-8 grid grid-cols-1 gap-x-12 gap-y-6 sm:mt-12 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-3">
-            {features.map(({ icon: Icon, title, text, href }) => (
-              <li key={title} className="border-t border-brand-200 pt-5">
-                <h3 className="flex items-center gap-3 text-lg font-semibold tracking-tight sm:text-xl">
-                  <Icon className="h-6 w-6 text-brand-600" />{title}
-                </h3>
-                <p className="mt-2 leading-relaxed text-ink/75">{text}</p>
-                {href && (
-                  <a
-                    href={href}
-                    className="mt-2.5 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline"
-                  >
-                    Learn more <ChevronRightIcon className="h-3.5 w-3.5" />
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
+        {/* ACT 4: True 12-column Asymmetrical Visual Bento Grid */}
+        <TrackersBento />
 
+        {/* ACT 5: Privacy Vault */}
         <Privacy />
 
+        {/* ACT 6: 2-Column Editorial FAQ */}
         <Faq />
 
-        <section aria-labelledby="start-title" className="landing-width py-16 text-center sm:py-24">
-          <h2 id="start-title" className="landing-title">What did you do today?</h2>
-          <p className="mt-4 leading-relaxed text-ink/75 sm:text-lg">Start with lunch, your commute or build your own tracker agent in under a minute.</p>
-          <a href="/register" className="btn-primary mt-7 rounded-full px-7 py-3.5 sm:text-base">
-            Create an account <ChevronRightIcon className="h-4 w-4" />
-          </a>
+        {/* ACT 7: Bold Deep-Botanical Closing CTA */}
+        <section aria-labelledby="start-title" className="landing-width py-14 sm:py-24">
+          <div className="landing-cta-dark relative isolate overflow-hidden rounded-[2rem] px-6 py-14 text-center sm:px-14 sm:py-20">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 420 420"
+              className="pointer-events-none absolute -left-24 -bottom-24 -z-10 h-80 w-80 text-[#9AE3C3]/10"
+            >
+              <circle cx="210" cy="210" r="190" fill="none" stroke="currentColor" strokeWidth="1.2" />
+              <circle cx="210" cy="210" r="135" fill="none" stroke="currentColor" strokeWidth="1.2" />
+            </svg>
+            <p className="landing-label-dark">Ready in under a minute</p>
+            <h2 id="start-title" className="landing-title mt-4 text-[#FAF8F2]">What did you do today?</h2>
+            <p className="mx-auto mt-3 max-w-xl leading-relaxed text-[#D8EBE1]/85 sm:text-lg">
+              Start with lunch, your commute or build your own tracker agent in under a minute.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+              <a
+                href="/register"
+                className="inline-flex items-center gap-2 rounded-full bg-[#9AE3C3] px-7 py-3.5 text-sm font-semibold text-[#0B2822] shadow-lift transition hover:bg-[#B2EED4] sm:text-base"
+              >
+                Create an account <ChevronRightIcon className="h-4 w-4" />
+              </a>
+              <a
+                href="/login"
+                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-medium text-[#FAF8F2] transition hover:bg-white/15 sm:text-base"
+              >
+                Sign in
+              </a>
+            </div>
+          </div>
         </section>
       </main>
 
-      <footer className="border-t border-line">
-        <div className="landing-width flex flex-wrap items-center justify-between gap-6 py-8 text-sm">
-          <a href="/" className="flex rounded-lg" aria-label="Back to MeSarva home"><BrandLogo className="w-32" /></a>
-          <p className="text-xs text-ink/70">© {new Date().getFullYear()} MeSarva · Formerly SaarthiOS</p>
-          <nav aria-label="Footer" className="flex flex-wrap gap-5 font-medium">
-            <a href="/custom-ai-trackers" className="hover:underline">Custom AI trackers</a>
-            <a href="/hinglish-expense-tracker" className="hover:underline">Expense tracker</a>
-            <a href="/indian-meal-calorie-tracker" className="hover:underline">Indian meal tracker</a>
-            <a href="#privacy" className="hover:underline">Data protection</a>
-            <a href="/login" className="hover:underline">Sign in</a>
+      <footer className="border-t border-line bg-surface/70">
+        <div className="landing-width flex flex-wrap items-center justify-between gap-6 py-9 text-sm">
+          <div className="flex flex-wrap items-center gap-4">
+            <a href="/" className="flex rounded-lg" aria-label="Back to MeSarva home"><BrandLogo className="w-32" /></a>
+            <p className="text-xs text-ink/65">© {new Date().getFullYear()} MeSarva</p>
+          </div>
+          <nav aria-label="Footer" className="flex flex-wrap gap-5 font-medium text-ink/80">
+            <a href="/custom-ai-trackers" className="hover:text-brand-600 hover:underline">Custom AI trackers</a>
+            <a href="/ai-expense-tracker" className="hover:text-brand-600 hover:underline">Expense tracker</a>
+            <a href="/meal-calorie-tracker" className="hover:text-brand-600 hover:underline">Meal tracker</a>
+            <a href="#privacy" className="hover:text-brand-600 hover:underline">Data protection</a>
+            <a href="/login" className="hover:text-brand-600 hover:underline">Sign in</a>
           </nav>
         </div>
       </footer>
     </div>
+  );
+}
+
+function TrackersBento() {
+  return (
+    <section id="trackers" aria-labelledby="trackers-title" className="border-b border-line bg-surface py-16 sm:py-24">
+      <div className="landing-width">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="max-w-2xl">
+            <p className="landing-label">Built-in + extensible</p>
+            <h2 className="landing-title mt-4" id="trackers-title">What you can track in MeSarva</h2>
+            <p className="mt-3 text-sm leading-relaxed text-ink/75 sm:text-base">
+              Six focused areas under one quiet roof, each with live charts, natural search and downloadable reports.
+            </p>
+          </div>
+          <a href="/register" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
+            Explore your workspace <ChevronRightIcon className="h-4 w-4" />
+          </a>
+        </div>
+
+        <ul className="mt-10 grid grid-cols-1 gap-5 sm:mt-12 lg:grid-cols-12">
+          {/* 1. Custom AI agents — 7 cols featured */}
+          <li className="landing-bento-card landing-bento-featured flex flex-col justify-between rounded-3xl p-6 sm:p-7 lg:col-span-7">
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#8E7CC3]/15 text-[#6853A8] dark:text-[#C5B6F2]">
+                  <SparkIcon className="h-5 w-5" />
+                </span>
+                <span className="landing-plum-chip rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide">
+                  Signature USP
+                </span>
+              </div>
+              <h3 className="landing-display mt-5 text-2xl font-semibold tracking-tight text-ink">
+                Custom AI agents
+              </h3>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/75 sm:text-base">
+                {features[0].text}
+              </p>
+              <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {[
+                  { label: 'Runs', val: '14 km', tint: 'bg-[#8E7CC3]/12 text-[#5B479A] dark:text-[#CFC2F5]' },
+                  { label: 'Books', val: '32 pages', tint: 'bg-brand-50 text-brand-700' },
+                  { label: 'Water', val: '2.2 L', tint: 'bg-invest/15 text-[#426286] dark:text-[#9AB7D8]' },
+                  { label: 'Sleep', val: '7.5 hrs', tint: 'bg-expense/15 text-[#945A2D] dark:text-[#E2A87C]' }
+                ].map((chip) => (
+                  <div key={chip.label} className="rounded-xl border border-line bg-surface/90 px-3 py-2.5">
+                    <p className="text-[11px] text-ink/60">{chip.label}</p>
+                    <p className={`mt-1 inline-block rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums ${chip.tint}`}>
+                      {chip.val}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <a
+              href="/custom-ai-trackers"
+              className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline"
+            >
+              Learn more <ChevronRightIcon className="h-3.5 w-3.5" />
+            </a>
+          </li>
+
+          {/* 2. Expenses — 5 cols */}
+          <li className="landing-bento-card flex flex-col justify-between rounded-3xl p-6 sm:p-7 lg:col-span-5">
+            <div>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-expense/15 text-[#A56738] dark:text-[#E2A87C]">
+                <WalletIcon className="h-5 w-5" />
+              </span>
+              <h3 className="landing-display mt-5 text-2xl font-semibold tracking-tight text-ink">Expenses</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink/75 sm:text-base">{features[1].text}</p>
+              <div className="mt-5 rounded-2xl border border-line bg-canvas p-4">
+                <div className="flex items-center justify-between text-xs font-medium text-ink/70">
+                  <span>Category split</span>
+                  <span className="font-semibold tabular-nums text-ink">$48 today</span>
+                </div>
+                <div className="mt-2.5 flex h-2.5 overflow-hidden rounded-full bg-line">
+                  <span className="w-[76%] bg-[#C08457]" />
+                  <span className="w-[24%] bg-[#6B87A8]" />
+                </div>
+                <div className="mt-2.5 flex justify-between text-[11px] text-ink/65">
+                  <span>Food · 76%</span>
+                  <span>Transport · 24%</span>
+                </div>
+              </div>
+            </div>
+            <a
+              href="/ai-expense-tracker"
+              className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline"
+            >
+              Learn more <ChevronRightIcon className="h-3.5 w-3.5" />
+            </a>
+          </li>
+
+          {/* 3. Meals — 5 cols */}
+          <li className="landing-bento-card flex flex-col justify-between rounded-3xl p-6 sm:p-7 lg:col-span-5">
+            <div>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-health/15 text-brand-700">
+                <LeafIcon className="h-5 w-5" />
+              </span>
+              <h3 className="landing-display mt-5 text-2xl font-semibold tracking-tight text-ink">Meals</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink/75 sm:text-base">{features[2].text}</p>
+              <div className="mt-5 space-y-2.5 rounded-2xl border border-line bg-canvas p-4">
+                <div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-ink/70">Daily energy estimate</span>
+                    <span className="font-semibold tabular-nums text-ink">520 / 2,000 kcal</span>
+                  </div>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-line">
+                    <span className="block h-full w-[32%] rounded-full bg-[#4E7C6B]" />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-ink/70">Protein estimate</span>
+                    <span className="font-semibold tabular-nums text-ink">34 g / 90 g</span>
+                  </div>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-line">
+                    <span className="block h-full w-[38%] rounded-full bg-[#6B87A8]" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <a
+              href="/meal-calorie-tracker"
+              className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline"
+            >
+              Learn more <ChevronRightIcon className="h-3.5 w-3.5" />
+            </a>
+          </li>
+
+          {/* 4. Bills and statements — 7 cols */}
+          <li className="landing-bento-card flex flex-col justify-between rounded-3xl p-6 sm:p-7 lg:col-span-7">
+            <div>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#C4924A]/15 text-[#946B2B] dark:text-[#DFB575]">
+                <UploadIcon className="h-5 w-5" />
+              </span>
+              <h3 className="landing-display mt-5 text-2xl font-semibold tracking-tight text-ink">
+                Bills and statements
+              </h3>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/75 sm:text-base">{features[5].text}</p>
+              <div className="mt-5 rounded-2xl border border-line bg-canvas p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5 text-xs">
+                  <span className="font-semibold text-ink">statement.pdf · Review before saving</span>
+                  <span className="rounded-full bg-brand-50 px-2.5 py-0.5 font-semibold text-brand-700">3 rows extracted</span>
+                </div>
+                <div className="mt-2.5 grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
+                  {[
+                    ['Grocery run', '$42'],
+                    ['Internet bill', '$55'],
+                    ['Transit pass', '$28']
+                  ].map(([name, amt]) => (
+                    <div key={name} className="flex items-center justify-between rounded-xl border border-line bg-surface px-3 py-2">
+                      <span className="inline-flex items-center gap-1.5 text-ink/80">
+                        <CheckIcon className="h-3.5 w-3.5 text-brand-600" />
+                        {name}
+                      </span>
+                      <span className="font-semibold tabular-nums text-ink">{amt}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <a
+              href="/ai-expense-tracker"
+              className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline"
+            >
+              Learn more <ChevronRightIcon className="h-3.5 w-3.5" />
+            </a>
+          </li>
+
+          {/* 5. Investments — 6 cols */}
+          <li className="landing-bento-card flex flex-col justify-between rounded-3xl p-6 sm:p-7 lg:col-span-6">
+            <div>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-invest/15 text-[#496A8E] dark:text-[#9AB7D8]">
+                <TrendIcon className="h-5 w-5" />
+              </span>
+              <h3 className="landing-display mt-5 text-2xl font-semibold tracking-tight text-ink">Investments</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink/75 sm:text-base">{features[3].text}</p>
+            </div>
+            <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-line bg-canvas px-4 py-3.5">
+              <div>
+                <p className="text-xs text-ink/60">Index fund · Monthly</p>
+                <p className="mt-0.5 text-lg font-semibold tabular-nums text-ink">$500</p>
+              </div>
+              <svg aria-hidden="true" viewBox="0 0 120 38" className="h-9 w-28 text-[#6B87A8]">
+                <path
+                  d="M4 32 C 22 30, 34 24, 52 20 C 70 16, 88 12, 116 4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+                <circle cx="116" cy="4" r="3" fill="currentColor" />
+              </svg>
+            </div>
+          </li>
+
+          {/* 6. Subscriptions — 6 cols */}
+          <li className="landing-bento-card flex flex-col justify-between rounded-3xl p-6 sm:p-7 lg:col-span-6">
+            <div>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#A8829E]/15 text-[#875D7C] dark:text-[#D5B0CB]">
+                <RepeatIcon className="h-5 w-5" />
+              </span>
+              <h3 className="landing-display mt-5 text-2xl font-semibold tracking-tight text-ink">Subscriptions</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink/75 sm:text-base">{features[4].text}</p>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas px-4 py-3.5">
+              <div>
+                <p className="text-sm font-semibold text-ink">Spotify · Music</p>
+                <p className="text-xs text-ink/60">Renews monthly · $144 / year</p>
+              </div>
+              <span className="rounded-full bg-[#A8829E]/15 px-3 py-1 text-xs font-semibold tabular-nums text-[#875D7C] dark:text-[#D5B0CB]">
+                $12 / mo
+              </span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -255,125 +559,162 @@ function CustomAgentsShowcase() {
   const Icon = blueprint.icon;
 
   return (
-    <section id="agents" aria-labelledby="agents-title" className="border-b border-line bg-canvas">
-      <div className="landing-width grid grid-cols-1 items-center gap-10 py-14 sm:py-24 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
-        <div className="min-w-0">
-          <p className="landing-label">Only in MeSarva · Build your own AI tracker</p>
-          <h2 id="agents-title" className="landing-title mt-4">
-            Create your own tracker agent in seconds.
-          </h2>
-          <p className="mt-4 leading-relaxed text-ink/80 sm:text-lg">
-            Expenses, meals, investments and subscriptions come built in. Want to track workouts, reading, water or sleep too? Design your own agent in Settings and it starts working in chat straight away.
-          </p>
-          <ul className="mt-6 space-y-3.5 text-sm font-medium text-ink/90 sm:text-base">
-            {[
-              'Pick a name, an icon and up to 6 stats with units.',
-              'Write short plain-English instructions so the assistant recognises your messages.',
-              'Get a dedicated sidebar page with totals, averages, a trend chart and full history.'
-            ].map((point) => (
-              <li key={point} className="flex items-start gap-3">
-                <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-4">
+    <section id="agents" aria-labelledby="agents-title" className="landing-usp-band border-b border-line scroll-mt-20 py-16 sm:py-24">
+      <div className="landing-width">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <p className="landing-label">Only in MeSarva · Build your own AI tracker</p>
+            <h2 id="agents-title" className="landing-title mt-4">
+              Create your own tracker agent in seconds.
+            </h2>
+            <p className="mt-4 leading-relaxed text-ink/75 sm:text-lg">
+              Expenses, meals, investments and subscriptions come built in. Want to track workouts, books, water or sleep too? Design your own agent in Settings and it starts working in chat straight away.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
             <a
               href="/register"
-              className="btn-primary inline-flex rounded-full px-6 py-3.5 text-sm sm:text-base"
+              className="btn-primary inline-flex rounded-full px-6 py-3.5 text-sm shadow-lift sm:text-base"
             >
               Build your first agent <ChevronRightIcon className="h-4 w-4" />
             </a>
             <a
               href="/custom-ai-trackers"
-              className="btn-quiet rounded-full px-3 py-3 text-sm font-medium text-brand-700 hover:underline sm:text-base"
+              className="btn-quiet rounded-full border border-line bg-surface/80 px-4 py-3 text-sm font-medium text-brand-700 hover:border-brand-300 sm:text-base"
             >
               Explore custom agent examples <ChevronRightIcon className="h-4 w-4" />
             </a>
           </div>
         </div>
 
+        {/* 3-pane interactive Custom Agent Studio */}
         <div
           aria-label="Custom agent preview"
-          className="landing-agent-card min-w-0 rounded-3xl border p-5 shadow-card sm:p-7"
+          className="landing-agent-card mt-10 rounded-3xl border p-5 sm:p-7"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-[0.1em] text-brand-700">
-              Preview a custom agent
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/80 pb-5">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a custom agent example">
+              {AGENT_BLUEPRINTS.map((item, index) => {
+                const TabIcon = item.icon;
+                return (
+                  <button
+                    key={item.slug}
+                    type="button"
+                    aria-pressed={index === active}
+                    onClick={() => setActive(index)}
+                    className="landing-agent-tab inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-medium transition sm:text-sm"
+                  >
+                    <TabIcon className="h-3.5 w-3.5" />
+                    {item.name}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="landing-plum-chip rounded-full px-3 py-1 text-xs font-semibold">
+              Interactive blueprint
             </span>
-            <span className="text-xs text-ink/60">Sample blueprint</span>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Choose a custom agent example">
-            {AGENT_BLUEPRINTS.map((item, index) => {
-              const TabIcon = item.icon;
-              return (
-                <button
-                  key={item.slug}
-                  type="button"
-                  aria-pressed={index === active}
-                  onClick={() => setActive(index)}
-                  className="landing-agent-tab inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition sm:text-sm"
-                >
-                  <TabIcon className="h-3.5 w-3.5" />
-                  {item.name}
-                </button>
-              );
-            })}
-          </div>
-
-          <div aria-live="polite" aria-atomic="true" className="mt-5 space-y-4">
-            <div className="rounded-2xl border border-line bg-canvas p-4">
-              <div className="flex items-center gap-3">
-                <span className="landing-agent-chip flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-ink sm:text-base">{blueprint.name}</p>
-                  <p className="text-xs text-ink/65">Sidebar page · /a/{blueprint.slug}</p>
+          <div aria-live="polite" aria-atomic="true" className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
+            {/* Pane 1: Define in Settings */}
+            <div className="flex flex-col justify-between rounded-2xl border border-line bg-canvas p-5">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink/50">
+                  01 · Define in Settings
+                </p>
+                <div className="mt-4 flex items-center gap-3">
+                  <span className="landing-plum-chip flex h-11 w-11 shrink-0 items-center justify-center rounded-xl">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="landing-display text-base font-semibold text-ink sm:text-lg">{blueprint.name}</p>
+                    <p className="text-xs text-ink/60">Sidebar page · /a/{blueprint.slug}</p>
+                  </div>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {blueprint.stats.map((stat) => (
+                    <span key={stat} className="landing-agent-chip rounded-full px-2.5 py-1 text-xs font-medium">
+                      {stat}
+                    </span>
+                  ))}
                 </div>
               </div>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {blueprint.stats.map((stat) => (
-                  <span
-                    key={stat}
-                    className="landing-agent-chip rounded-full px-2.5 py-1 text-xs font-medium"
-                  >
-                    {stat}
-                  </span>
-                ))}
-              </div>
-              <p className="mt-3 text-xs leading-relaxed text-ink/75 sm:text-sm">
+              <p className="mt-4 rounded-xl border border-line/70 bg-surface px-3.5 py-2.5 text-xs leading-relaxed text-ink/75 sm:text-sm">
                 “{blueprint.instructions}”
               </p>
             </div>
 
-            <div className="flex justify-end">
-              <p className="landing-message max-w-[90%] rounded-2xl rounded-br-sm px-4 py-2.5 text-sm font-medium sm:text-base">
-                {blueprint.message}
-              </p>
+            {/* Pane 2: Say it in chat */}
+            <div className="landing-example flex flex-col justify-between rounded-2xl p-5">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#A8DEC7]/75">
+                  02 · Say it in chat
+                </p>
+                <p className="landing-message ml-auto mt-5 max-w-[92%] rounded-2xl rounded-br-sm px-4 py-3 text-sm font-medium leading-relaxed sm:text-base">
+                  {blueprint.message}
+                </p>
+              </div>
+              <div className="mt-5 rounded-xl border border-white/10 bg-white/10 px-3.5 py-3 text-xs text-[#E5F4EC]">
+                <p className="inline-flex items-center gap-1.5 font-semibold text-[#9AE3C3]">
+                  <SparkIcon className="h-3.5 w-3.5" />
+                  {blueprint.name} agent ran automatically
+                </p>
+                <p className="mt-1 opacity-80">Parsed plain words directly into your custom schema.</p>
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-line bg-canvas p-4">
-              <div className="flex items-center justify-between gap-2 text-xs font-medium text-brand-700">
-                <span className="inline-flex items-center gap-1.5">
-                  <SparkIcon className="h-3.5 w-3.5" />
-                  {blueprint.name} agent saved it
-                </span>
-                <span className="text-ink/60">Totals &amp; chart updated</span>
+            {/* Pane 3: Live tracker page */}
+            <div className="flex flex-col justify-between rounded-2xl border border-line bg-canvas p-5">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink/50">
+                    03 · Saved to /a/{blueprint.slug}
+                  </p>
+                  <span className="h-2 w-2 rounded-full bg-brand-500" aria-hidden="true" />
+                </div>
+                <dl className="mt-4 grid grid-cols-2 gap-3">
+                  {blueprint.saved.map(({ label, value }) => (
+                    <div key={label} className="rounded-xl border border-line bg-surface px-3.5 py-3">
+                      <dt className="text-xs text-ink/60">{label}</dt>
+                      <dd className="landing-display mt-1 text-base font-semibold tabular-nums text-ink sm:text-lg">
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
-              <dl className="mt-3 grid grid-cols-2 gap-3">
-                {blueprint.saved.map(({ label, value }) => (
-                  <div key={label} className="rounded-xl border border-line bg-surface px-3 py-2.5">
-                    <dt className="text-xs text-ink/65">{label}</dt>
-                    <dd className="mt-0.5 text-sm font-semibold tabular-nums text-ink sm:text-base">
-                      {value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <div className="mt-4 rounded-xl border border-line bg-surface px-3.5 py-2.5">
+                <div className="flex items-center justify-between text-[11px] text-ink/60">
+                  <span>Weekly trend</span>
+                  <span className="font-medium text-brand-700">Totals &amp; chart live</span>
+                </div>
+                <svg aria-hidden="true" viewBox="0 0 220 40" className="mt-1.5 h-8 w-full text-[#8E7CC3]">
+                  <path
+                    d="M4 34 L 40 28 L 76 30 L 112 20 L 148 22 L 184 12 L 216 6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <circle cx="216" cy="6" r="3.5" fill="currentColor" />
+                </svg>
+              </div>
             </div>
           </div>
+
+          <ul className="mt-6 grid grid-cols-1 gap-3 border-t border-line/80 pt-5 text-xs font-medium text-ink/85 sm:text-sm lg:grid-cols-3">
+            {[
+              'Pick a name, an icon and up to 6 stats with units.',
+              'Write short plain-English instructions so the assistant recognises your messages.',
+              'Get a dedicated sidebar page with totals, averages, a trend chart and full history.'
+            ].map((point) => (
+              <li key={point} className="flex items-start gap-2.5">
+                <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                <span>{point}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
@@ -382,34 +723,46 @@ function CustomAgentsShowcase() {
 
 function Privacy() {
   return (
-    <section id="privacy" aria-labelledby="privacy-title" className="landing-width scroll-mt-6">
-      <div className="landing-privacy grid grid-cols-1 items-center gap-6 rounded-3xl px-6 py-8 sm:p-12 lg:grid-cols-2 lg:gap-16 lg:p-16">
+    <section id="privacy" aria-labelledby="privacy-title" className="landing-width scroll-mt-24 pt-14 sm:pt-20">
+      <div className="landing-privacy relative isolate grid grid-cols-1 items-center gap-8 overflow-hidden rounded-3xl px-6 py-10 sm:p-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14 lg:p-16">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 420 420"
+          className="pointer-events-none absolute -right-24 -top-24 -z-10 h-80 w-80 text-[#9AE3C3]/10"
+        >
+          <circle cx="210" cy="210" r="190" fill="none" stroke="currentColor" strokeWidth="1.2" />
+          <circle cx="210" cy="210" r="140" fill="none" stroke="currentColor" strokeWidth="1.2" />
+          <circle cx="210" cy="210" r="90" fill="none" stroke="currentColor" strokeWidth="1.2" />
+        </svg>
         <div>
           <div className="landing-lock mb-5 flex h-12 w-12 items-center justify-center rounded-2xl">
-            <ShieldCheckIcon className="h-7 w-7" />
+            <ShieldCheckIcon className="h-6 w-6" />
           </div>
-          <h2 id="privacy-title" className="landing-title">How we protect your data</h2>
-          <p className="mt-4 leading-relaxed text-ink/85 sm:text-lg">
+          <h2 id="privacy-title" className="landing-title text-[#FAF8F2]">How we protect your data</h2>
+          <p className="mt-4 leading-relaxed text-[#E3EFE9]/85 sm:text-lg">
             We encrypt your chats, expenses, investments, meals and tracker entries before saving them.
           </p>
-        </div>
-        <div>
-          <ul className="space-y-4 font-medium">
-            {[
-              'Other users can’t see your records.',
-              'Your chats and entries stay off the admin dashboard.',
-              'We keep the encryption key separate from the database.'
-            ].map(point => (
-              <li key={point} className="flex items-start gap-3">
-                <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
-                {point}
-              </li>
-            ))}
-          </ul>
-          <a href="/privacy.html" className="mt-5 inline-flex items-center gap-1 rounded py-2 font-semibold text-brand-700 underline underline-offset-4">
+          <a
+            href="/privacy.html"
+            className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-5 py-2.5 text-sm font-semibold text-[#A5EBD0] transition hover:bg-white/15"
+          >
             Who can access my data? <ChevronRightIcon className="h-4 w-4 shrink-0" />
           </a>
         </div>
+        <ul className="space-y-3.5 text-sm font-medium sm:text-base">
+          {[
+            'Other users can’t see your records.',
+            'Your chats and entries stay off the admin dashboard.',
+            'We keep the encryption key separate from the database.'
+          ].map((point) => (
+            <li key={point} className="landing-privacy-row flex items-start gap-3.5 rounded-2xl px-4 py-4 text-[#FAF8F2]">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#9AE3C3]/15 text-[#9AE3C3]">
+                <CheckIcon className="h-4 w-4" />
+              </span>
+              <span>{point}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -417,17 +770,26 @@ function Privacy() {
 
 function Faq() {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="landing-width pt-14 sm:pt-20">
-      <div className="mx-auto max-w-3xl">
-        <h2 id="faq-title" className="landing-title">Common questions</h2>
-        <div className="mt-6 divide-y divide-line border-y border-line">
+    <section id="faq" aria-labelledby="faq-title" className="landing-width pt-16 sm:pt-24">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
+        <div>
+          <p className="landing-label">Quick answers</p>
+          <h2 id="faq-title" className="landing-title mt-4">Common questions</h2>
+          <p className="mt-3 text-sm leading-relaxed text-ink/75 sm:text-base">
+            Everything about multilingual logging, everyday meal estimates, bank statement imports, custom agents and using your own AI key.
+          </p>
+        </div>
+        <div className="space-y-3">
           {LANDING_FAQS.map(({ q, a }) => (
-            <details key={q} className="group py-4">
+            <details
+              key={q}
+              className="group rounded-2xl border border-line bg-surface px-5 py-4 transition open:border-brand-300/80 open:shadow-card"
+            >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink sm:text-base">
                 <span>{q}</span>
-                <ChevronDownIcon className="h-4 w-4 shrink-0 text-ink/60 transition group-open:rotate-180" />
+                <ChevronDownIcon className="h-4 w-4 shrink-0 text-ink/55 transition group-open:rotate-180 group-open:text-brand-600" />
               </summary>
-              <p className="mt-2.5 text-sm leading-relaxed text-ink/75 sm:text-base">{a}</p>
+              <p className="mt-3 border-t border-line/70 pt-3 text-sm leading-relaxed text-ink/75 sm:text-base">{a}</p>
             </details>
           ))}
         </div>
@@ -440,30 +802,57 @@ const examples = [
   {
     label: 'Lunch',
     question: 'How much did I spend on food?',
-    answer: 'You spent ₹150 on lunch.',
-    message: 'Lunch mein do roti aur dal khayi, ₹150 lage.',
+    answer: 'You spent $14 on lunch.',
+    message: 'Had a grilled chicken bowl for lunch, spent $14.',
+    agents: ['Expense Agent', 'Health Agent'],
+    activeNav: 'Health',
+    kpiA: { label: 'Spent today', value: 'USD 14', note: 'Food category' },
+    kpiB: { label: 'Estimated meal', value: '~480 kcal', note: '36 g protein est.' },
+    curve: 'M6 48 C 44 46, 78 44, 118 36 C 156 28, 190 22, 234 10',
+    bars: [
+      { name: 'Food', pct: '100%', tone: 'bg-[#C08457]' },
+      { name: 'Daily energy', pct: '24%', tone: 'bg-[#4E7C6B]' }
+    ],
     entries: [
-      { label: 'Food expense', value: '₹150', icon: WalletIcon, tint: 'bg-expense/15 text-ink' },
-      { label: 'Lunch', value: '2 rotis and dal', icon: LeafIcon, tint: 'bg-health/15 text-brand-700' }
+      { label: 'Food expense', value: '$14', icon: WalletIcon, tint: 'bg-expense/15 text-ink' },
+      { label: 'Lunch', value: 'Grilled chicken bowl', icon: LeafIcon, tint: 'bg-health/15 text-brand-700' }
     ]
   },
   {
-    label: 'Auto and chai',
+    label: 'Commute & coffee',
     question: 'What did I spend in total?',
-    answer: 'You spent ₹120 in total. That’s ₹80 for the auto and ₹40 for chai.',
-    message: 'I paid ₹80 for an auto and ₹40 for chai.',
+    answer: 'You spent $13 in total. That’s $8 for the train and $5 for coffee.',
+    message: 'Paid $8 for the train and $5 for coffee.',
+    agents: ['Expense Agent'],
+    activeNav: 'Expenses',
+    kpiA: { label: 'Spent today', value: 'USD 13', note: '2 transactions split' },
+    kpiB: { label: 'Top category', value: 'Transport', note: '62% of today' },
+    curve: 'M6 50 C 48 48, 86 38, 126 30 C 168 24, 198 18, 234 14',
+    bars: [
+      { name: 'Transport', pct: '62%', tone: 'bg-[#6B87A8]' },
+      { name: 'Food & coffee', pct: '38%', tone: 'bg-[#C08457]' }
+    ],
     entries: [
-      { label: 'Travel expense', value: '₹80', icon: WalletIcon, tint: 'bg-invest/15 text-ink' },
-      { label: 'Food expense', value: '₹40', icon: WalletIcon, tint: 'bg-expense/15 text-ink' }
+      { label: 'Travel expense', value: '$8', icon: WalletIcon, tint: 'bg-invest/15 text-ink' },
+      { label: 'Food expense', value: '$5', icon: WalletIcon, tint: 'bg-expense/15 text-ink' }
     ]
   },
   {
     label: 'Reading',
     question: 'How much did I read?',
     answer: 'You read 24 pages at the café.',
-    message: 'Café mein ₹120 ki coffee li aur 24 pages padhe.',
+    message: 'Grabbed a $6 latte at the café and read 24 pages.',
+    agents: ['Expense Agent', 'Custom Agent'],
+    activeNav: 'Reading',
+    kpiA: { label: 'Coffee spend', value: 'USD 6', note: 'Logged under Food' },
+    kpiB: { label: 'Reading streak', value: '1 session', note: 'Logged via chat' },
+    curve: 'M6 46 C 42 40, 82 32, 120 26 C 158 18, 196 14, 234 6',
+    bars: [
+      { name: 'Custom agent goal', pct: '80%', tone: 'bg-[#8E7CC3]' },
+      { name: 'Food budget', pct: '15%', tone: 'bg-[#C08457]' }
+    ],
     entries: [
-      { label: 'Coffee expense', value: '₹120', icon: WalletIcon, tint: 'bg-expense/15 text-ink' },
+      { label: 'Coffee expense', value: '$6', icon: WalletIcon, tint: 'bg-expense/15 text-ink' },
       { label: 'My reading tracker', value: '24 pages', icon: BookIcon, tint: 'bg-invest/15 text-ink' }
     ]
   }
@@ -475,68 +864,206 @@ function SampleEntry() {
   const example = examples[selected];
 
   return (
-    <section aria-label="Sample entry" className="landing-example relative isolate min-w-0 overflow-hidden rounded-3xl px-4 py-6 sm:rounded-[2rem] sm:p-9">
-      <svg aria-hidden="true" viewBox="0 0 540 480" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 -z-10 h-full w-full">
-        {Array.from({ length: 7 }, (_, i) => (
-          <path key={i} transform={`translate(${-i * 13} ${i * 12})`} fill="none" opacity=".16" stroke="currentColor"
-            d="M38 -100C-36 136 110 185 312 86S693 145 529 242C401 316 185 277 112 405S235 580 350 520" />
-        ))}
-      </svg>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold">Try an example</h2>
-        <span className="text-xs opacity-80">Sample data only</span>
-      </div>
-      <div className="mt-4 flex flex-wrap gap-1.5 sm:gap-2" role="group" aria-label="Choose an example">
-        {examples.map(({ label }, index) => (
-          <button
-            type="button"
-            key={label}
-            className="landing-option rounded-full border px-2.5 py-2.5 max-[360px]:px-1.5 text-xs font-medium transition sm:px-5 sm:text-sm"
-            aria-pressed={index === selected}
-            onClick={() => {
-              setSelected(index);
-              setAnswered(false);
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div aria-live="polite" aria-atomic="true">
-        <p className="landing-message ml-auto text-balance mt-6 max-w-[88%] rounded-2xl rounded-br-sm px-4 py-3 text-sm font-medium leading-relaxed sm:max-w-[84%] sm:px-5 sm:py-4 sm:text-lg">
-          {example.message}
-        </p>
-        <div className="mt-5 flex items-center gap-2.5 text-sm font-medium">
-          <img src="/brand/mesarva-mark-reverse.svg" width="26" height="23" alt="MeSarva" />
-          1 message, 2 entries
+    <section
+      aria-label="Sample entry"
+      className="landing-workspace overflow-hidden rounded-3xl sm:rounded-[2rem]"
+    >
+      {/* Unified desktop app window bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas/80 px-4 py-3 sm:px-6">
+        <div className="flex items-center gap-3">
+          <span className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-brand-400/70" />
+            <span className="h-2.5 w-2.5 rounded-full bg-expense/60" />
+            <span className="h-2.5 w-2.5 rounded-full bg-line" />
+          </span>
+          <h2 className="text-xs font-semibold text-ink/80 sm:text-sm">Try an example</h2>
         </div>
-        <dl className="mt-3 divide-y divide-line rounded-2xl rounded-tl-sm bg-surface px-3 py-1 text-ink shadow-card sm:px-5">
-          {example.entries.map(({ label, value, icon: Icon, tint }) => (
-            <div className="flex flex-wrap items-center justify-between gap-1 py-3" key={label}>
-              <dt className="flex items-center gap-2 text-xs text-ink/80 sm:gap-3 sm:text-sm">
-                <span className={`flex h-8 w-8 items-center justify-center rounded-xl ${tint}`}>
-                  <Icon className="h-4 w-4" />
-                </span>
-                {label}
-              </dt>
-              <dd className="text-sm font-semibold tabular-nums sm:text-base">{value}</dd>
-            </div>
+
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Choose an example">
+          {examples.map(({ label }, index) => (
+            <button
+              type="button"
+              key={label}
+              className="landing-agent-tab rounded-full border px-3 py-1.5 max-[360px]:px-2 text-xs font-medium transition sm:px-4"
+              aria-pressed={index === selected}
+              onClick={() => {
+                setSelected(index);
+                setAnswered(false);
+              }}
+            >
+              {label}
+            </button>
           ))}
-        </dl>
+        </div>
+
+        <span className="hidden rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-medium text-brand-700 md:inline-block">
+          Sample data only
+        </span>
       </div>
-      <button
-        type="button"
-        className="landing-question mt-4 flex w-full items-center justify-between gap-2 rounded-2xl px-4 py-3 text-left text-sm font-medium transition"
-        aria-expanded={answered}
-        aria-controls="sample-answer"
-        onClick={() => setAnswered(!answered)}
-      >
-        {example.question}
-        {answered ? <ChevronDownIcon className="h-4 w-4 shrink-0" /> : <SendIcon className="h-4 w-4 shrink-0" />}
-      </button>
-      <p id="sample-answer" aria-live="polite" hidden={!answered} className="mt-3 text-sm leading-relaxed">
-        {example.answer}
-      </p>
+
+      {/* Split living workspace: Interactive Assistant (left) + Synced Live Dashboard (right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1.06fr_0.94fr]">
+        {/* Left: Dark botanical Assistant Chat */}
+        <div className="landing-example relative isolate flex flex-col justify-between p-5 sm:p-7">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 420 420"
+            className="pointer-events-none absolute -right-16 -top-16 -z-10 h-64 w-64 text-[#9AE3C3]/10"
+          >
+            <circle cx="210" cy="210" r="180" fill="none" stroke="currentColor" strokeWidth="1.2" />
+            <circle cx="210" cy="210" r="125" fill="none" stroke="currentColor" strokeWidth="1.2" />
+          </svg>
+
+          <div aria-live="polite" aria-atomic="true">
+            <div className="flex items-center justify-between gap-2 text-xs text-[#CFE6DA]/80">
+              <span className="font-semibold text-[#FAF8F2]">MeSarva Assistant</span>
+              <div className="flex flex-wrap gap-1.5">
+                {example.agents.map((agent) => (
+                  <span
+                    key={agent}
+                    className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-[#A6ECD0]"
+                  >
+                    {agent}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <p className="landing-message ml-auto text-balance mt-5 max-w-[92%] rounded-2xl rounded-br-sm px-4 py-3 text-sm font-medium leading-relaxed shadow-sm sm:px-5 sm:py-3.5 sm:text-base">
+              {example.message}
+            </p>
+
+            <div className="mt-4 flex items-center gap-2.5 text-xs font-medium text-[#D8EFE4] sm:text-sm">
+              <img src="/brand/mesarva-mark-reverse.svg" width="24" height="21" alt="MeSarva" />
+              1 message, 2 entries
+            </div>
+
+            <dl className="mt-2.5 divide-y divide-line rounded-2xl rounded-tl-sm bg-surface px-4 py-1 text-ink shadow-card">
+              {example.entries.map(({ label, value, icon: Icon, tint }) => (
+                <div className="flex flex-wrap items-center justify-between gap-2 py-3" key={label}>
+                  <dt className="flex items-center gap-2.5 text-xs font-medium text-ink/80 sm:text-sm">
+                    <span className={`flex h-8 w-8 items-center justify-center rounded-xl ${tint}`}>
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    {label}
+                  </dt>
+                  <dd className="text-sm font-semibold tabular-nums sm:text-base">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="mt-4">
+            <button
+              type="button"
+              className="landing-question flex w-full items-center justify-between gap-2 rounded-2xl px-4 py-3 text-left text-sm font-medium transition"
+              aria-expanded={answered}
+              aria-controls="sample-answer"
+              onClick={() => setAnswered(!answered)}
+            >
+              {example.question}
+              {answered ? <ChevronDownIcon className="h-4 w-4 shrink-0" /> : <SendIcon className="h-4 w-4 shrink-0" />}
+            </button>
+            <p
+              id="sample-answer"
+              aria-live="polite"
+              hidden={!answered}
+              className="mt-2.5 rounded-xl bg-white/10 px-3.5 py-2.5 text-sm leading-relaxed text-[#F5FBF8]"
+            >
+              {example.answer}
+            </p>
+          </div>
+        </div>
+
+        {/* Right: Synced Live Overview Preview */}
+        <div className="flex flex-col justify-between bg-canvas/70 p-5 sm:p-7">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.1em] text-brand-700">
+                Live synced dashboard
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink/60">
+                <span className="h-2 w-2 rounded-full bg-brand-500" aria-hidden="true" />
+                Updated instantly
+              </span>
+            </div>
+
+            {/* Mini nav pills showing which MeSarva pages react */}
+            <div className="mt-3.5 flex flex-wrap gap-1.5 text-[11px] font-medium">
+              {['Overview', 'Expenses', 'Health', 'Reading'].map((tab) => (
+                <span
+                  key={tab}
+                  className={`rounded-lg px-2.5 py-1 ${
+                    tab === example.activeNav || tab === 'Overview'
+                      ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-200/70'
+                      : 'bg-surface/70 text-ink/55'
+                  }`}
+                >
+                  {tab}
+                </span>
+              ))}
+            </div>
+
+            {/* Dynamic KPI tiles */}
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className="rounded-2xl border border-line bg-surface p-3.5 shadow-sm">
+                <p className="text-[11px] text-ink/60">{example.kpiA.label}</p>
+                <p className="landing-display mt-1 text-xl font-semibold tabular-nums text-ink sm:text-2xl">
+                  {example.kpiA.value}
+                </p>
+                <p className="mt-0.5 text-[11px] text-brand-700">{example.kpiA.note}</p>
+              </div>
+              <div className="rounded-2xl border border-line bg-surface p-3.5 shadow-sm">
+                <p className="text-[11px] text-ink/60">{example.kpiB.label}</p>
+                <p className="landing-display mt-1 text-xl font-semibold tabular-nums text-ink sm:text-2xl">
+                  {example.kpiB.value}
+                </p>
+                <p className="mt-0.5 text-[11px] text-ink/60">{example.kpiB.note}</p>
+              </div>
+            </div>
+
+            {/* Crisp dynamic SVG sparkline card */}
+            <div className="mt-3.5 rounded-2xl border border-line bg-surface p-4 shadow-sm">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-ink">7-day rhythm</span>
+                <span className="text-[11px] text-ink/55">Auto-updated from chat</span>
+              </div>
+              <svg aria-hidden="true" viewBox="0 0 240 56" className="mt-2 h-14 w-full text-brand-600">
+                <defs>
+                  <linearGradient id="ms-spark-fill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="currentColor" stopOpacity="0.22" />
+                    <stop offset="100%" stopColor="currentColor" stopOpacity="0.01" />
+                  </linearGradient>
+                </defs>
+                <path d={`${example.curve} L 234 56 L 6 56 Z`} fill="url(#ms-spark-fill)" />
+                <path
+                  d={example.curve}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+                <circle cx="234" cy="10" r="3.5" fill="currentColor" />
+              </svg>
+            </div>
+          </div>
+
+          {/* Dynamic breakdown meters */}
+          <div className="mt-3.5 space-y-2.5 rounded-2xl border border-line bg-surface p-4 shadow-sm">
+            {example.bars.map((bar) => (
+              <div key={bar.name}>
+                <div className="flex justify-between text-xs">
+                  <span className="text-ink/75">{bar.name}</span>
+                  <span className="font-semibold tabular-nums text-ink">{bar.pct}</span>
+                </div>
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-line/80">
+                  <span className={`block h-full rounded-full ${bar.tone}`} style={{ width: bar.pct }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
@@ -545,40 +1072,53 @@ function ProductFilm() {
   const [failed, setFailed] = useState(false);
 
   return (
-    <figure className="mx-auto w-full min-w-0 max-w-2xl">
-      <video
-        aria-label="MeSarva product demo"
-        aria-describedby="demo-caption"
-        className="aspect-video h-auto w-full rounded-2xl bg-surface"
-        width="1600"
-        height="900"
-        controls
-        playsInline
-        preload="none"
-        poster="/demo/mesarva-demo.jpg"
-        onError={() => setFailed(true)}
-        onLoadedData={() => setFailed(false)}
-      >
-        <source
-          src="/demo/mesarva-demo.mp4"
-          type="video/mp4"
+    <figure className="mx-auto w-full min-w-0">
+      <div className="landing-video-frame overflow-hidden rounded-2xl p-2 sm:rounded-3xl sm:p-3">
+        <div className="flex items-center justify-between gap-2 px-3 pb-2.5 pt-1 text-xs text-[#D0E6DC]/75">
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#9AE3C3]/70" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#E8B87D]/70" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
+          </div>
+          <span className="truncate font-medium text-[#FAF8F2]/85">mesarva.com · 68-second guided walkthrough</span>
+          <span className="hidden rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#9AE3C3] sm:inline-block">
+            1:08 HD
+          </span>
+        </div>
+        <video
+          aria-label="MeSarva product demo"
+          aria-describedby="demo-caption"
+          className="aspect-video h-auto w-full rounded-xl bg-[#0A1F1B] sm:rounded-2xl"
+          width="1600"
+          height="900"
+          controls
+          playsInline
+          preload="none"
+          poster="/demo/mesarva-demo.jpg"
           onError={() => setFailed(true)}
-        />
-        <track kind="captions" src="/demo/mesarva-demo.vtt" srcLang="en" label="English" />
-        Your browser cannot play this video. Read the transcript below.
-      </video>
-      <figcaption id="demo-caption" className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink/70">
-        <span className="font-medium text-ink">One message. Everything in its place.</span>
+          onLoadedData={() => setFailed(false)}
+        >
+          <source
+            src="/demo/mesarva-demo.mp4"
+            type="video/mp4"
+            onError={() => setFailed(true)}
+          />
+          <track kind="captions" src="/demo/mesarva-demo.vtt" srcLang="en" label="English" />
+          Your browser cannot play this video. Read the transcript below.
+        </video>
+      </div>
+      <figcaption id="demo-caption" className="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#CFE4DA]/80">
+        <span className="font-medium text-[#FAF8F2]">One message. Everything in its place.</span>
         <span>Product demo · Sample data</span>
       </figcaption>
       {failed && (
-        <p role="status" className="mt-3 text-sm text-expense">
+        <p role="status" className="mt-3 text-sm text-[#F4A582]">
           The demo could not load. You can read the transcript below.
         </p>
       )}
-      <details className="mt-3 text-xs text-ink/70">
-        <summary className="w-fit cursor-pointer rounded py-1 hover:text-ink">Video transcript</summary>
-        <div className="mt-2 max-w-2xl space-y-2 text-sm leading-relaxed">
+      <details className="mt-3 text-xs text-[#CFE4DA]/80">
+        <summary className="w-fit cursor-pointer rounded py-1 hover:text-[#FAF8F2]">Video transcript</summary>
+        <div className="mt-2 max-w-3xl space-y-2 text-sm leading-relaxed text-[#E3F1EA]/90">
           <p>A 68-second guided walkthrough of MeSarva using a test account. Step 1: Create your private space in seconds and preview the quick guided tour.</p>
           <p>Step 2: Say your day in one message. Type "Spent 250 on lunch and 80 on an auto. Had 2 rotis, 1 bowl of dal and 100g paneer for dinner." The Expense and Health agents save INR 330 (INR 250 for lunch, INR 80 for transport) and estimate dinner at 520 kcal and 24 g protein.</p>
           <p>Step 3: Log SIPs and subscriptions in the same chat thread, recording an INR 10,000 Nifty 50 SIP and Spotify at INR 119 a month.</p>

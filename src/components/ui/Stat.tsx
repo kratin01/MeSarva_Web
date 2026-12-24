@@ -27,7 +27,7 @@ export function Stat({ label, value, hint, change, icon, accent = '#4E7C6B', pro
         )}
       </div>
 
-      <p className="mt-3 text-2xl font-semibold tracking-tight text-ink">{value}</p>
+      <p className="font-display mt-3 text-2xl font-semibold tracking-tight text-ink">{value}</p>
 
       {typeof progress === 'number' && (
         <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-canvas">

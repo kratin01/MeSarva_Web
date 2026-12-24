@@ -64,7 +64,7 @@ export function Composer({
             <span className="relative inline-flex h-2 w-2 rounded-full bg-expense" />
           </span>
           <span className="truncate">
-            {voice.preview || 'Listening… speak naturally, Hindi or English.'}
+            {voice.preview || 'Listening… speak naturally, in any language.'}
           </span>
         </p>
       )}

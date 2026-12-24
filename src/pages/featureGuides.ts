@@ -18,7 +18,7 @@ export interface GuideFaq {
 }
 
 export interface FeatureGuide {
-  slug: 'custom-ai-trackers' | 'hinglish-expense-tracker' | 'indian-meal-calorie-tracker';
+  slug: 'custom-ai-trackers' | 'ai-expense-tracker' | 'meal-calorie-tracker';
   path: string;
   shortTitle: string;
   metaTitle: string;
@@ -56,8 +56,8 @@ export const FEATURE_GUIDES: FeatureGuide[] = [
         text: 'Pick a name, choose an icon and add number or text stats such as Distance (km), Duration (mins), Book title or Glasses of water.'
       },
       {
-        title: '2. Teach it in plain English',
-        text: 'Write one or two sentences telling the assistant how you talk about that habit. No code, formulas or tagging syntax needed.'
+        title: '2. Teach it in plain language',
+        text: 'Write one or two sentences telling the assistant how you talk about that habit, in any language. No code, formulas or tagging syntax needed.'
       },
       {
         title: '3. Log from chat, view on its own page',
@@ -153,7 +153,7 @@ export const FEATURE_GUIDES: FeatureGuide[] = [
       },
       {
         q: 'Can one message update a custom agent and an expense at the same time?',
-        a: 'Yes. For example, "Paid ₹120 for coffee and read 24 pages" logs the ₹120 food expense and saves 24 pages to your reading agent in one turn.'
+        a: 'Yes. For example, "Spent $6 on coffee and read 24 pages" logs the $6 food expense and saves 24 pages to your reading agent in one turn.'
       },
       {
         q: 'Can I pause or edit a custom agent without losing past entries?',
@@ -166,67 +166,67 @@ export const FEATURE_GUIDES: FeatureGuide[] = [
     ]
   },
   {
-    slug: 'hinglish-expense-tracker',
-    path: '/hinglish-expense-tracker',
-    shortTitle: 'Hinglish expense tracker',
-    metaTitle: 'Hinglish & English AI Expense Tracker for India | MeSarva',
+    slug: 'ai-expense-tracker',
+    path: '/ai-expense-tracker',
+    shortTitle: 'AI expense tracker',
+    metaTitle: 'AI Expense & Bill Tracker in Any Language | MeSarva',
     metaDescription:
-      'Log daily INR expenses by typing or speaking in English or Hinglish, or import bank statement PDFs, CSVs and bill photos. Categorised automatically and encrypted at rest.',
-    eyebrow: 'Built for everyday India · English & Hinglish',
-    h1: 'Track daily expenses in English, Hinglish or by bill upload.',
-    lead: 'Typing rupee amounts into forms after every auto ride or chai break never sticks. Send one casual message in English or Hinglish, speak a quick voice note or upload a bank statement PDF, and MeSarva sorts every rupee into categories and charts.',
+      'Log daily expenses by typing or speaking in any language, or import bank statement PDFs, CSVs and receipt photos. Categorised automatically and encrypted at rest.',
+    eyebrow: 'Any language · Any currency',
+    h1: 'Track daily expenses by chat, voice or bill upload.',
+    lead: 'Typing amounts into forms after every coffee or commute never sticks. Send one casual message in whatever language you prefer, speak a quick voice note or upload a bank statement PDF, and MeSarva sorts every transaction into categories and charts.',
     ctaLabel: 'Start tracking expenses',
     highlightsTitle: 'Three effortless ways to record spending',
     highlights: [
       {
-        title: 'Chat in English or Hinglish',
-        text: 'Write naturally like "Auto ko ₹80 diye aur lunch ₹250 ka tha". MeSarva splits multiple purchases from a single message into Food, Transport, Bills, Shopping and more.'
+        title: 'Chat in any language',
+        text: 'Write naturally in English, Spanish, French, Hindi or any mix you think in. MeSarva splits multiple purchases from a single message into Food, Transport, Bills, Shopping and more, and replies in your language.'
       },
       {
         title: 'Voice notes on the move',
-        text: 'Tap the microphone button in Assistant and speak in Hindi, English or mixed Hinglish right after paying by UPI or cash.'
+        text: 'Tap the microphone button in Assistant and speak naturally right after paying by card, cash or mobile wallet.'
       },
       {
-        title: 'Import statements and bill photos',
+        title: 'Import statements and receipt photos',
         text: 'Upload a bank statement PDF, CSV file or photo of a paper receipt. Review every extracted row and choose exactly which transactions to save.'
       }
     ],
     examplesTitle: 'See how natural messages turn into clean categories',
     examplesIntro:
-      'Pick a sample message below to preview how MeSarva parses mixed-language spending and answers follow-up questions.',
+      'Pick a sample message below to preview how MeSarva parses everyday spending and answers follow-up questions.',
     examples: [
       {
         label: 'Commute & lunch',
-        message: 'Spent 250 on lunch and 80 on an auto.',
-        summary: 'Expense agent recorded INR 330 across 2 categories',
+        message: 'Spent $14 on lunch and $8 on the train.',
+        summary: 'Expense agent recorded $22 across 2 categories',
         entries: [
-          { label: 'Food · Lunch', value: '₹250' },
-          { label: 'Transport · Auto', value: '₹80' }
+          { label: 'Food · Lunch', value: '$14' },
+          { label: 'Transport · Train', value: '$8' }
         ],
         question: 'How much did I spend on food today?',
-        answer: 'You spent ₹250 on food today (Lunch). The ₹80 auto ride stays under transport.'
+        answer: 'You spent $14 on food today (Lunch). The $8 train ticket stays under transport.'
       },
       {
-        label: 'Hinglish evening',
-        message: 'Swiggy se ₹340 ka dinner mangwaya aur ₹40 ki chai pi.',
-        summary: 'Expense agent recorded INR 380 under Food',
+        label: 'Spanish chat',
+        message: 'Gasté 18 en cena y 4 en un café hoy.',
+        summary: 'Expense agent recorded 22 under Food (replies in Spanish)',
         entries: [
-          { label: 'Food · Swiggy dinner', value: '₹340' },
-          { label: 'Food · Chai', value: '₹40' }
+          { label: 'Food · Cena', value: '18' },
+          { label: 'Food · Café', value: '4' }
         ],
-        question: 'What was my biggest food spend today?',
-        answer: 'Swiggy dinner at ₹340 was your largest food transaction today.'
+        question: '¿Cuál fue mi mayor gasto hoy?',
+        answer: 'Tu mayor gasto de hoy fue la cena (18 en comida).'
       },
       {
         label: 'Bills & groceries',
-        message: 'Paid ₹1,199 for JioFiber and ₹620 for vegetables at the market.',
-        summary: 'Expense agent recorded INR 1,819 across 2 categories',
+        message: 'Paid $55 for home internet and $42 for groceries at the market.',
+        summary: 'Expense agent recorded $97 across 2 categories',
         entries: [
-          { label: 'Bills · JioFiber', value: '₹1,199' },
-          { label: 'Groceries · Vegetables', value: '₹620' }
+          { label: 'Bills · Home internet', value: '$55' },
+          { label: 'Groceries · Market', value: '$42' }
         ],
         question: 'How much went to bills this month?',
-        answer: 'You spent ₹1,199 on bills so far this month (JioFiber).'
+        answer: 'You spent $55 on bills so far this month (Home internet).'
       }
     ],
     ideasTitle: 'What you get on the Expenses & Month review pages',
@@ -244,7 +244,7 @@ export const FEATURE_GUIDES: FeatureGuide[] = [
       {
         name: 'Top merchants & notes',
         stats: 'Click any category to drill down',
-        sample: 'Inspect every Swiggy, Blinkit, metro or pharmacy transaction in seconds.'
+        sample: 'Inspect every grocery, café, transit or pharmacy transaction in seconds.'
       },
       {
         name: 'Excel report export',
@@ -264,8 +264,8 @@ export const FEATURE_GUIDES: FeatureGuide[] = [
     ],
     faqs: [
       {
-        q: 'Do I have to type the ₹ symbol or pick a category manually?',
-        a: 'No. Writing "Spent 250 on lunch and 80 on an auto" or "chai 40 auto 80" is enough. MeSarva uses your default currency (INR) and picks categories automatically, and you can edit any entry later.'
+        q: 'Do I have to type a currency symbol or pick a category manually?',
+        a: 'No. Writing "Spent 14 on lunch and 8 on transit" is enough. MeSarva uses your chosen currency in Settings, picks categories automatically and lets you edit any entry later.'
       },
       {
         q: 'Which files work for importing expenses?',
@@ -277,72 +277,72 @@ export const FEATURE_GUIDES: FeatureGuide[] = [
       },
       {
         q: 'Can I track investments and recurring subscriptions alongside expenses?',
-        a: 'Yes. Mention SIPs, shares, mutual funds, gold or monthly renewals like Spotify or gym plans in the same chat and MeSarva routes them to dedicated Investments and Subscriptions pages.'
+        a: 'Yes. Mention recurring investments, shares, funds, gold or monthly renewals like Spotify or gym plans in the same chat and MeSarva routes them to dedicated Investments and Subscriptions pages.'
       }
     ]
   },
   {
-    slug: 'indian-meal-calorie-tracker',
-    path: '/indian-meal-calorie-tracker',
-    shortTitle: 'Indian meal tracker',
-    metaTitle: 'Indian Meal Calorie & Protein Tracker by Chat | MeSarva',
+    slug: 'meal-calorie-tracker',
+    path: '/meal-calorie-tracker',
+    shortTitle: 'Meal & calorie tracker',
+    metaTitle: 'AI Meal, Calorie & Protein Tracker by Chat | MeSarva',
     metaDescription:
-      'Log roti, dal, paneer, idli, poha and chai in plain English or Hinglish. Get estimated calories, protein, carbs and fat against your personal daily goals.',
-    eyebrow: 'Made for real Indian kitchens · No barcode hunting',
-    h1: 'Log Indian meals with calories and protein in one sentence.',
-    lead: 'Home-cooked Indian food does not come with barcodes. Tell MeSarva what you ate in everyday words like "2 rotis, 1 bowl of dal and 100g paneer" and get practical calorie, protein, carb and fat estimates tracked against your daily targets.',
+      'Log everyday home-cooked or restaurant meals from any cuisine in plain words. Get estimated calories, protein, carbs and fat against your personal daily goals.',
+    eyebrow: 'Any cuisine · No barcode hunting',
+    h1: 'Log everyday meals with calories and protein in one sentence.',
+    lead: 'Home-cooked meals and local dishes rarely come with barcodes. Tell MeSarva what you ate in your own words and language, and get practical calorie, protein, carb and fat estimates tracked against your daily targets.',
     ctaLabel: 'Start logging meals',
-    highlightsTitle: 'Built for how India actually eats',
+    highlightsTitle: 'Built for how people actually eat',
     highlights: [
       {
-        title: 'Understands everyday Indian portions',
-        text: 'Log rotis, katoris of dal, sabzi, paneer, curd, poha, idli, dosa, biryani or chai in English or Hinglish without hunting through generic foreign food databases.'
+        title: 'Understands real portions across cuisines',
+        text: 'Log home cooking, bowls, pasta, rice, eggs, curries, salads, smoothies or café snacks in any language without searching through bloated food databases.'
       },
       {
         title: 'Personal calorie & protein targets',
-        text: 'Enter your height, weight and body goal (lean, normal or bulky) in Settings to calculate sensible daily calorie and protein targets you can fine-tune anytime.'
+        text: 'Enter your height, weight and body goal (lean, normal or bulky) on the Health page to compute sensible daily calorie and protein targets you can adjust anytime.'
       },
       {
         title: 'Meal + cost in the same message',
-        text: 'Say "Lunch mein 2 roti aur dal khayi, ₹150 lage" once. MeSarva saves the meal estimate on your Health page and the ₹150 spend on your Expenses page.'
+        text: 'Say "Had a grilled chicken bowl for lunch, spent $14" once. MeSarva saves the meal estimate on your Health page and the $14 spend on your Expenses page.'
       }
     ],
-    examplesTitle: 'See sample Indian meal logs',
+    examplesTitle: 'See sample meal logs',
     examplesIntro:
-      'All nutrition numbers are clearly shown as practical portion estimates, not medical measurements, and you can edit any item after logging.',
+      'All nutrition numbers are clearly marked as practical portion estimates, not medical measurements, and you can edit any item after logging.',
     examples: [
       {
-        label: 'Home dinner',
-        message: 'Had 2 rotis, 1 bowl of dal and 100g paneer for dinner.',
+        label: 'Balanced dinner',
+        message: 'Had 150g grilled salmon, 1 cup rice and steamed broccoli for dinner.',
         summary: 'Health agent logged Dinner (estimated portion macros)',
         entries: [
-          { label: 'Estimated energy', value: '~520 kcal' },
-          { label: 'Estimated protein', value: '~24 g' }
+          { label: 'Estimated energy', value: '~540 kcal' },
+          { label: 'Estimated protein', value: '~38 g' }
         ],
         question: 'How much protein did I get from dinner?',
-        answer: 'Dinner was estimated at roughly 24 g of protein (paneer, dal and 2 rotis).'
+        answer: 'Dinner was estimated at roughly 38 g of protein (salmon, rice and broccoli).'
       },
       {
-        label: 'South Indian breakfast',
-        message: 'Breakfast: 3 idlis with 1 bowl sambar and 1 cup filter coffee.',
+        label: 'Quick breakfast',
+        message: 'Breakfast: 2 boiled eggs, 2 slices whole-grain toast and a black coffee.',
         summary: 'Health agent logged Breakfast (estimated portion macros)',
         entries: [
-          { label: 'Estimated energy', value: '~360 kcal' },
-          { label: 'Estimated protein', value: '~11 g' }
+          { label: 'Estimated energy', value: '~340 kcal' },
+          { label: 'Estimated protein', value: '~20 g' }
         ],
         question: 'How many calories left for my 2,000 kcal goal?',
-        answer: 'After ~360 kcal at breakfast, you have roughly 1,640 kcal remaining today.'
+        answer: 'After ~340 kcal at breakfast, you have roughly 1,660 kcal remaining today.'
       },
       {
         label: 'Lunch + expense together',
-        message: 'Lunch mein rajma chawal khaya aur ₹160 diye.',
+        message: 'Had a veggie burrito bowl for lunch and paid $13.',
         summary: 'Health + Expense agents saved both from one message',
         entries: [
-          { label: 'Lunch · Rajma chawal', value: '~480 kcal · ~15 g protein' },
-          { label: 'Food expense', value: '₹160' }
+          { label: 'Lunch · Veggie burrito bowl', value: '~520 kcal · ~19 g protein' },
+          { label: 'Food expense', value: '$13' }
         ],
         question: 'What did I eat and spend for lunch?',
-        answer: 'You logged rajma chawal (~480 kcal, ~15 g protein) and ₹160 under food.'
+        answer: 'You logged a veggie burrito bowl (~520 kcal, ~19 g protein) and $13 under food.'
       }
     ],
     ideasTitle: 'What you see on the Health dashboard',
@@ -365,7 +365,7 @@ export const FEATURE_GUIDES: FeatureGuide[] = [
       {
         name: 'Clarifies vague portions',
         stats: 'Asks when needed, never guesses wildly',
-        sample: 'If you just say "had dal chawal", the assistant can ask how many bowls.'
+        sample: 'When a dish portion is unclear, the assistant asks one quick question with a sensible default.'
       },
       {
         name: 'Pair with a custom Workouts agent',
@@ -384,16 +384,16 @@ export const FEATURE_GUIDES: FeatureGuide[] = [
         a: 'No. MeSarva clearly marks nutrition values as estimates based on the dishes and portions you describe. You can adjust any food item or macro value directly on the Health page.'
       },
       {
-        q: 'Can I log meals in Hinglish or by voice?',
-        a: 'Yes. Phrases like "Subah 1 bowl poha aur chai pi" or "2 boiled eggs aur 2 toast khaye" work whether typed or spoken.'
+        q: 'Can I log meals in my own language or by voice?',
+        a: 'Yes. Describe your meal naturally in any language, typed or spoken, and MeSarva logs it and replies in the same language.'
       },
       {
         q: 'How are my daily calorie and protein targets set?',
         a: 'You can enter your own calorie and protein goals directly, or fill in your height, weight and body goal (lean, normal or bulky) on the Health page to compute suggested daily targets.'
       },
       {
-        q: 'Does MeSarva work for vegetarian, eggetarian and non-vegetarian Indian diets?',
-        a: 'Yes. Log home meals, tiffins, street snacks, whey protein, eggs, chicken, fish or regional dishes in plain language.'
+        q: 'Does MeSarva work for vegetarian, vegan and high-protein diets?',
+        a: 'Yes. Log home meals, snacks, protein shakes, plant-based bowls, seafood, poultry or regional dishes from any cuisine in plain words.'
       }
     ]
   }

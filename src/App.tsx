@@ -12,8 +12,8 @@ import { LandingPage } from '@/pages/LandingPage';
 // Keep route list tiny here so featureGuides copy stays strictly inside the lazy guide chunk.
 const PUBLIC_GUIDE_PATHS = [
   '/custom-ai-trackers',
-  '/hinglish-expense-tracker',
-  '/indian-meal-calorie-tracker'
+  '/ai-expense-tracker',
+  '/meal-calorie-tracker'
 ];
 
 // Lazy-load private screens, guide pages and charts so signed-out visitors on `/` stay fast.
@@ -64,8 +64,10 @@ function AppRoutes() {
           <Route path="/login" element={<AuthPage mode="login" />} />
           <Route path="/register" element={<AuthPage mode="register" />} />
           <Route path="/custom-ai-trackers" element={<FeatureGuidePage slug="custom-ai-trackers" />} />
-          <Route path="/hinglish-expense-tracker" element={<FeatureGuidePage slug="hinglish-expense-tracker" />} />
-          <Route path="/indian-meal-calorie-tracker" element={<FeatureGuidePage slug="indian-meal-calorie-tracker" />} />
+          <Route path="/ai-expense-tracker" element={<FeatureGuidePage slug="ai-expense-tracker" />} />
+          <Route path="/meal-calorie-tracker" element={<FeatureGuidePage slug="meal-calorie-tracker" />} />
+          <Route path="/hinglish-expense-tracker" element={<Navigate to="/ai-expense-tracker" replace />} />
+          <Route path="/indian-meal-calorie-tracker" element={<Navigate to="/meal-calorie-tracker" replace />} />
 
           <Route
             element={

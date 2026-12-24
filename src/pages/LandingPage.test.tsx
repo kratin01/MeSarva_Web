@@ -96,23 +96,23 @@ it('ships the actual movie, poster and timed captions', () => {
 it('lets visitors switch between sample entries without signing in', () => {
   render(<MemoryRouter><LandingPage /></MemoryRouter>);
   expect(screen.getByRole('button', { name: 'Lunch' }).getAttribute('aria-pressed')).toBe('true');
-  expect(screen.getByText(/Lunch mein/)).toBeTruthy();
-  expect(screen.getByText('₹150')).toBeTruthy();
-  expect(screen.getByText('2 rotis and dal')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Auto and chai' }));
+  expect(screen.getByText(/grilled chicken bowl/)).toBeTruthy();
+  expect(screen.getByText('$14')).toBeTruthy();
+  expect(screen.getByText('Grilled chicken bowl')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Commute & coffee' }));
   const question = screen.getByRole('button', { name: 'What did I spend in total?' });
   fireEvent.click(question);
   expect(question.getAttribute('aria-expanded')).toBe('true');
-  expect(screen.getByText(/You spent ₹120 in total/).hidden).toBe(false);
-  expect(screen.getByText('₹80')).toBeTruthy();
-  expect(screen.getByText('₹40')).toBeTruthy();
-  expect(screen.queryByText('2 rotis and dal')).toBeNull();
+  expect(screen.getByText(/You spent \$13 in total/).hidden).toBe(false);
+  expect(screen.getByText('$8')).toBeTruthy();
+  expect(screen.getByText('$5')).toBeTruthy();
+  expect(screen.queryByText('Grilled chicken bowl')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Reading' }));
   expect(screen.getByText('My reading tracker')).toBeTruthy();
   expect(screen.getByText(/You read 24 pages/).hidden).toBe(true);
-  expect(screen.queryByText(/You spent ₹120 in total/)).toBeNull();
+  expect(screen.queryByText(/You spent \$13 in total/)).toBeNull();
   expect(screen.getByText('24 pages')).toBeTruthy();
-  expect(screen.getByText('₹120')).toBeTruthy();
+  expect(screen.getByText('$6')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Lunch' }).getAttribute('aria-pressed')).toBe('false');
 });
 

@@ -18,7 +18,7 @@ afterEach(cleanup);
 it('puts a suggested message in the draft without creating records', async () => {
   render(<MemoryRouter><ChatPage /></MemoryRouter>);
   fireEvent.click(await screen.findByRole('button', { name: /I spent/ }));
-  expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toContain('Rapido');
+  expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toContain('transit');
   expect(chatApi.send).not.toHaveBeenCalled();
 });
 

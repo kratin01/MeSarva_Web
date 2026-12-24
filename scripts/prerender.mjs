@@ -10,11 +10,11 @@ import { createServer } from 'vite';
 const origin = process.env.SITE_ORIGIN ?? 'https://mesarva.com';
 assert(['https://saarthios.space', 'https://mesarva.com'].includes(origin), 'Unknown SITE_ORIGIN');
 const home = origin + '/';
-const title = 'MeSarva | AI Tracker for Expenses, Meals & Custom Agents';
-const description = 'Track expenses, Indian meals, investments and subscriptions in one English or Hinglish chat, or build your own custom AI tracker agents. Encrypted at rest.';
+const title = 'MeSarva | AI Life Tracker for Expenses, Meals & Custom Agents';
+const description = 'Track expenses, meals, investments and subscriptions by chat or voice in any language, or build your own custom AI tracker agents. Encrypted at rest.';
 const shareImage = home + 'brand/mesarva-share.png';
 const shareAlt =
-  'MeSarva logs Hinglish expenses, Indian meals and custom AI tracker agents like Workouts from one chat message.';
+  'MeSarva logs expenses, meals and custom AI tracker agents like Workouts from one chat message in any language.';
 
 const shell = await readFile('dist/index.html', 'utf8');
 const heading = '<title>MeSarva</title>';
@@ -84,14 +84,14 @@ const schema = {
       publisher: { '@id': organizationId },
       applicationCategory: 'LifestyleApplication',
       operatingSystem: 'Web browser',
-      inLanguage: ['en', 'hi-Latn'],
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+      inLanguage: ['en', 'es', 'fr', 'de', 'pt', 'hi', 'ar', 'ja'],
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       featureList: [
-        'Build your own custom AI tracker agents with custom stats, units and plain-English rules',
-        'Log expenses and Indian meals in English or Hinglish by chat or voice',
-        'Calorie, protein, carb and fat estimates with personal daily targets',
-        'Track SIPs, Indian shares, mutual funds, gold and subscriptions',
-        'Import bank statement PDFs, CSVs and bill photos with review',
+        'Build your own custom AI tracker agents with custom stats, units and plain-language rules',
+        'Log expenses and everyday meals in any language by chat or voice, with replies in your language',
+        'Calorie, protein, carb and fat estimates for any cuisine with personal daily targets',
+        'Track recurring investments, shares, funds, gold and subscriptions',
+        'Import bank statement PDFs, CSVs and receipt photos with review',
         'AES-256-GCM encryption at rest with optional personal AI provider keys'
       ],
       description
@@ -132,7 +132,7 @@ function buildMetadata({ pageTitle, pageDescription, canonicalUrl, pageSchema })
     <meta name="description" content="${safeDescription}" />
     <link rel="canonical" href="${canonicalUrl}" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="en_IN" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="MeSarva" />
     <meta property="og:title" content="${safeTitle}" />
     <meta property="og:description" content="${safeDescription}" />
