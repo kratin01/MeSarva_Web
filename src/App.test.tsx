@@ -25,6 +25,9 @@ vi.mock('@/components/layout/AppShell', async () => {
   return { AppShell: () => <Outlet /> };
 });
 vi.mock('@/pages/LandingPage', () => ({ LandingPage: () => <p>Landing page</p> }));
+vi.mock('@/pages/FeatureGuidePage', () => ({
+  FeatureGuidePage: ({ slug }: { slug: string }) => <p>Guide {slug}</p>
+}));
 vi.mock('@/pages/AuthPage', () => ({ AuthPage: ({ mode }: { mode: string }) => <p>{mode} page</p> }));
 vi.mock('@/pages/DashboardPage', () => ({ DashboardPage: () => <p>Dashboard</p> }));
 vi.mock('@/pages/ExpensesPage', () => ({ ExpensesPage: () => <p>Expenses</p> }));
@@ -46,6 +49,12 @@ afterEach(cleanup);
 it('shows the landing page at the root to signed-out visitors without polling status', () => {
   visit('/');
   expect(screen.getByText('Landing page')).toBeTruthy();
+  expect(statusProps.enabled).toBe(false);
+});
+
+it('renders public SEO guide pages for signed-out visitors without polling status', async () => {
+  visit('/custom-ai-trackers');
+  expect(await screen.findByText('Guide custom-ai-trackers')).toBeTruthy();
   expect(statusProps.enabled).toBe(false);
 });
 

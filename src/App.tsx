@@ -9,7 +9,17 @@ import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Loading } from '@/components/ui/States';
 import { LandingPage } from '@/pages/LandingPage';
 
-// Lazy-load private screens and charts so signed-out visitors on `/` do not download them.
+// Keep route list tiny here so featureGuides copy stays strictly inside the lazy guide chunk.
+const PUBLIC_GUIDE_PATHS = [
+  '/custom-ai-trackers',
+  '/hinglish-expense-tracker',
+  '/indian-meal-calorie-tracker'
+];
+
+// Lazy-load private screens, guide pages and charts so signed-out visitors on `/` stay fast.
+const FeatureGuidePage = lazy(() =>
+  import('@/pages/FeatureGuidePage').then((m) => ({ default: m.FeatureGuidePage }))
+);
 const AuthPage = lazy(() => import('@/pages/AuthPage').then((m) => ({ default: m.AuthPage })));
 const AppShell = lazy(() => import('@/components/layout/AppShell').then((m) => ({ default: m.AppShell })));
 const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
@@ -43,8 +53,9 @@ function OpeningScreen() {
 function AppRoutes() {
   const { user, loading } = useAuth();
   const location = useLocation();
-  // Skip status polling on the public homepage so first-time visitors and crawlers make no API call.
-  const pollStatus = Boolean(user) || loading || location.pathname !== '/';
+  const isPublicGuide = PUBLIC_GUIDE_PATHS.includes(location.pathname);
+  // Skip status polling on signed-out public pages so first-time visitors and crawlers make no API call.
+  const pollStatus = Boolean(user) || (!isPublicGuide && (loading || location.pathname !== '/'));
 
   return (
     <StatusProvider enabled={pollStatus}>
@@ -52,6 +63,9 @@ function AppRoutes() {
         <Routes>
           <Route path="/login" element={<AuthPage mode="login" />} />
           <Route path="/register" element={<AuthPage mode="register" />} />
+          <Route path="/custom-ai-trackers" element={<FeatureGuidePage slug="custom-ai-trackers" />} />
+          <Route path="/hinglish-expense-tracker" element={<FeatureGuidePage slug="hinglish-expense-tracker" />} />
+          <Route path="/indian-meal-calorie-tracker" element={<FeatureGuidePage slug="indian-meal-calorie-tracker" />} />
 
           <Route
             element={

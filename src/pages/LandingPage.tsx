@@ -16,12 +16,12 @@ const steps = [
 ];
 
 const features = [
-  { icon: SparkIcon, title: 'Custom AI agents', text: 'Build your own tracker agent in seconds for workouts, reading, sleep or anything else. It listens in chat straight away.' },
-  { icon: WalletIcon, title: 'Expenses', text: 'See where your money went this month, from the morning auto to the weekend shop.' },
-  { icon: LeafIcon, title: 'Meals', text: 'Track each meal with calorie and protein estimates, and see how close you are to your daily goals.' },
+  { icon: SparkIcon, title: 'Custom AI agents', href: '/custom-ai-trackers', text: 'Build your own tracker agent in seconds for workouts, reading, sleep or anything else. It listens in chat straight away.' },
+  { icon: WalletIcon, title: 'Expenses', href: '/hinglish-expense-tracker', text: 'See where your money went this month, from the morning auto to the weekend shop.' },
+  { icon: LeafIcon, title: 'Meals', href: '/indian-meal-calorie-tracker', text: 'Track each meal with calorie and protein estimates, and see how close you are to your daily goals.' },
   { icon: TrendIcon, title: 'Investments', text: 'Keep your SIPs, shares, funds and gold together. Compare share prices with what you paid.' },
   { icon: RepeatIcon, title: 'Subscriptions', text: 'Check when your gym or streaming plan renews and how much you pay each month.' },
-  { icon: UploadIcon, title: 'Bills and statements', text: 'Upload a bill or bank statement. Review the entries and choose which ones to save.' }
+  { icon: UploadIcon, title: 'Bills and statements', href: '/hinglish-expense-tracker', text: 'Upload a bill or bank statement. Review the entries and choose which ones to save.' }
 ];
 
 export const LANDING_FAQS = [
@@ -149,12 +149,20 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
         <section id="trackers" aria-labelledby="trackers-title" className="landing-width py-14 sm:py-24">
           <h2 className="landing-title" id="trackers-title">What you can track in MeSarva</h2>
           <ul className="mt-8 grid grid-cols-1 gap-x-12 gap-y-6 sm:mt-12 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-3">
-            {features.map(({ icon: Icon, title, text }) => (
+            {features.map(({ icon: Icon, title, text, href }) => (
               <li key={title} className="border-t border-brand-200 pt-5">
                 <h3 className="flex items-center gap-3 text-lg font-semibold tracking-tight sm:text-xl">
                   <Icon className="h-6 w-6 text-brand-600" />{title}
                 </h3>
                 <p className="mt-2 leading-relaxed text-ink/75">{text}</p>
+                {href && (
+                  <a
+                    href={href}
+                    className="mt-2.5 inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline"
+                  >
+                    Learn more <ChevronRightIcon className="h-3.5 w-3.5" />
+                  </a>
+                )}
               </li>
             ))}
           </ul>
@@ -177,7 +185,10 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
         <div className="landing-width flex flex-wrap items-center justify-between gap-6 py-8 text-sm">
           <a href="/" className="flex rounded-lg" aria-label="Back to MeSarva home"><BrandLogo className="w-32" /></a>
           <p className="text-xs text-ink/70">© {new Date().getFullYear()} MeSarva · Formerly SaarthiOS</p>
-          <nav aria-label="Footer" className="flex gap-5 font-medium">
+          <nav aria-label="Footer" className="flex flex-wrap gap-5 font-medium">
+            <a href="/custom-ai-trackers" className="hover:underline">Custom AI trackers</a>
+            <a href="/hinglish-expense-tracker" className="hover:underline">Expense tracker</a>
+            <a href="/indian-meal-calorie-tracker" className="hover:underline">Indian meal tracker</a>
             <a href="#privacy" className="hover:underline">Data protection</a>
             <a href="/login" className="hover:underline">Sign in</a>
           </nav>
@@ -266,12 +277,20 @@ function CustomAgentsShowcase() {
               </li>
             ))}
           </ul>
-          <a
-            href="/register"
-            className="btn-primary mt-7 inline-flex rounded-full px-6 py-3.5 text-sm sm:text-base"
-          >
-            Build your first agent <ChevronRightIcon className="h-4 w-4" />
-          </a>
+          <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-4">
+            <a
+              href="/register"
+              className="btn-primary inline-flex rounded-full px-6 py-3.5 text-sm sm:text-base"
+            >
+              Build your first agent <ChevronRightIcon className="h-4 w-4" />
+            </a>
+            <a
+              href="/custom-ai-trackers"
+              className="btn-quiet rounded-full px-3 py-3 text-sm font-medium text-brand-700 hover:underline sm:text-base"
+            >
+              Explore custom agent examples <ChevronRightIcon className="h-4 w-4" />
+            </a>
+          </div>
         </div>
 
         <div

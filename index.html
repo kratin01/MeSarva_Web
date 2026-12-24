@@ -22,16 +22,35 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    />
+    <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body>
     <script>
       // Runs before first paint, so the page never flashes the wrong theme.
       (function () {
-        // Hide the public preview while a returning user's session is checked.
-        if (location.pathname !== '/' || localStorage.getItem('saarthios.token')) {
+        var publicGuides = [
+          '/custom-ai-trackers',
+          '/hinglish-expense-tracker',
+          '/indian-meal-calorie-tracker'
+        ];
+        var isGuide = publicGuides.indexOf(location.pathname) !== -1;
+        // Hide the public preview while a returning user's session is checked on `/`.
+        if (!isGuide && (location.pathname !== '/' || localStorage.getItem('saarthios.token'))) {
           document.documentElement.classList.add('skip-preview');
         }
         var saved = localStorage.getItem('saarthios.theme');

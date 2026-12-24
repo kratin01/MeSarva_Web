@@ -3,6 +3,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { readFileSync } from 'node:fs';
 import { LandingPage } from './LandingPage';
+import { FeatureGuidePage } from './FeatureGuidePage';
+import { FEATURE_GUIDES } from './featureGuides';
 
 const toggle = vi.fn();
 vi.mock('@/context/ThemeContext', () => ({ useTheme: () => ({ theme: 'light', toggle }) }));
@@ -124,6 +126,30 @@ it('lets visitors preview custom tracker agent blueprints without signing in', (
   expect(within(preview).getByRole('button', { name: 'Hydration' }).getAttribute('aria-pressed')).toBe('true');
   expect(within(preview).getByText('750 ml')).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Build your first agent' }).getAttribute('href')).toBe('/register');
+  expect(screen.getByRole('link', { name: 'Explore custom agent examples' }).getAttribute('href')).toBe('/custom-ai-trackers');
+});
+
+it('renders public SEO feature guides with interactive examples, FAQs and clean punctuation', () => {
+  for (const guide of FEATURE_GUIDES) {
+    const { container } = render(
+      <MemoryRouter>
+        <FeatureGuidePage slug={guide.slug} />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(guide.h1);
+    expect(container.textContent).not.toMatch(/[\u2013\u2014]/);
+    expect(screen.getByRole('heading', { name: 'Common questions' })).toBeTruthy();
+    if (guide.examples.length > 1) {
+      const second = guide.examples[1];
+      fireEvent.click(screen.getByRole('button', { name: second.label }));
+      expect(screen.getByText(second.message)).toBeTruthy();
+      const qBtn = screen.getByRole('button', { name: second.question });
+      fireEvent.click(qBtn);
+      expect(qBtn.getAttribute('aria-expanded')).toBe('true');
+      expect(screen.getByText(second.answer).hidden).toBe(false);
+    }
+    cleanup();
+  }
 });
 
 it('ships the MeSarva wordmark, favicon and install icons referenced by the page', () => {
