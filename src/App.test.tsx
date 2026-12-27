@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import App from './App';
+import { articleSlugs } from './pages/readingList';
 
 const auth = vi.hoisted(() => ({ user: null as null | { _id: string }, loading: false }));
 const statusProps = vi.hoisted(() => ({ enabled: undefined as boolean | undefined }));
@@ -25,6 +26,9 @@ vi.mock('@/components/layout/AppShell', async () => {
   return { AppShell: () => <Outlet /> };
 });
 vi.mock('@/pages/LandingPage', () => ({ LandingPage: () => <p>Landing page</p> }));
+vi.mock('@/pages/ArticlePage', () => ({
+  ArticlePage: ({ slug }: { slug: string }) => <p>Article {slug}</p>
+}));
 vi.mock('@/pages/FeatureGuidePage', () => ({
   FeatureGuidePage: ({ slug }: { slug: string }) => <p>Guide {slug}</p>
 }));
@@ -55,6 +59,12 @@ it('shows the landing page at the root to signed-out visitors without polling st
 it('renders public SEO guide pages for signed-out visitors without polling status', async () => {
   visit('/custom-ai-trackers');
   expect(await screen.findByText('Guide custom-ai-trackers')).toBeTruthy();
+  expect(statusProps.enabled).toBe(false);
+});
+
+it.each(articleSlugs)('serves /%s without login or polling', async slug => {
+  visit('/' + slug);
+  expect(await screen.findByText('Article ' + slug)).toBeTruthy();
   expect(statusProps.enabled).toBe(false);
 });
 

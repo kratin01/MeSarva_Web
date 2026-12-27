@@ -43,14 +43,8 @@
     <script>
       // Runs before first paint, so the page never flashes the wrong theme.
       (function () {
-        var publicGuides = [
-          '/custom-ai-trackers',
-          '/ai-expense-tracker',
-          '/meal-calorie-tracker'
-        ];
-        var isGuide = publicGuides.indexOf(location.pathname) !== -1;
-        // Hide the public preview while a returning user's session is checked on `/`.
-        if (!isGuide && (location.pathname !== '/' || localStorage.getItem('saarthios.token'))) {
+        // Only the home page can switch from public preview to private dashboard.
+        if (location.pathname === '/' && localStorage.getItem('saarthios.token')) {
           document.documentElement.classList.add('skip-preview');
         }
         var saved = localStorage.getItem('saarthios.theme');

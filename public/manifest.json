@@ -2,7 +2,7 @@
   "id": "/",
   "name": "MeSarva",
   "short_name": "MeSarva",
-  "description": "Track expenses, meals and your own habits in one English or Hinglish chat.",
+  "description": "Track expenses, meals and your own habits by chat or voice in any language.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

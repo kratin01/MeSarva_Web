@@ -121,7 +121,7 @@ app cannot reach the server. Leave it blank for the normal setup.
 > Anything in a `VITE_` variable ships to the browser as readable text. A URL is fine. A key is
 > not.
 
-The build renders the public homepage into `index.html`. Its canonical URL,
+The build prerenders the homepage, feature guides, About page and practical guides. Public URLs,
 structured data, social preview, robots.txt and sitemap use https://mesarva.com/ by default.
 `SITE_ORIGIN=https://saarthios.space npm run build` rebuilds the former host for rollback only.
 Update the allowed origins in [scripts/prerender.mjs](scripts/prerender.mjs) if you host a fork.

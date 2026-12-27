@@ -283,6 +283,8 @@ export function FeatureGuideView({
                 <a href="/" className="hover:underline">
                   MeSarva overview
                 </a>
+                <a href="/#guides" className="hover:underline">All guides</a>
+                <a href="/about" className="hover:underline">About MeSarva</a>
                 {related.map((item) => (
                   <a key={item.slug} href={item.path} className="hover:underline">
                     {item.shortTitle}

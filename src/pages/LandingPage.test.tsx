@@ -41,7 +41,7 @@ it('explains the app to signed-out visitors and points to sign up and sign in', 
   );
 
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-    'One message. Your day, logged.'
+    'MeSarva Your AI life tracker'
   );
   expect(screen.getAllByRole('link', { name: 'Get started' })[0].getAttribute('href')).toBe('/register');
   expect(screen.getAllByRole('link', { name: 'Sign in' })[0].getAttribute('href')).toBe('/login');

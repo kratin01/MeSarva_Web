@@ -10,8 +10,8 @@ import { createServer } from 'vite';
 const origin = process.env.SITE_ORIGIN ?? 'https://mesarva.com';
 assert(['https://saarthios.space', 'https://mesarva.com'].includes(origin), 'Unknown SITE_ORIGIN');
 const home = origin + '/';
-const title = 'MeSarva | AI Life Tracker for Expenses, Meals & Custom Agents';
-const description = 'Track expenses, meals, investments and subscriptions by chat or voice in any language, or build your own custom AI tracker agents. Encrypted at rest.';
+const title = 'MeSarva | AI Life Tracker for Expenses, Meals and Habits';
+const description = 'Log a meal and its cost in one message with MeSarva. Track spending, nutrition, habits, investments and subscriptions by voice or chat in any language.';
 const shareImage = home + 'brand/mesarva-share.png';
 const shareAlt =
   'MeSarva logs expenses, meals and custom AI tracker agents like Workouts from one chat message in any language.';
@@ -29,10 +29,18 @@ const vite = await createServer({
 let content;
 let faqs;
 let renderedGuides = [];
+let renderedArticles = [];
 try {
   const { LandingPageView, LANDING_FAQS } = await vite.ssrLoadModule('/src/pages/LandingPage.tsx');
   const { FeatureGuideView } = await vite.ssrLoadModule('/src/pages/FeatureGuidePage.tsx');
   const { FEATURE_GUIDES } = await vite.ssrLoadModule('/src/pages/featureGuides.ts');
+  const { ArticleView } = await vite.ssrLoadModule('/src/pages/ArticlePage.tsx');
+  const { articles } = await vite.ssrLoadModule('/src/pages/articles.ts');
+  const { articleSlugs, readingList } = await vite.ssrLoadModule('/src/pages/readingList.ts');
+  renderedArticles = articleSlugs.map(slug => ({
+    slug, ...articles[slug], shortTitle: readingList[slug],
+    html: renderToStaticMarkup(createElement(ArticleView, { slug, theme: 'light', toggle() {} }))
+  }));
   content = renderToStaticMarkup(createElement(LandingPageView, { theme: 'light', toggle() {} }));
   faqs = LANDING_FAQS;
   renderedGuides = FEATURE_GUIDES.map((guide) => ({
@@ -50,8 +58,8 @@ const organizationNode = {
   '@type': 'Organization',
   '@id': organizationId,
   name: 'MeSarva',
-  alternateName: 'SaarthiOS',
   url: home,
+  founder: { '@type': 'Person', name: 'Kratin Aggarwal', url: 'https://github.com/kratin01' },
   logo: {
     '@type': 'ImageObject',
     url: home + 'icon-512.png?v=ms2',
@@ -71,14 +79,13 @@ const schema = {
     {
       '@type': 'WebSite',
       name: 'MeSarva',
-      alternateName: 'SaarthiOS',
+      alternateName: 'mesarva.com',
       url: home,
       publisher: { '@id': organizationId }
     },
     {
       '@type': 'WebApplication',
       name: 'MeSarva',
-      alternateName: 'SaarthiOS',
       url: home,
       image: home + 'icon-512.png?v=ms2',
       publisher: { '@id': organizationId },
@@ -162,7 +169,36 @@ const landing = shell.replace(heading, () => metadata).replace(root, () =>
 );
 const app = shell.replace(heading, `${heading}\n    <meta name="robots" content="noindex" />`);
 const privacy = (await readFile('dist/privacy.html', 'utf8')).replaceAll('https://mesarva.com/', home);
-const today = new Date().toISOString().slice(0, 10);
+// Omit optional lastmod until we have per-page content dates. A build is not an edit.
+const articleOutputs = renderedArticles.map(({ slug, title, description, shortTitle, html }) => {
+  const url = home + slug;
+  const pageSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      organizationNode,
+      {
+        '@type': slug === 'about' ? 'AboutPage' : 'WebPage',
+        name: title, description, url,
+        about: { '@id': organizationId },
+        isPartOf: { '@type': 'WebSite', name: 'MeSarva', url: home }
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'MeSarva', item: home },
+          { '@type': 'ListItem', position: 2, name: shortTitle, item: url }
+        ]
+      }
+    ]
+  };
+  const meta = buildMetadata({ pageTitle: title, pageDescription: description, canonicalUrl: url, pageSchema });
+  const doc = shell.replace(heading, () => meta).replace(root, () =>
+    '<div id="root"><div data-public-preview>' + html + '</div></div>'
+  );
+  assert(landing.includes('href="/' + slug + '"'), 'Missing landing link for ' + slug);
+  assert(doc.includes('<h1') && doc.includes('rel="canonical" href="' + url + '"') && !doc.includes('noindex'), slug);
+  return { file: 'dist/' + slug + '.html', url, doc };
+});
 
 const guideOutputs = renderedGuides.map(({ guide, html }) => {
   const canonicalUrl = origin + guide.path;
@@ -222,14 +258,17 @@ assert(app.includes('noindex') && app.includes(root) && !app.includes('rel="cano
 assert((await readFile('dist/brand/mesarva-share.png')).length > 0);
 assert((await readFile('dist/404.html', 'utf8')).includes('noindex'));
 
-const sitemapUrls = [home, ...guideOutputs.map((g) => g.url), `${home}privacy.html`];
+const sitemapUrls = [home, ...guideOutputs.map((g) => g.url), ...articleOutputs.map((a) => a.url), `${home}privacy.html`];
+assert.equal(new Set(sitemapUrls).size, sitemapUrls.length, 'Duplicate sitemap URL');
+for (const url of sitemapUrls) {
+  assert(!/^\/(login|register|app\.html|chat|expenses|health|settings|admin|investments|subscriptions|review|a|api)(\/|$)/.test(new URL(url).pathname), url);
+}
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemapUrls
   .map(
     (loc) => `  <url>
     <loc>${loc}</loc>
-    <lastmod>${today}</lastmod>
   </url>`
   )
   .join('\n')}
@@ -240,10 +279,10 @@ await Promise.all([
   writeFile('dist/index.html', landing),
   writeFile('dist/app.html', app),
   writeFile('dist/privacy.html', privacy),
-  ...guideOutputs.map(({ file, doc }) => writeFile(file, doc)),
+  ...[...guideOutputs, ...articleOutputs].map(({ file, doc }) => writeFile(file, doc)),
   writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${home}sitemap.xml\n`),
   writeFile('dist/sitemap.xml', sitemapXml)
 ]);
 console.log(
-  `Rendered homepage, ${guideOutputs.length} feature guides, app shell, robots.txt and sitemap.xml (${sitemapUrls.length} URLs).`
+  `Rendered homepage, ${guideOutputs.length} feature guides, ${articleOutputs.length} articles, app shell, robots.txt and sitemap.xml (${sitemapUrls.length} URLs).`
 );

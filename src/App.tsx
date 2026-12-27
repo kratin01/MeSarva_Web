@@ -7,16 +7,21 @@ import { AgentsProvider } from '@/context/AgentsContext';
 import { StatusProvider } from '@/context/StatusContext';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Loading } from '@/components/ui/States';
+import { articleSlugs } from '@/pages/readingList';
 import { LandingPage } from '@/pages/LandingPage';
 
 // Keep route list tiny here so featureGuides copy stays strictly inside the lazy guide chunk.
 const PUBLIC_GUIDE_PATHS = [
   '/custom-ai-trackers',
   '/ai-expense-tracker',
-  '/meal-calorie-tracker'
+  '/meal-calorie-tracker',
+  ...articleSlugs.map(slug => '/' + slug)
 ];
 
 // Lazy-load private screens, guide pages and charts so signed-out visitors on `/` stay fast.
+const ArticlePage = lazy(() =>
+  import('@/pages/ArticlePage').then((m) => ({ default: m.ArticlePage }))
+);
 const FeatureGuidePage = lazy(() =>
   import('@/pages/FeatureGuidePage').then((m) => ({ default: m.FeatureGuidePage }))
 );
@@ -63,6 +68,9 @@ function AppRoutes() {
         <Routes>
           <Route path="/login" element={<AuthPage mode="login" />} />
           <Route path="/register" element={<AuthPage mode="register" />} />
+          {articleSlugs.map(slug => (
+            <Route key={slug} path={'/' + slug} element={<ArticlePage slug={slug} />} />
+          ))}
           <Route path="/custom-ai-trackers" element={<FeatureGuidePage slug="custom-ai-trackers" />} />
           <Route path="/ai-expense-tracker" element={<FeatureGuidePage slug="ai-expense-tracker" />} />
           <Route path="/meal-calorie-tracker" element={<FeatureGuidePage slug="meal-calorie-tracker" />} />

@@ -312,6 +312,17 @@ export const FEATURE_GUIDES: FeatureGuide[] = [
       'All nutrition numbers are clearly marked as practical portion estimates, not medical measurements, and you can edit any item after logging.',
     examples: [
       {
+        label: 'Indian lunch',
+        message: 'Lunch mein 2 roti aur ek katori dal khayi, ₹120 lage.',
+        summary: 'One Indian meal and its cost, logged together',
+        entries: [
+          { label: 'Lunch', value: '2 roti, 1 katori dal' },
+          { label: 'Food expense', value: '₹120' }
+        ],
+        question: 'How can I describe the portion more clearly?',
+        answer: 'Mention the size of the roti, how much dal you had and any ghee you added. Nutrition values are estimates.'
+      },
+      {
         label: 'Balanced dinner',
         message: 'Had 150g grilled salmon, 1 cup rice and steamed broccoli for dinner.',
         summary: 'Health agent logged Dinner (estimated portion macros)',

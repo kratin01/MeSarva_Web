@@ -7,6 +7,7 @@ import {
   DumbbellIcon, LeafIcon, MicIcon, MoonIcon, RepeatIcon, SendIcon, ShieldCheckIcon,
   SparkIcon, SunIcon, TrendIcon, UploadIcon, WalletIcon
 } from '@/components/ui/Icons';
+import { articleSlugs, readingList } from './readingList';
 import './landing.css';
 
 const steps = [
@@ -69,7 +70,7 @@ const features = [
   {
     icon: UploadIcon,
     title: 'Bills and statements',
-    href: '/ai-expense-tracker',
+    href: '/receipt-scanner',
     iconBg: 'bg-[#C4924A]/15 text-[#946B2B] dark:text-[#DFB575]',
     text: 'Upload a receipt or bank statement. Review the entries and choose which ones to save.'
   }
@@ -140,13 +141,13 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
           <div aria-hidden="true" className="landing-hero-grid pointer-events-none absolute inset-0" />
           <section className="landing-width relative pb-14 pt-12 sm:pb-24 sm:pt-16 lg:pt-20">
             <div className="mx-auto max-w-3xl text-center">
-              <p className="landing-label">Personal tracking &amp; custom AI agents · Any language</p>
-              <h1 className="landing-display mt-6 text-[clamp(2.75rem,10vw,5.1rem)] font-semibold leading-[1.02] tracking-[-0.045em]">
-                One message.{' '}
-                <span className="landing-hero-accent block">Your day, logged.</span>
+              <p className="landing-label">One message. Your day, logged.</p>
+              <h1 className="landing-display mt-6 text-[clamp(2rem,8.9vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.045em]">
+                MeSarva{' '}
+                <span className="landing-hero-accent block">Your AI life tracker</span>
               </h1>
               <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-ink/75 sm:text-xl sm:leading-relaxed">
-                Speak or type naturally in any language. MeSarva logs your expenses, meals, investments and subscriptions, plus any custom AI tracker agent you build for yourself.
+                Tell MeSarva what you ate and what it cost. One voice note logs both. Track expenses, meals, investments and subscriptions in any language, or build a tracker for your own habits.
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
                 <a
@@ -261,6 +262,17 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
               </a>
             </div>
           </div>
+        </section>
+        <section id="guides" aria-labelledby="guides-title" className="landing-width py-14 sm:py-20">
+          <h2 id="guides-title" className="landing-title">MeSarva guides</h2>
+          <nav aria-label="Guides" className="mt-6 grid gap-x-9 sm:grid-cols-2 lg:grid-cols-3">
+            {articleSlugs.map(slug => (
+              <a key={slug} href={'/' + slug}
+                className="flex items-center justify-between gap-3 border-b border-line py-4 font-medium hover:text-brand-600">
+                {readingList[slug]} <ChevronRightIcon className="h-4 w-4" />
+              </a>
+            ))}
+          </nav>
         </section>
       </main>
 
@@ -442,11 +454,8 @@ function TrackersBento() {
                 </div>
               </div>
             </div>
-            <a
-              href="/ai-expense-tracker"
-              className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline"
-            >
-              Learn more <ChevronRightIcon className="h-3.5 w-3.5" />
+            <a href="/receipt-scanner" className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
+              Review a receipt <ChevronRightIcon className="h-3.5 w-3.5" />
             </a>
           </li>
 
@@ -475,6 +484,9 @@ function TrackersBento() {
                 <circle cx="116" cy="4" r="3" fill="currentColor" />
               </svg>
             </div>
+            <a href="/investment-tracker" className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
+              Track contributions <ChevronRightIcon className="h-3.5 w-3.5" />
+            </a>
           </li>
 
           {/* 6. Subscriptions — 6 cols */}
@@ -495,6 +507,9 @@ function TrackersBento() {
                 $12 / mo
               </span>
             </div>
+            <a href="/subscription-tracker" className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
+              Compare renewals <ChevronRightIcon className="h-3.5 w-3.5" />
+            </a>
           </li>
         </ul>
       </div>
