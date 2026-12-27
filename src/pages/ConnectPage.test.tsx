@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
@@ -26,6 +27,25 @@ it('publishes the remote endpoint and CLI steps without fetching an account', as
   expect(screen.getByRole('link', { name: 'How it works' }).getAttribute('href')).toBe('/#how');
   expect(screen.getByRole('link', { name: 'Connect AI' }).getAttribute('aria-current')).toBe('page');
   expect(screen.getByRole('link', { name: 'Get started' }).getAttribute('href')).toBe('/register');
+  for (const [label, slug] of [
+    ['ChatGPT setup and query walkthrough', 'connect-chatgpt'],
+    ['Claude setup and query walkthrough', 'connect-claude'],
+    ['Gemini CLI setup and query walkthrough', 'connect-gemini']
+  ]) {
+    const video = screen.getByLabelText(label) as HTMLVideoElement;
+    expect(video.getAttribute('preload')).toBe('none');
+    expect(video.getAttribute('poster')).toBe(`/demo/${slug}.jpg`);
+    expect(video.querySelector('source')?.getAttribute('src')).toBe(`/demo/${slug}.mp4`);
+    expect(video.querySelector('track')?.getAttribute('src')).toBe(`/demo/${slug}.vtt`);
+    const movie = readFileSync(`public/demo/${slug}.mp4`);
+    expect(movie.indexOf('moov')).toBeGreaterThan(-1);
+    expect(movie.indexOf('moov')).toBeLessThan(movie.indexOf('mdat'));
+    expect(movie.length).toBeLessThan(5 * 1024 * 1024);
+    const poster = readFileSync(`public/demo/${slug}.jpg`);
+    expect(poster[0]).toBe(0xff);
+    expect(poster[1]).toBe(0xd8);
+    expect(readFileSync(`public/demo/${slug}.vtt`, 'utf8')).toContain('WEBVTT');
+  }
   expect(fetch).not.toHaveBeenCalled();
 });
 it('consent starts with read alone and removes chat when log is cleared', async () => {

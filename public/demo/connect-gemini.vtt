@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.200
+Connect Gemini CLI to MeSarva. One terminal command, loopback OAuth consent and live MCP tool queries.
+
+00:00:02.200 --> 00:00:07.200
+Run gemini mcp add --transport http mesarva https://mesarva.com/mcp, then start Gemini CLI and run /mcp auth mesarva.
+
+00:00:07.200 --> 00:00:12.600
+Verify the local callback URL on mesarva.com, choose Read, Log and Agents, and click Allow selected.
+
+00:00:12.600 --> 00:00:17.200
+Run /mcp in Gemini CLI to verify that MeSarva is connected with 11 tools.
+
+00:00:17.200 --> 00:00:26.400
+Ask Gemini CLI for today’s overview (₹755 spent, 30 pages read, 3 glasses of water), then log a ₹60 Metro ticket to bring today’s total to ₹815.
+
+00:00:26.400 --> 00:00:32.800
+Open MeSarva Expenses to see ₹815 including the ₹60 Metro ticket, and manage all connected assistants under Your connections.
+
+00:00:32.800 --> 00:00:35.200
+Gemini CLI, connected to MeSarva. Manage or disconnect every assistant from mesarva.com/connect.

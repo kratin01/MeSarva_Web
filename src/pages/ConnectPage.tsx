@@ -16,7 +16,23 @@ import './connect.css';
 
 const endpoint = 'https://mesarva.com/mcp';
 const command = 'gemini mcp add --transport http mesarva ' + endpoint;
-const guides = [
+type DemoSpec = {
+  mp4: string;
+  poster: string;
+  vtt: string;
+  duration: string;
+  barLabel: string;
+  caption: string;
+  transcript: string[];
+};
+const guides: {
+  id: string;
+  name: string;
+  note: string;
+  url: string;
+  steps: string[];
+  demo: DemoSpec;
+}[] = [
   {
     id: 'chatgpt',
     name: 'ChatGPT',
@@ -26,7 +42,22 @@ const guides = [
       'On the web, open ChatGPT Plugins, select + and choose Add custom MCP server. Some accounts show this under Settings, Apps and Developer mode.',
       'Name it MeSarva. Choose the URL connection and paste the server address above. Choose OAuth and automatic registration (DCR) if prompted.',
       'Create the plugin, sign in on mesarva.com and approve your permissions. In a new chat, type @ and pick MeSarva.'
-    ]
+    ],
+    demo: {
+      mp4: '/demo/connect-chatgpt.mp4',
+      poster: '/demo/connect-chatgpt.jpg',
+      vtt: '/demo/connect-chatgpt.vtt',
+      duration: '0:37 HD',
+      barLabel: 'ChatGPT setup · OAuth + live MCP queries',
+      caption: 'Watch ChatGPT connect over OAuth, read food & subscriptions, log dinner and create a Water tracker.',
+      transcript: [
+        'Open ChatGPT Plugins, select Add and choose Add custom MCP server.',
+        'Name the server MeSarva, paste https://mesarva.com/mcp, keep Authentication on OAuth and select Create as a plugin.',
+        'Click Continue to MeSarva, choose Read, Log and Agents permissions on mesarva.com and select Allow selected.',
+        'In a new chat, type @MeSarva and ask: "How much did I spend on food today and what subscriptions am I tracking?" ChatGPT returns ₹525 on food, ₹80 on transport and Spotify at ₹119 per month.',
+        'Next, ask ChatGPT to log ₹150 for dinner under food and create a Water tracker with a Glasses field. ChatGPT logs dinner, confirms the new tracker, logs 3 glasses and syncs straight to MeSarva.'
+      ]
+    }
   },
   {
     id: 'claude',
@@ -37,7 +68,22 @@ const guides = [
       'Open Connectors in Claude. Choose Add, then Add custom connector.',
       'Paste the MeSarva server address and continue. Choose OAuth and Automatic registration (DCR). Leave custom client IDs, secrets and headers blank.',
       'Select Add and Connect. Approve the requested permissions on mesarva.com and enable MeSarva in your conversation.'
-    ]
+    ],
+    demo: {
+      mp4: '/demo/connect-claude.mp4',
+      poster: '/demo/connect-claude.jpg',
+      vtt: '/demo/connect-claude.vtt',
+      duration: '0:36 HD',
+      barLabel: 'Claude setup · OAuth + live MCP queries',
+      caption: 'Watch Claude connect over OAuth, confirm every tool call, read totals and log pages + coffee.',
+      transcript: [
+        'Open Your plugins in Claude, select Add and choose Add custom connector.',
+        'Paste https://mesarva.com/mcp and select Continue. Claude discovers OAuth and automatic registration (DCR) automatically.',
+        'Select Read, Log and Agents on mesarva.com and approve. Claude connects and lists all 11 read and write tools.',
+        'Ask Claude: "Using MeSarva, how much did I spend on food today and how many pages have I read in my Reading tracker?" Approve the read tool call to see ₹430 on food and 18 pages of Atomic Habits.',
+        'Next, ask Claude to log 12 more pages of Atomic Habits and ₹95 for coffee under food. Approve each write tool call and verify 30 pages live in MeSarva.'
+      ]
+    }
   },
   {
     id: 'gemini',
@@ -48,7 +94,22 @@ const guides = [
       'In a trusted project folder, run this command once.',
       'Start or restart Gemini CLI in the same folder. Run /mcp auth mesarva and follow the browser prompt.',
       'Verify the local callback belongs to the CLI you just started. Approve access on mesarva.com, then run /mcp to check the available tools.'
-    ]
+    ],
+    demo: {
+      mp4: '/demo/connect-gemini.mp4',
+      poster: '/demo/connect-gemini.jpg',
+      vtt: '/demo/connect-gemini.vtt',
+      duration: '0:35 HD',
+      barLabel: 'Gemini CLI setup · Terminal OAuth + live MCP queries',
+      caption: 'Watch Gemini CLI register MeSarva, approve local OAuth, check 11 tools and log a ₹60 Metro ticket.',
+      transcript: [
+        'Run gemini mcp add --transport http mesarva https://mesarva.com/mcp inside a trusted project folder, then start Gemini CLI and run /mcp auth mesarva.',
+        'Verify the local 127.0.0.1 callback URL on mesarva.com, select Read, Log and Agents and click Allow selected.',
+        'Return to the terminal and run /mcp to verify that MeSarva is connected and ready with all 11 tools.',
+        'Ask Gemini CLI to summarize today’s MeSarva spending and trackers (₹755 total, 30 pages read, 3 glasses of water), then log a ₹60 Metro ticket under transport.',
+        'Open MeSarva Expenses to confirm today’s ₹815 total and manage every connected assistant under Your connections.'
+      ]
+    }
   }
 ];
 type Grant = { id: string; name: string; scopes: string[]; issued: number; expires: number };
@@ -102,6 +163,67 @@ function CopyLine({ text, label }: { text: string; label: string }) {
     </div>
   );
 }
+function AssistantDemoVideo({ id, name, demo }: { id: string; name: string; demo: DemoSpec }) {
+  const [failed, setFailed] = useState(false);
+  const captionId = 'connect-demo-' + id;
+  return (
+    <figure className="mt-7 border-t border-line pt-6">
+      <div className="msc-video-frame overflow-hidden rounded-2xl p-2 sm:p-2.5">
+        <div className="flex items-center justify-between gap-2 px-2.5 pb-2 pt-0.5 text-xs text-[#D0E6DC]/80">
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#9AE3C3]/75" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#E8B87D]/75" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
+          </div>
+          <span className="truncate font-medium text-[#FAF8F2]/90">{demo.barLabel}</span>
+          <span className="hidden rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#9AE3C3] sm:inline-block">
+            {demo.duration}
+          </span>
+        </div>
+        <video
+          aria-label={name + ' setup and query walkthrough'}
+          aria-describedby={captionId}
+          className="aspect-video h-auto w-full rounded-xl bg-[#0A1F1B]"
+          width="1280"
+          height="720"
+          controls
+          playsInline
+          preload="none"
+          poster={demo.poster}
+          onError={() => setFailed(true)}
+          onLoadedData={() => setFailed(false)}
+        >
+          <source src={demo.mp4} type="video/mp4" onError={() => setFailed(true)} />
+          <track kind="captions" src={demo.vtt} srcLang="en" label="English" />
+          Your browser cannot play this video. Read the transcript below.
+        </video>
+      </div>
+      <figcaption
+        id={captionId}
+        className="mt-3 flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs text-ink/70"
+      >
+        <span className="font-medium text-ink/85">{demo.caption}</span>
+        <span>Real session · Sample account</span>
+      </figcaption>
+      {failed && (
+        <p role="status" className="mt-2 text-sm text-brand-700">
+          This walkthrough video could not load. Read the transcript below.
+        </p>
+      )}
+      <details className="mt-2.5 text-xs text-ink/70">
+        <summary className="w-fit cursor-pointer rounded py-1 font-medium hover:text-brand-700">
+          Video transcript
+        </summary>
+        <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-ink/80">
+          {demo.transcript.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ol>
+      </details>
+    </figure>
+  );
+}
+
 export function ConnectGuide({
   signedIn = false,
   theme,
@@ -185,6 +307,7 @@ export function ConnectGuide({
                     </li>
                   ))}
                 </ol>
+                <AssistantDemoVideo id={g.id} name={g.name} demo={g.demo} />
               </section>
             ))}
             <section id="permissions" className="scroll-mt-24 px-1 py-6">

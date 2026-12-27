@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.200
+Connect ChatGPT to MeSarva. Real OAuth setup, live spending queries and creating a custom tracker.
+
+00:00:02.200 --> 00:00:05.600
+Open ChatGPT Plugins, select Add, and choose Add custom MCP server.
+
+00:00:05.600 --> 00:00:10.400
+Name it MeSarva, paste https://mesarva.com/mcp, keep OAuth enabled, and select Create as a plugin.
+
+00:00:10.400 --> 00:00:15.800
+Continue to MeSarva, choose Read, Log and Agents permissions, and approve the connection.
+
+00:00:15.800 --> 00:00:22.600
+Type @MeSarva in chat and ask about today’s food spend and active subscriptions. ChatGPT returns ₹525 on food and Spotify at ₹119 per month.
+
+00:00:22.600 --> 00:00:30.800
+Log ₹150 for dinner and create a Water custom tracker with a Glasses field. ChatGPT logs dinner, confirms the new tracker, and logs 3 glasses.
+
+00:00:30.800 --> 00:00:34.600
+Open MeSarva to see the new Water tracker with 3 glasses already synced.
+
+00:00:34.600 --> 00:00:37.000
+ChatGPT, connected to MeSarva. Review every write and disconnect anytime in MeSarva Settings.

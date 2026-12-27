@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.200
+Connect Claude to MeSarva. Real OAuth setup, tool approvals and live reading + expense updates.
+
+00:00:02.200 --> 00:00:05.600
+Open Your plugins in Claude, select Add, and choose Add custom connector.
+
+00:00:05.600 --> 00:00:09.600
+Paste https://mesarva.com/mcp and select Continue. OAuth and automatic registration are discovered automatically.
+
+00:00:09.600 --> 00:00:14.600
+Approve Read, Log and Agents on mesarva.com. Claude connects and lists all 11 MeSarva tools.
+
+00:00:14.600 --> 00:00:21.400
+Ask Claude about today’s food spend and Reading tracker. Approve the read tool call to see ₹430 on food and 18 pages of Atomic Habits.
+
+00:00:21.400 --> 00:00:29.600
+Ask Claude to log 12 more pages of Atomic Habits and ₹95 for coffee. Approve each write to update both trackers.
+
+00:00:29.600 --> 00:00:33.400
+Open the Reading tracker in MeSarva to confirm 30 pages are synced immediately.
+
+00:00:33.400 --> 00:00:35.800
+Claude, connected to MeSarva. Keep tool confirmations on and disconnect anytime in MeSarva Settings.

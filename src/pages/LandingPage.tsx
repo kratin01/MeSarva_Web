@@ -352,7 +352,7 @@ function TrackersBento() {
               <div className="mt-5 rounded-2xl border border-line bg-canvas p-4">
                 <div className="flex items-center justify-between text-xs font-medium text-ink/70">
                   <span>Category split</span>
-                  <span className="font-semibold tabular-nums text-ink">$48 today</span>
+                  <span className="font-semibold tabular-nums text-ink">₹330 today</span>
                 </div>
                 <div className="mt-2.5 flex h-2.5 overflow-hidden rounded-full bg-line">
                   <span className="w-[76%] bg-[#C08457]" />
@@ -488,10 +488,10 @@ function TrackersBento() {
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-canvas px-4 py-3.5">
               <div>
                 <p className="text-sm font-semibold text-ink">Spotify · Music</p>
-                <p className="text-xs text-ink/60">Renews monthly · $144 / year</p>
+                <p className="text-xs text-ink/60">Renews monthly · ₹1,428 / year</p>
               </div>
               <span className="rounded-full bg-[#A8829E]/15 px-3 py-1 text-xs font-semibold tabular-nums text-[#875D7C] dark:text-[#D5B0CB]">
-                $12 / mo
+                ₹119 / mo
               </span>
             </div>
             <a href="/subscription-tracker" className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
@@ -881,22 +881,22 @@ const examples = [
     ]
   },
   {
-    label: 'Commute & coffee',
-    question: 'What did I spend in total?',
-    answer: 'You spent $13 in total. That’s $8 for the train and $5 for coffee.',
-    message: 'Paid $8 for the train and $5 for coffee.',
+    label: 'Auto & chai (Hinglish)',
+    question: 'Aaj total kitna kharcha hua?',
+    answer: 'Aaj aapne total ₹120 kharch kiye: ₹80 auto aur ₹40 chai.',
+    message: 'Auto ko ₹80 diye aur ₹40 ki chai pi.',
     agents: ['Expense Agent'],
     activeNav: 'Expenses',
-    kpiA: { label: 'Spent today', value: 'USD 13', note: '2 transactions split' },
-    kpiB: { label: 'Top category', value: 'Transport', note: '62% of today' },
+    kpiA: { label: 'Spent today', value: '₹120', note: '2 transactions split' },
+    kpiB: { label: 'Top category', value: 'Transport', note: '67% of today' },
     curve: 'M6 50 C 48 48, 86 38, 126 30 C 168 24, 198 18, 234 14',
     bars: [
-      { name: 'Transport', pct: '62%', tone: 'bg-[#6B87A8]' },
-      { name: 'Food & coffee', pct: '38%', tone: 'bg-[#C08457]' }
+      { name: 'Transport', pct: '67%', tone: 'bg-[#6B87A8]' },
+      { name: 'Food & chai', pct: '33%', tone: 'bg-[#C08457]' }
     ],
     entries: [
-      { label: 'Travel expense', value: '$8', icon: WalletIcon, tint: 'bg-invest/15 text-ink' },
-      { label: 'Food expense', value: '$5', icon: WalletIcon, tint: 'bg-expense/15 text-ink' }
+      { label: 'Travel expense', value: '₹80', icon: WalletIcon, tint: 'bg-invest/15 text-ink' },
+      { label: 'Food expense', value: '₹40', icon: WalletIcon, tint: 'bg-expense/15 text-ink' }
     ]
   },
   {

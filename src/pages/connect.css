@@ -40,3 +40,8 @@
 .msc-perms dd {
   @apply leading-7 text-ink/80;
 }
+.msc-video-frame {
+  background: linear-gradient(180deg, #102b25 0%, #0a1f1b 100%);
+  border: 1px solid rgba(154, 227, 195, 0.16);
+  box-shadow: 0 18px 40px -24px rgba(10, 31, 27, 0.48);
+}
