@@ -195,6 +195,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           {isRegister ? 'Already have an account?' : 'New here?'}{' '}
           <Link
             to={isRegister ? '/login' : '/register'}
+            state={location.state}
             className="font-medium text-brand-600 hover:text-brand-700"
           >
             {isRegister ? 'Sign in' : 'Create one'}

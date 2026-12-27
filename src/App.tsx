@@ -12,6 +12,8 @@ import { LandingPage } from '@/pages/LandingPage';
 
 // Keep route list tiny here so featureGuides copy stays strictly inside the lazy guide chunk.
 const PUBLIC_GUIDE_PATHS = [
+  '/connect',
+  '/connect/approve',
   '/custom-ai-trackers',
   '/ai-expense-tracker',
   '/meal-calorie-tracker',
@@ -19,6 +21,8 @@ const PUBLIC_GUIDE_PATHS = [
 ];
 
 // Lazy-load private screens, guide pages and charts so signed-out visitors on `/` stay fast.
+const ConnectPage = lazy(() => import('@/pages/ConnectPage').then(m=>({default:m.ConnectPage})));
+const ConsentPage = lazy(() => import('@/pages/ConnectPage').then(m=>({default:m.ConsentPage})));
 const ArticlePage = lazy(() =>
   import('@/pages/ArticlePage').then((m) => ({ default: m.ArticlePage }))
 );
@@ -66,6 +70,8 @@ function AppRoutes() {
     <StatusProvider enabled={pollStatus}>
       <Suspense fallback={<OpeningScreen />}>
         <Routes>
+          <Route path="/connect" element={<ConnectPage />} />
+          <Route path="/connect/approve" element={<ConsentPage />} />
           <Route path="/login" element={<AuthPage mode="login" />} />
           <Route path="/register" element={<AuthPage mode="register" />} />
           {articleSlugs.map(slug => (

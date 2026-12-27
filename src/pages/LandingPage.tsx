@@ -78,6 +78,10 @@ const features = [
 
 export const LANDING_FAQS = [
   {
+    q: 'Can I use MeSarva from ChatGPT, Claude or Gemini?',
+    a: 'Yes. Connect ChatGPT, Claude or Gemini CLI to the MeSarva MCP server. You choose which assistants can read your records, log entries or create trackers. Each one works with the same MeSarva account. Custom connector availability depends on your plan and workspace.'
+  },
+  {
     q: 'How do custom tracker agents work?',
     a: 'In Settings, give your agent a name, an icon, up to 6 stats with units (such as Distance in km or Pages read) and short plain-language instructions. It joins your sidebar immediately with its own totals and chart, and starts logging whenever you mention it in chat.'
   },
@@ -117,7 +121,7 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
           >
             <a className="rounded-full px-3.5 py-1.5 transition hover:bg-brand-50 hover:text-brand-700" href="#how">How it works</a>
             <a className="rounded-full px-3.5 py-1.5 transition hover:bg-brand-50 hover:text-brand-700" href="#agents">Custom agents</a>
-            <a className="rounded-full px-3.5 py-1.5 transition hover:bg-brand-50 hover:text-brand-700" href="#trackers">Trackers</a>
+            <a className="rounded-full px-3.5 py-1.5 transition hover:bg-brand-50 hover:text-brand-700" href="/connect">Connect AI</a>
             <a className="rounded-full px-3.5 py-1.5 transition hover:bg-brand-50 hover:text-brand-700" href="#privacy">Privacy</a>
           </nav>
           <nav aria-label="Account" className="flex items-center gap-1.5 sm:gap-2.5">
@@ -141,20 +145,20 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
           <div aria-hidden="true" className="landing-hero-grid pointer-events-none absolute inset-0" />
           <section className="landing-width relative pb-14 pt-12 sm:pb-24 sm:pt-16 lg:pt-20">
             <div className="mx-auto max-w-3xl text-center">
-              <p className="landing-label">One message. Your day, logged.</p>
+              <a className="landing-label" href="/connect">One account across your AI chats <ChevronRightIcon className="h-3.5 w-3.5" /></a>
               <h1 className="landing-display mt-6 text-[clamp(2rem,8.9vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.045em]">
                 MeSarva{' '}
                 <span className="landing-hero-accent block">Your AI life tracker</span>
               </h1>
               <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-ink/75 sm:text-xl sm:leading-relaxed">
-                Tell MeSarva what you ate and what it cost. One voice note logs both. Track expenses, meals, investments and subscriptions in any language, or build a tracker for your own habits.
+                Log lunch in <strong>ChatGPT</strong>. Ask <strong>Claude</strong> what you spent this week. Check your habits in <strong>Gemini CLI</strong>. MeSarva keeps your expenses, meals and custom trackers together, whichever assistant you use.
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
                 <a
-                  href="/register"
+                  href="/connect"
                   className="btn-primary rounded-full px-7 py-3.5 text-sm shadow-lift max-[360px]:px-4 max-[360px]:text-xs sm:px-8 sm:text-base"
                 >
-                  Get started <ChevronRightIcon className="h-4 w-4" />
+                  Connect your AI <ChevronRightIcon className="h-4 w-4" />
                 </a>
                 <a
                   href="#demo"
@@ -173,7 +177,7 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
                   Your chats and entries are encrypted
                   <ChevronRightIcon className="h-3.5 w-3.5 shrink-0" />
                 </a>
-                <span className="text-ink/55">Free to start · Voice &amp; chat · Optional own AI key</span>
+                <a href="/register" className="font-medium text-brand-700 hover:underline">Or start free with voice and chat →</a>
               </div>
             </div>
 
@@ -283,6 +287,7 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
             <p className="text-xs text-ink/65">© {new Date().getFullYear()} MeSarva</p>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-5 font-medium text-ink/80">
+            <a href="/connect" className="hover:text-brand-600 hover:underline">Connect via MCP</a>
             <a href="/custom-ai-trackers" className="hover:text-brand-600 hover:underline">Custom AI trackers</a>
             <a href="/ai-expense-tracker" className="hover:text-brand-600 hover:underline">Expense tracker</a>
             <a href="/meal-calorie-tracker" className="hover:text-brand-600 hover:underline">Meal tracker</a>

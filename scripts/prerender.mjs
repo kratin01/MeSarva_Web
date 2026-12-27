@@ -11,7 +11,7 @@ const origin = process.env.SITE_ORIGIN ?? 'https://mesarva.com';
 assert(['https://saarthios.space', 'https://mesarva.com'].includes(origin), 'Unknown SITE_ORIGIN');
 const home = origin + '/';
 const title = 'MeSarva | AI Life Tracker for Expenses, Meals and Habits';
-const description = 'Log a meal and its cost in one message with MeSarva. Track spending, nutrition, habits, investments and subscriptions by voice or chat in any language.';
+const description = 'Track expenses, meals and habits in MeSarva by voice or chat. Connect ChatGPT, Claude or Gemini CLI via MCP to log entries and review the same records.';
 const shareImage = home + 'brand/mesarva-share.png';
 const shareAlt =
   'MeSarva logs expenses, meals and custom AI tracker agents like Workouts from one chat message in any language.';
@@ -41,6 +41,13 @@ try {
     slug, ...articles[slug], shortTitle: readingList[slug],
     html: renderToStaticMarkup(createElement(ArticleView, { slug, theme: 'light', toggle() {} }))
   }));
+  const { ConnectGuide } = await vite.ssrLoadModule('/src/pages/ConnectPage.tsx');
+  renderedArticles.push({
+    slug: 'connect', shortTitle: 'Connect your AI',
+    title: 'Connect ChatGPT, Claude and Gemini CLI | MeSarva MCP',
+    description: 'Set up MeSarva MCP with ChatGPT, Claude or Gemini CLI. Choose what each assistant can read and log, create custom trackers and manage connections.',
+    html: renderToStaticMarkup(createElement(ConnectGuide, { theme: 'light', toggle() {} }))
+  });
   content = renderToStaticMarkup(createElement(LandingPageView, { theme: 'light', toggle() {} }));
   faqs = LANDING_FAQS;
   renderedGuides = FEATURE_GUIDES.map((guide) => ({
