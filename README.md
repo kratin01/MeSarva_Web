@@ -7,17 +7,36 @@
 
 # MeSarva Web
 
-**One message. Your day, logged.** Speak or type in English or Hinglish.
+**One message. Your day, logged.** Speak or type in any language — English, Hinglish, and more.
 
-> Lunch mein do roti aur dal khayi, ₹150 lage.
+> Auto ko ₹80 diye aur ₹40 ki chai pi.
 
-MeSarva records **₹150 for food** and **a meal of two rotis and dal**. Ask how much you
-spent on food today, or build a tracker for your reading, workouts or study hours and log
-them in the same chat. MeSarva was previously called SaarthiOS.
+MeSarva splits **₹80 for transport** and **₹40 for food**, or logs meals with calorie and
+macro estimates from a single sentence. Ask how much you spent today, or build a custom AI
+tracker for your reading, workouts, water or study hours and log them in the same chat.
 
-[Try the examples](https://mesarva.com/) · [Watch the 34-second demo](https://mesarva.com/#demo) · [How we protect your data](https://mesarva.com/#privacy)
+[Try the examples](https://mesarva.com/) · [Watch the 68-second walkthrough](https://mesarva.com/#how) · [Connect ChatGPT, Claude & Gemini CLI](https://mesarva.com/connect) · [How we protect your data](https://mesarva.com/#privacy)
 
 This is the web app. The API lives in [MeSarva](https://github.com/kratin01/MeSarva).
+
+## Product walkthrough
+
+<a href="https://mesarva.com/#how">
+  <img src="public/demo/mesarva-demo.jpg" width="760" alt="MeSarva 68-second product walkthrough">
+</a>
+
+- **Watch live:** [mesarva.com/#how](https://mesarva.com/#how) (68 seconds, 1280×720 HD with English captions)
+- **Download / export MP4:** [public/demo/mesarva-demo.mp4](public/demo/mesarva-demo.mp4) · [Direct raw download](https://github.com/kratin01/MeSarva_Web/raw/main/public/demo/mesarva-demo.mp4) · [Captions (.vtt)](public/demo/mesarva-demo.vtt)
+
+### Connect AI (MCP) walkthroughs
+
+Each assistant setup guide on [mesarva.com/connect](https://mesarva.com/connect) includes its own real OAuth setup and live query walkthrough:
+
+| Assistant | Duration | Watch live | Download / export MP4 | Captions |
+| --- | --- | --- | --- | --- |
+| **ChatGPT** | 0:37 HD | [Watch on /connect](https://mesarva.com/connect#chatgpt) | [connect-chatgpt.mp4](public/demo/connect-chatgpt.mp4) ([direct download](https://github.com/kratin01/MeSarva_Web/raw/main/public/demo/connect-chatgpt.mp4)) | [.vtt](public/demo/connect-chatgpt.vtt) |
+| **Claude** | 0:36 HD | [Watch on /connect](https://mesarva.com/connect#claude) | [connect-claude.mp4](public/demo/connect-claude.mp4) ([direct download](https://github.com/kratin01/MeSarva_Web/raw/main/public/demo/connect-claude.mp4)) | [.vtt](public/demo/connect-claude.vtt) |
+| **Gemini CLI** | 0:35 HD | [Watch on /connect](https://mesarva.com/connect#gemini) | [connect-gemini.mp4](public/demo/connect-gemini.mp4) ([direct download](https://github.com/kratin01/MeSarva_Web/raw/main/public/demo/connect-gemini.mp4)) | [.vtt](public/demo/connect-gemini.vtt) |
 
 ## How we protect your data
 
