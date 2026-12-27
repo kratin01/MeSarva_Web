@@ -13,13 +13,13 @@ interface Article {
 export const articles: Record<ArticleSlug, Article> = {
   about: {
     title: 'About MeSarva | A personal AI tracker by Kratin Aggarwal',
-    description: 'Meet MeSarva, formerly SaarthiOS. Learn why Kratin Aggarwal built a single chat for everyday expenses, meals and habits, and explore the source code.',
+    description: 'Meet MeSarva. Learn why Kratin Aggarwal built a single chat for everyday expenses, meals, investments and custom trackers, and explore the source code.',
     heading: 'About MeSarva',
     example: 'Lunch mein 2 roti aur paneer khaya, ₹180 lage.',
     caption: 'One lunch, two records. The food goes into Health and ₹180 goes into Expenses.',
     sections: [
       ['Why log the same lunch twice?', 'Kratin Aggarwal built MeSarva around a simple idea. When you tell someone about lunch, what you ate and what you spent belong in the same sentence. MeSarva lets you say it once and still see separate records when you need them.'],
-      ['From SaarthiOS to MeSarva', 'SaarthiOS is the former name of MeSarva. The new home is mesarva.com. If an old guide or bookmark mentions SaarthiOS, you are in the right place.'],
+      ['Built for everyday tracking', 'MeSarva brings expenses, meals, investments, subscriptions and custom AI trackers together at mesarva.com. Use it directly in the browser or connect ChatGPT, Claude and Gemini CLI over MCP.'],
       ['What you control', 'You choose what to record. You can edit a meal estimate, leave a transaction out of a statement import or create a tracker just for something you care about, like pages read. The data guide below explains who can access your records.']
     ],
     next: ['how-it-works', 'hinglish-ai-tracker']
