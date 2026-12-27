@@ -54,7 +54,10 @@ export function SettingsPage() {
   return (
     <Page>
       <PageHeader title="Settings" subtitle="Your profile, goals and AI connection." />
-      <a className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface p-4 text-sm hover:border-brand-600" href="/connect#connections">
+      <a
+        className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface p-4 text-sm shadow-card transition hover:border-brand-600"
+        href="/connect#connections"
+      >
         <span><strong>Connected assistants</strong> · ChatGPT, Claude and Gemini CLI</span>
         <span className="font-semibold text-brand-700">Manage access →</span>
       </a>

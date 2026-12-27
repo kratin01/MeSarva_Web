@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useTheme } from '@/context/ThemeContext';
-import { BrandLogo } from '@/components/ui/BrandLogo';
-import { ChevronRightIcon, MoonIcon, SunIcon } from '@/components/ui/Icons';
+import { PublicHeader } from '@/components/layout/PublicHeader';
+import { ChevronRightIcon } from '@/components/ui/Icons';
 import { articles } from './articles';
 import { readingList, type ArticleSlug } from './readingList';
 import './landing.css';
@@ -18,19 +18,7 @@ export function ArticleView({
   const about = slug === 'about';
   return (
     <div className="landing min-h-screen bg-canvas text-ink">
-      <header className="border-b border-line">
-        <div className="landing-width flex items-center justify-between gap-2 py-4">
-          <a href="/" aria-label="MeSarva home"><BrandLogo className="w-28 sm:w-36" /></a>
-          <nav aria-label="Account" className="flex items-center gap-1 sm:gap-4">
-            <button type="button" onClick={toggle} className="rounded-full p-3 hover:bg-brand-100"
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
-              {theme === 'dark' ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
-            </button>
-            <a href="/login" className="btn-quiet text-sm">Sign in</a>
-            <a href="/register" className="btn-primary hidden rounded-full px-5 py-3 sm:inline-flex">Get started</a>
-          </nav>
-        </div>
-      </header>
+      <PublicHeader theme={theme} toggle={toggle} current={'/' + slug} />
       <main className="landing-width py-10 sm:py-16">
         <article>
           <nav aria-label="Breadcrumb" className="mb-7 flex flex-wrap gap-2 text-sm text-ink/75">
@@ -54,7 +42,7 @@ export function ArticleView({
                 </nav>
               )}
             </div>
-            <aside className="row-start-1 rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-8 lg:sticky lg:top-6 lg:col-start-2">
+            <aside className="row-start-1 rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-8 lg:sticky lg:top-24 lg:col-start-2">
               <p className="landing-label">Example</p>
               <p className="landing-display mt-5 text-2xl font-medium leading-snug">{page.example}</p>
               <p className="mt-5 border-t border-line pt-5 leading-7 text-ink/80">{page.caption}</p>

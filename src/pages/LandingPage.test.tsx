@@ -45,11 +45,13 @@ it('explains the app to signed-out visitors and points to sign up and sign in', 
   );
   expect(screen.getAllByRole('link', { name: 'Get started' })[0].getAttribute('href')).toBe('/register');
   expect(screen.getAllByRole('link', { name: 'Sign in' })[0].getAttribute('href')).toBe('/login');
-  for (const label of ['How it works', 'Custom agents', 'Privacy', 'Watch the demo']) {
+  for (const label of ['How it works', 'Custom agents', 'Trackers', 'Privacy', 'Watch the demo']) {
     const target = screen.getByRole('link', { name: label }).getAttribute('href');
     expect(target?.startsWith('#')).toBe(true);
     expect(container.querySelector(target!)).toBeTruthy();
   }
+  expect(screen.getByRole('link', { name: 'Connect AI' }).getAttribute('href')).toBe('/connect');
+  expect(screen.getByRole('link', { name: 'Set up Connect AI' }).getAttribute('href')).toBe('/connect');
   expect(screen.getByRole('heading', { name: 'How it works' })).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'Create your own tracker agent in seconds.' })).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'What you can track in MeSarva' })).toBeTruthy();

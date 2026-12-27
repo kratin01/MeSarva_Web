@@ -2,15 +2,14 @@
 import { useEffect, useState } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { PublicHeader } from '@/components/layout/PublicHeader';
 import {
   CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
-  MoonIcon,
   SendIcon,
   ShieldCheckIcon,
-  SparkIcon,
-  SunIcon
+  SparkIcon
 } from '@/components/ui/Icons';
 import { FEATURE_GUIDES, FEATURE_GUIDES_BY_SLUG } from './featureGuides';
 import type { FeatureGuide } from './featureGuides';
@@ -36,47 +35,7 @@ export function FeatureGuideView({
 
   return (
     <div className="landing min-h-screen bg-canvas text-ink">
-      <header className="border-b border-line">
-        <div className="landing-width flex items-center justify-between gap-3 py-4 sm:py-5">
-          <a href="/" aria-label="MeSarva home" className="flex rounded-lg">
-            <BrandLogo className="w-32 sm:w-40" />
-          </a>
-          <nav aria-label="Guides" className="hidden gap-7 text-sm font-medium text-ink/80 lg:flex">
-            {FEATURE_GUIDES.map((item) => (
-              <a
-                key={item.slug}
-                href={item.path}
-                aria-current={item.slug === guide.slug ? 'page' : undefined}
-                className={item.slug === guide.slug ? 'text-brand-600' : 'hover:text-brand-600'}
-              >
-                {item.shortTitle}
-              </a>
-            ))}
-            <a className="hover:text-brand-600" href="/#demo">
-              Demo
-            </a>
-          </nav>
-          <nav aria-label="Account" className="flex items-center gap-1 sm:gap-3">
-            <button
-              type="button"
-              onClick={toggle}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="rounded-full p-3 transition hover:bg-brand-100"
-            >
-              {theme === 'dark' ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
-            </button>
-            <a href="/login" className="btn-quiet px-2 py-3 text-ink">
-              Sign in
-            </a>
-            <a
-              href="/register"
-              className="btn-primary hidden rounded-full px-5 py-3 sm:inline-flex"
-            >
-              Get started
-            </a>
-          </nav>
-        </div>
-      </header>
+      <PublicHeader theme={theme} toggle={toggle} current={guide.path} />
 
       <main>
         <section className="landing-width py-10 sm:py-16 lg:py-20">

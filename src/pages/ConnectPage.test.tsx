@@ -23,6 +23,9 @@ it('publishes the remote endpoint and CLI steps without fetching an account', as
   await screen.findByText('Copied');
   expect(writeText).toHaveBeenCalledWith('https://mesarva.com/mcp');
   expect(screen.getByText('gemini mcp add --transport http mesarva https://mesarva.com/mcp')).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'How it works' }).getAttribute('href')).toBe('/#how');
+  expect(screen.getByRole('link', { name: 'Connect AI' }).getAttribute('aria-current')).toBe('page');
+  expect(screen.getByRole('link', { name: 'Get started' }).getAttribute('href')).toBe('/register');
   expect(fetch).not.toHaveBeenCalled();
 });
 it('consent starts with read alone and removes chat when log is cleared', async () => {

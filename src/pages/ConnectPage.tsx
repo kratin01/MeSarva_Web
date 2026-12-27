@@ -4,12 +4,11 @@ import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { tokenStore } from '@/api/http';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { PublicHeader } from '@/components/layout/PublicHeader';
 import {
   CheckIcon,
   CopyIcon,
   ChevronRightIcon,
-  MoonIcon,
-  SunIcon,
   ShieldCheckIcon
 } from '@/components/ui/Icons';
 import './landing.css';
@@ -103,30 +102,6 @@ function CopyLine({ text, label }: { text: string; label: string }) {
     </div>
   );
 }
-function Header({ signedIn = false, theme, toggle }: { signedIn?: boolean } & ReturnType<typeof useTheme>) {
-  return (
-    <header className="border-b border-line bg-surface/70">
-      <div className="landing-width flex items-center justify-between gap-2 py-4">
-        <a href="/" aria-label="MeSarva home">
-          <BrandLogo className="w-32 sm:w-36" />
-        </a>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="rounded-full border border-line p-2.5"
-            aria-label="Switch theme"
-            onClick={toggle}
-          >
-            {theme === 'dark' ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
-          </button>
-          <a className={action} href={signedIn ? '#connections' : '/login'}>
-            {signedIn ? 'Connections' : 'Sign in'}
-          </a>
-        </div>
-      </div>
-    </header>
-  );
-}
 export function ConnectGuide({
   signedIn = false,
   theme,
@@ -135,7 +110,7 @@ export function ConnectGuide({
 }: { signedIn?: boolean; management?: React.ReactNode } & ReturnType<typeof useTheme>) {
   return (
     <div className="landing min-h-screen bg-canvas text-ink">
-      <Header {...{ signedIn, theme, toggle }} />
+      <PublicHeader theme={theme} toggle={toggle} current="/connect" signedIn={signedIn} />
       <main>
         <section className="landing-hero-wrap overflow-hidden border-b border-line">
           <div aria-hidden="true" className="landing-hero-grid pointer-events-none absolute inset-0" />
@@ -159,7 +134,7 @@ export function ConnectGuide({
           </div>
         </section>
         <div className="landing-width grid items-start gap-8 py-10 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-14 lg:py-14">
-          <nav className="msc-nav lg:sticky lg:top-8" aria-label="Setup by assistant">
+          <nav className="msc-nav lg:sticky lg:top-24" aria-label="Setup by assistant">
             <h2 className="landing-display text-xl font-semibold">Choose your assistant</h2>
             <div className="mt-4 flex flex-wrap gap-2 lg:grid lg:gap-0">
               {guides.map((g) => (
@@ -182,7 +157,7 @@ export function ConnectGuide({
           </nav>
           <div className="min-w-0 space-y-6">
             {guides.map((g) => (
-              <section key={g.id} id={g.id} className={card + ' scroll-mt-6'}>
+              <section key={g.id} id={g.id} className={card + ' scroll-mt-24'}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="landing-display text-3xl font-semibold tracking-tight">{g.name}</h2>
                   <a
@@ -212,7 +187,7 @@ export function ConnectGuide({
                 </ol>
               </section>
             ))}
-            <section id="permissions" className="scroll-mt-5 px-1 py-6">
+            <section id="permissions" className="scroll-mt-24 px-1 py-6">
               <h2 className="landing-display text-3xl font-semibold tracking-tight">What you share</h2>
               <p className="mt-3 leading-7 text-ink/80">
                 MCP stands for Model Context Protocol. It lets an assistant call specific MeSarva tools. Your
@@ -255,7 +230,7 @@ export function ConnectGuide({
                 .
               </p>
             </section>
-            <section id="connections" className={card + ' scroll-mt-6'}>
+            <section id="connections" className={card + ' scroll-mt-24'}>
               <h2 className="landing-display text-2xl font-semibold">Your connections</h2>
               {management || (
                 <p className="mt-3 text-ink/80">

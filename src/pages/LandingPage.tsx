@@ -2,10 +2,11 @@
 import { useState } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { PublicHeader } from '@/components/layout/PublicHeader';
 import {
   BookIcon, ChatIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, DropletIcon,
   DumbbellIcon, LeafIcon, MicIcon, MoonIcon, RepeatIcon, SendIcon, ShieldCheckIcon,
-  SparkIcon, SunIcon, TrendIcon, UploadIcon, WalletIcon
+  SparkIcon, TrendIcon, UploadIcon, WalletIcon
 } from '@/components/ui/Icons';
 import { articleSlugs, readingList } from './readingList';
 import './landing.css';
@@ -78,10 +79,6 @@ const features = [
 
 export const LANDING_FAQS = [
   {
-    q: 'Can I use MeSarva from ChatGPT, Claude or Gemini?',
-    a: 'Yes. Connect ChatGPT, Claude or Gemini CLI to the MeSarva MCP server. You choose which assistants can read your records, log entries or create trackers. Each one works with the same MeSarva account. Custom connector availability depends on your plan and workspace.'
-  },
-  {
     q: 'How do custom tracker agents work?',
     a: 'In Settings, give your agent a name, an icon, up to 6 stats with units (such as Distance in km or Pages read) and short plain-language instructions. It joins your sidebar immediately with its own totals and chart, and starts logging whenever you mention it in chat.'
   },
@@ -98,6 +95,10 @@ export const LANDING_FAQS = [
     a: 'Yes. Upload a bank statement PDF or CSV, or a photo of a bill. MeSarva reads the entries and lets you review and choose which rows to save.'
   },
   {
+    q: 'Can I use MeSarva from ChatGPT, Claude or Gemini?',
+    a: 'Yes. Connect ChatGPT, Claude or Gemini CLI to the MeSarva MCP server. You choose which assistants can read your records, log entries or create trackers. Each one works with the same MeSarva account. Custom connector availability depends on your plan and workspace.'
+  },
+  {
     q: 'Can I use my own AI API key?',
     a: 'Yes. You can connect your own key in Settings from supported providers including Google Gemini, OpenAI, Anthropic Claude, Groq, OpenRouter and DeepSeek.'
   }
@@ -110,55 +111,28 @@ export function LandingPage() {
 export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) {
   return (
     <div className="landing min-h-screen bg-canvas text-ink">
-      <header className="sticky top-0 z-40 border-b border-line/80 bg-canvas/85 backdrop-blur-md">
-        <div className="landing-width flex items-center justify-between gap-3 py-3.5 sm:py-4">
-          <a href="/" aria-label="MeSarva home" className="flex rounded-lg">
-            <BrandLogo className="w-32 sm:w-36" />
-          </a>
-          <nav
-            aria-label="About MeSarva"
-            className="hidden items-center gap-1 rounded-full border border-line/80 bg-surface/80 px-2 py-1 text-sm font-medium text-ink/80 lg:flex"
-          >
-            <a className="rounded-full px-3.5 py-1.5 transition hover:bg-brand-50 hover:text-brand-700" href="#how">How it works</a>
-            <a className="rounded-full px-3.5 py-1.5 transition hover:bg-brand-50 hover:text-brand-700" href="#agents">Custom agents</a>
-            <a className="rounded-full px-3.5 py-1.5 transition hover:bg-brand-50 hover:text-brand-700" href="/connect">Connect AI</a>
-            <a className="rounded-full px-3.5 py-1.5 transition hover:bg-brand-50 hover:text-brand-700" href="#privacy">Privacy</a>
-          </nav>
-          <nav aria-label="Account" className="flex items-center gap-1.5 sm:gap-2.5">
-            <button
-              type="button"
-              onClick={toggle}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="rounded-full border border-line/80 bg-surface/80 p-2.5 text-ink/80 transition hover:border-brand-300 hover:text-ink"
-            >
-              {theme === 'dark' ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
-            </button>
-            <a href="/login" className="btn-quiet rounded-full px-3 py-2.5 text-ink">Sign in</a>
-            <a href="/register" className="btn-primary hidden rounded-full px-5 py-2.5 shadow-card sm:inline-flex">Get started</a>
-          </nav>
-        </div>
-      </header>
+      <PublicHeader theme={theme} toggle={toggle} home />
 
       <main>
-        {/* ACT 1: Centered commanding editorial hero + floating live split-workspace */}
+        {/* ACT 1: Centered commanding product hero + floating live split-workspace */}
         <div className="landing-hero-wrap overflow-hidden">
           <div aria-hidden="true" className="landing-hero-grid pointer-events-none absolute inset-0" />
           <section className="landing-width relative pb-14 pt-12 sm:pb-24 sm:pt-16 lg:pt-20">
             <div className="mx-auto max-w-3xl text-center">
-              <a className="landing-label" href="/connect">One account across your AI chats <ChevronRightIcon className="h-3.5 w-3.5" /></a>
+              <p className="landing-label">Personal tracking &amp; custom AI agents · Any language</p>
               <h1 className="landing-display mt-6 text-[clamp(2rem,8.9vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.045em]">
                 MeSarva{' '}
                 <span className="landing-hero-accent block">Your AI life tracker</span>
               </h1>
               <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-ink/75 sm:text-xl sm:leading-relaxed">
-                Log lunch in <strong>ChatGPT</strong>. Ask <strong>Claude</strong> what you spent this week. Check your habits in <strong>Gemini CLI</strong>. MeSarva keeps your expenses, meals and custom trackers together, whichever assistant you use.
+                Speak or type naturally in any language. MeSarva logs your expenses, meals, investments and subscriptions, lets you build custom AI tracker agents, and turns one message into live dashboards.
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
                 <a
-                  href="/connect"
+                  href="/register"
                   className="btn-primary rounded-full px-7 py-3.5 text-sm shadow-lift max-[360px]:px-4 max-[360px]:text-xs sm:px-8 sm:text-base"
                 >
-                  Connect your AI <ChevronRightIcon className="h-4 w-4" />
+                  Get started <ChevronRightIcon className="h-4 w-4" />
                 </a>
                 <a
                   href="#demo"
@@ -177,7 +151,12 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
                   Your chats and entries are encrypted
                   <ChevronRightIcon className="h-3.5 w-3.5 shrink-0" />
                 </a>
-                <a href="/register" className="font-medium text-brand-700 hover:underline">Or start free with voice and chat →</a>
+                <span className="text-ink/60">
+                  Free to start · Voice &amp; chat ·{' '}
+                  <a href="/connect" className="font-medium text-brand-700 hover:underline">
+                    Optional MCP for ChatGPT, Claude &amp; Gemini
+                  </a>
+                </span>
               </div>
             </div>
 
@@ -228,6 +207,9 @@ export function LandingPageView({ theme, toggle }: ReturnType<typeof useTheme>) 
 
         {/* ACT 4: True 12-column Asymmetrical Visual Bento Grid */}
         <TrackersBento />
+
+        {/* ACT 4B: Optional USP — Connect External AI Assistants via MCP */}
+        <ConnectAiUsp />
 
         {/* ACT 5: Privacy Vault */}
         <Privacy />
@@ -735,6 +717,66 @@ function CustomAgentsShowcase() {
               </li>
             ))}
           </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ConnectAiUsp() {
+  return (
+    <section
+      id="connect-ai"
+      aria-labelledby="connect-ai-title"
+      className="border-b border-line bg-canvas py-14 sm:py-20"
+    >
+      <div className="landing-width">
+        <div className="landing-agent-card grid grid-cols-1 items-center gap-8 rounded-3xl border p-6 sm:p-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
+          <div className="min-w-0">
+            <p className="landing-label">Works with your favourite AI · MeSarva MCP</p>
+            <h2 id="connect-ai-title" className="landing-title mt-4">
+              Already use ChatGPT, Claude or Gemini CLI? Connect them too.
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-ink/75 sm:text-base sm:leading-relaxed">
+              MeSarva works completely on its own with built-in chat, voice and live dashboards. When you want to check totals or log an entry from another AI assistant, connect it to the same encrypted account via MCP and choose exactly what it can access.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <a
+                href="/connect"
+                className="btn-primary rounded-full px-6 py-3 text-sm shadow-card sm:text-base"
+              >
+                Set up Connect AI <ChevronRightIcon className="h-4 w-4" />
+              </a>
+              <span className="text-xs text-ink/60 sm:text-sm">
+                Scoped OAuth · Disconnect anytime in Settings
+              </span>
+            </div>
+          </div>
+
+          <div className="min-w-0 space-y-3.5 rounded-2xl border border-line bg-canvas p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold uppercase tracking-[0.1em] text-brand-700">
+                One remote MCP server
+              </span>
+              <span className="text-ink/60">ChatGPT · Claude · Gemini CLI</span>
+            </div>
+            <div className="landing-example rounded-xl px-4 py-3 font-mono text-xs text-[#E7FAF1] sm:text-sm">
+              https://mesarva.com/mcp
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 pt-1 text-xs">
+              {[
+                ['Read', 'Summaries & history'],
+                ['Log', 'Expenses, meals & habits'],
+                ['Agents', 'Create custom trackers'],
+                ['Chat', 'Run your MeSarva AI']
+              ].map(([scope, desc]) => (
+                <div key={scope} className="rounded-xl border border-line bg-surface px-3 py-2.5">
+                  <p className="font-semibold text-brand-700">{scope}</p>
+                  <p className="mt-0.5 text-ink/65">{desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>
