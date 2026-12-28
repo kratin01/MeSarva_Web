@@ -152,7 +152,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
-                  className="input pr-11"
+                  className="input input-custom-reveal pr-11"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete={isRegister ? 'new-password' : 'current-password'}

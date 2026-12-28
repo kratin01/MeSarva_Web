@@ -198,6 +198,12 @@
            focus:ring-2 focus:ring-brand-100;
   }
 
+  /* Hide Edge's native reveal/clear buttons on inputs that render our own eye toggle. */
+  .input-custom-reveal::-ms-reveal,
+  .input-custom-reveal::-ms-clear {
+    display: none;
+  }
+
   .label {
     @apply mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted;
   }
