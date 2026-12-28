@@ -22,6 +22,8 @@ import type {
   UpcomingDeduction
 } from '@/types';
 
+const INITIAL_SIP_GAP_DAYS = 30;
+
 const PLAN_TYPES = [
   'sip',
   'mutual_fund',
@@ -180,6 +182,7 @@ export function InvestmentPlansPanel({
             {summary.upcoming.map((item) => {
               const rowKey = `${item.planId}:${item.scheduledFor}:${item.investmentId ?? 'u'}`;
               const working = busyId?.startsWith(`${item.planId}:${item.scheduledFor}:`);
+              const isFuture = item.inDays > 0;
               return (
                 <li
                   key={rowKey}
@@ -197,15 +200,27 @@ export function InvestmentPlansPanel({
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      disabled={Boolean(working)}
-                      onClick={() => void handleUpcomingStatus(item, 'successful')}
-                      className="rounded-lg bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 transition hover:bg-brand-100 disabled:opacity-50"
-                    >
-                      Mark paid
-                    </button>
-                    {item.status !== 'pending' && (
+                    {!isFuture && (
+                      <button
+                        type="button"
+                        disabled={Boolean(working)}
+                        onClick={() => void handleUpcomingStatus(item, 'successful')}
+                        className="rounded-lg bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700 transition hover:bg-brand-100 disabled:opacity-50"
+                      >
+                        Mark paid
+                      </button>
+                    )}
+                    {isFuture && item.status === 'unrecorded' && (
+                      <button
+                        type="button"
+                        disabled={Boolean(working)}
+                        onClick={() => void handleUpcomingStatus(item, 'scheduled')}
+                        className="rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-muted transition hover:bg-canvas hover:text-ink disabled:opacity-50"
+                      >
+                        Schedule
+                      </button>
+                    )}
+                    {!isFuture && item.status !== 'pending' && (
                       <button
                         type="button"
                         disabled={Boolean(working)}
@@ -215,14 +230,16 @@ export function InvestmentPlansPanel({
                         Pending
                       </button>
                     )}
-                    <button
-                      type="button"
-                      disabled={Boolean(working)}
-                      onClick={() => void handleUpcomingStatus(item, 'failed')}
-                      className="rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-muted transition hover:bg-canvas hover:text-expense disabled:opacity-50"
-                    >
-                      Failed
-                    </button>
+                    {!isFuture && (
+                      <button
+                        type="button"
+                        disabled={Boolean(working)}
+                        onClick={() => void handleUpcomingStatus(item, 'failed')}
+                        className="rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-muted transition hover:bg-canvas hover:text-expense disabled:opacity-50"
+                      >
+                        Failed
+                      </button>
+                    )}
                     {item.status === 'unrecorded' && (
                       <button
                         type="button"
@@ -438,8 +455,8 @@ export function PlanModal({
   const yearTwoAmount =
     numAmount > 0 && numStepUp > 0 ? Math.round(numAmount * (1 + numStepUp / 100) * 100) / 100 : null;
 
-  // Suggest the next monthly cycle >= 28 days after startedOn when the immediate
-  // deductionDay is too close (matches Groww / NACH initial 30-day gap).
+  // Suggest the next monthly cycle >= 30 days after startedOn when the immediate
+  // deductionDay is within Groww / NACH's 30-day initial gap between 1st and 2nd instalments.
   const brokerGapSuggestion = (() => {
     if (frequency !== 'monthly' || !startedOn) return null;
     const match = startedOn.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -451,9 +468,14 @@ export function PlanModal({
       new Date(yr, mo, Math.min(day, new Date(yr, mo + 1, 0).getDate()), 12);
     let candidate = clamp(y, m - 1);
     if (candidate < start) candidate = clamp(y, m);
-    const diffDays = Math.round((candidate.getTime() - start.getTime()) / 86_400_000);
-    if (diffDays >= 25) return null;
-    const deferred = clamp(candidate.getFullYear(), candidate.getMonth() + 1);
+    const gap = (dt: Date) => Math.round((dt.getTime() - start.getTime()) / 86_400_000);
+    if (gap(candidate) >= INITIAL_SIP_GAP_DAYS) return null;
+    let deferred = candidate;
+    let guard = 0;
+    while (gap(deferred) < INITIAL_SIP_GAP_DAYS && guard < 3) {
+      deferred = clamp(deferred.getFullYear(), deferred.getMonth() + 1);
+      guard += 1;
+    }
     const iso = `${deferred.getFullYear()}-${String(deferred.getMonth() + 1).padStart(2, '0')}-${String(deferred.getDate()).padStart(2, '0')}`;
     return iso === firstDeductionOn ? null : iso;
   })();

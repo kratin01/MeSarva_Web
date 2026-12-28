@@ -389,6 +389,17 @@ export function InvestmentsPage() {
   );
 }
 
+const SETTLED_STATUSES: ReadonlySet<InvestmentStatus> = new Set([
+  'successful',
+  'failed',
+  'refunded'
+]);
+
+function localTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 function InvestmentModal({
   existing,
   plans,
@@ -407,19 +418,33 @@ function InvestmentModal({
   const [amount, setAmount] = useState(existing ? String(existing.amount) : '');
   const [type, setType] = useState(existing?.type ?? 'sip');
   const [instrument, setInstrument] = useState(existing?.instrument ?? '');
-  const [status, setStatus] = useState<InvestmentStatus>(existing?.status ?? 'successful');
+  const [date, setDate] = useState(() =>
+    existing?.date ? existing.date.slice(0, 10) : localTodayKey()
+  );
+  const [status, setStatus] = useState<InvestmentStatus>(() => {
+    const initial = existing?.status ?? 'successful';
+    const initialDate = existing?.date ? existing.date.slice(0, 10) : localTodayKey();
+    return initialDate > localTodayKey() && SETTLED_STATUSES.has(initial) ? 'scheduled' : initial;
+  });
   const [plan, setPlan] = useState<string>(existing?.plan ?? '');
   const [quantity, setQuantity] = useState(existing?.quantity ? String(existing.quantity) : '');
   const [symbol, setSymbol] = useState(existing?.symbol ?? '');
   const [note, setNote] = useState(existing?.note ?? '');
-  const [date, setDate] = useState(() =>
-    (existing?.date ?? new Date().toISOString()).slice(0, 10)
-  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const needsQuantity = QUANTITY_TYPES.includes(type);
   const isMutualFund = MUTUAL_FUND_TYPES.includes(type);
+  const isFutureDate = Boolean(date) && date > localTodayKey();
+  const effectiveStatus: InvestmentStatus =
+    isFutureDate && SETTLED_STATUSES.has(status) ? 'scheduled' : status;
+
+  const handleDateChange = (nextDate: string) => {
+    setDate(nextDate);
+    if (nextDate > localTodayKey() && SETTLED_STATUSES.has(status)) {
+      setStatus('scheduled');
+    }
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -430,7 +455,7 @@ function InvestmentModal({
         amount: Number(amount),
         type,
         instrument: instrument.trim(),
-        status,
+        status: effectiveStatus,
         plan: plan || null,
         // Stocks track share counts; mutual funds optionally accept exact units
         // or an AMFI scheme code in `symbol`.
@@ -479,11 +504,15 @@ function InvestmentModal({
             <select
               id="inv-status"
               className="input"
-              value={status}
+              value={effectiveStatus}
               onChange={(e) => setStatus(e.target.value as InvestmentStatus)}
             >
               {STATUSES.map((value) => (
-                <option key={value} value={value}>
+                <option
+                  key={value}
+                  value={value}
+                  disabled={isFutureDate && SETTLED_STATUSES.has(value)}
+                >
                   {labelise(value)}
                 </option>
               ))}
@@ -491,10 +520,16 @@ function InvestmentModal({
           </div>
         </div>
 
-        {status !== 'successful' && (
+        {isFutureDate ? (
           <p className="rounded-xl border border-line bg-canvas px-3 py-2 text-xs text-muted">
-            Only successful entries are counted in realised investment totals and charts.
+            Future-dated entries can only be Scheduled or Pending until the payment date arrives. They are excluded from realised totals.
           </p>
+        ) : (
+          effectiveStatus !== 'successful' && (
+            <p className="rounded-xl border border-line bg-canvas px-3 py-2 text-xs text-muted">
+              Only successful entries are counted in realised investment totals and charts.
+            </p>
+          )
         )}
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -643,7 +678,7 @@ function InvestmentModal({
               className="input"
               type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={(e) => handleDateChange(e.target.value)}
             />
           </div>
 

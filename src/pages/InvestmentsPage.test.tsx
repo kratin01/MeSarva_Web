@@ -153,9 +153,20 @@ beforeEach(() => {
       cancelledCount: 0,
       monthlyCommitment: 10000,
       yearlyCommitment: 120000,
-      dueInNext30Days: 11000,
-      upcomingCount: 1,
+      dueInNext30Days: 16000,
+      upcomingCount: 2,
       upcoming: [
+        {
+          planId: 'plan-1',
+          name: 'Parag Parikh Flexi Cap SIP',
+          instrument: 'Parag Parikh Flexi Cap',
+          type: 'sip',
+          amount: 5000,
+          scheduledFor: '2026-12-28',
+          on: '2026-12-28T12:00:00.000Z',
+          inDays: 0,
+          status: 'unrecorded'
+        },
         {
           planId: 'plan-1',
           name: 'Parag Parikh Flexi Cap SIP',
@@ -170,6 +181,7 @@ beforeEach(() => {
       ]
     }
   });
+  vi.mocked(investmentApi.create).mockResolvedValue(paidRow);
   vi.mocked(investmentApi.list).mockImplementation(async (_range = 'year', offset = 0, status) => {
     const items =
       status && status !== 'all'
@@ -198,25 +210,43 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-it('renders recurring SIP plans, marks an upcoming deduction paid and filters by payment status', async () => {
+it('renders recurring SIP plans, allows Mark paid only for due/past deductions and Schedule/Skip for future ones', async () => {
   render(<InvestmentsPage />);
   expect(await screen.findByText('Upcoming and pending deductions')).toBeTruthy();
   expect(screen.getByText('+10%/yr step-up')).toBeTruthy();
   expect(screen.getByText('Nifty 50 Index')).toBeTruthy();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Mark paid' }));
+  // Only the due-today item (inDays: 0) shows Mark paid; the future item (inDays: 8) shows Schedule instead.
+  const markPaidButtons = screen.getAllByRole('button', { name: 'Mark paid' });
+  expect(markPaidButtons).toHaveLength(1);
+  fireEvent.click(markPaidButtons[0]);
   await waitFor(() =>
     expect(investmentApi.recordInstalment).toHaveBeenCalledWith(
       'plan-1',
       expect.objectContaining({
         status: 'successful',
+        amount: 5000,
+        scheduledFor: '2026-12-28'
+      })
+    )
+  );
+
+  const scheduleButtons = screen.getAllByRole('button', { name: 'Schedule' });
+  expect(scheduleButtons).toHaveLength(1);
+  fireEvent.click(scheduleButtons[0]);
+  await waitFor(() =>
+    expect(investmentApi.recordInstalment).toHaveBeenCalledWith(
+      'plan-1',
+      expect.objectContaining({
+        status: 'scheduled',
         amount: 11000,
         scheduledFor: '2027-01-05'
       })
     )
   );
 
-  fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+  const skipButtons = screen.getAllByRole('button', { name: 'Skip' });
+  fireEvent.click(skipButtons[1]);
   await waitFor(() =>
     expect(investmentApi.updatePlan).toHaveBeenCalledWith('plan-1', { skipCycle: '2027-01-05' })
   );
@@ -227,7 +257,7 @@ it('renders recurring SIP plans, marks an upcoming deduction paid and filters by
   expect(screen.getByText('Nifty 50 Index')).toBeTruthy();
 });
 
-it('creates a new recurring SIP plan with deduction day, annual step-up and horizon', async () => {
+it('creates a new recurring SIP plan and suggests the 30-day broker gap when first cycle is < 30 days away', async () => {
   render(<InvestmentsPage />);
   await screen.findByText('Recurring plans (SIPs)');
 
@@ -236,6 +266,19 @@ it('creates a new recurring SIP plan with deduction day, annual step-up and hori
     target: { value: 'UTI Nifty 50 SIP' }
   });
   fireEvent.change(screen.getByLabelText('Instalment amount'), { target: { value: '5000' } });
+  fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '2026-12-10' } });
+  fireEvent.change(screen.getByLabelText('Deduction day (1 to 31)'), { target: { value: '4' } });
+
+  // 10 Dec -> 4 Jan is 25 days (< 30-day Groww initial gap), so 4 Feb 2027 is offered.
+  const gapBtn = screen.getByRole('button', { name: /Use 30-day broker gap/i });
+  fireEvent.click(gapBtn);
+  expect((screen.getByLabelText(/First auto-debit/i) as HTMLInputElement).value).toBe('2027-02-04');
+
+  // At exactly 30 days (5 Dec -> 4 Jan), no broker-gap deferral is suggested.
+  fireEvent.change(screen.getByLabelText(/First auto-debit/i), { target: { value: '' } });
+  fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '2026-12-05' } });
+  expect(screen.queryByRole('button', { name: /Use 30-day broker gap/i })).toBeNull();
+
   fireEvent.change(screen.getByLabelText('Deduction day (1 to 31)'), { target: { value: '10' } });
   fireEvent.change(screen.getByLabelText(/Annual step-up %/i), { target: { value: '15' } });
   fireEvent.change(screen.getByLabelText(/Horizon in years/i), { target: { value: '5' } });
@@ -250,6 +293,38 @@ it('creates a new recurring SIP plan with deduction day, annual step-up and hori
         deductionDay: 10,
         stepUpPercent: 15,
         horizonMonths: 60
+      })
+    )
+  );
+});
+
+it('prevents selecting settled statuses for future dates in Add investment modal', async () => {
+  render(<InvestmentsPage />);
+  await screen.findByText('Recurring plans (SIPs)');
+
+  fireEvent.click(screen.getByRole('button', { name: /Add investment/i }));
+  fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '2000' } });
+  fireEvent.change(screen.getByLabelText(/Fund or instrument/i), {
+    target: { value: 'Parag Parikh Flexi Cap' }
+  });
+  fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2099-01-04' } });
+
+  const statusSelect = screen.getByLabelText('Payment status') as HTMLSelectElement;
+  expect(statusSelect.value).toBe('scheduled');
+  expect((screen.getByRole('option', { name: 'Successful' }) as HTMLOptionElement).disabled).toBe(
+    true
+  );
+  expect((screen.getByRole('option', { name: 'Failed' }) as HTMLOptionElement).disabled).toBe(true);
+  expect((screen.getByRole('option', { name: 'Scheduled' }) as HTMLOptionElement).disabled).toBe(
+    false
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() =>
+    expect(investmentApi.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amount: 2000,
+        status: 'scheduled'
       })
     )
   );
