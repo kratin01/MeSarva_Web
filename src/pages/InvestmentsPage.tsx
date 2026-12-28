@@ -1,4 +1,4 @@
-/** Investment analytics plus a form for recording a contribution by hand. */
+/** Investment analytics, recurring SIP plans and instalment lifecycle management. */
 import { useState } from 'react';
 import { investmentApi } from '@/api';
 import { errorMessage } from '@/api/http';
@@ -15,10 +15,11 @@ import { EmptyState, ErrorState, Loading, Spinner } from '@/components/ui/States
 import { LoadMore } from '@/components/ui/LoadMore';
 import { TipsPanel } from '@/components/insights/TipsPanel';
 import { HoldingsPanel } from '@/components/investments/HoldingsPanel';
+import { InvestmentPlansPanel, PlanModal } from '@/components/investments/InvestmentPlansPanel';
 import { PencilIcon, PlusIcon, TrendIcon } from '@/components/ui/Icons';
 import { BarsChart, DonutChart, Legend } from '@/components/charts/Charts';
-import { formatMoney, formatMonth, formatRelativeDay, labelise } from '@/lib/format';
-import type { Investment, Range } from '@/types';
+import { formatDay, formatMoney, formatMonth, formatRelativeDay, labelise } from '@/lib/format';
+import type { Investment, InvestmentPlan, InvestmentStatus, Range } from '@/types';
 
 const TYPES = [
   'sip',
@@ -32,43 +33,92 @@ const TYPES = [
   'other'
 ];
 
+const STATUSES: InvestmentStatus[] = ['successful', 'scheduled', 'pending', 'failed', 'refunded'];
+
+const STATUS_BADGE: Record<InvestmentStatus, string> = {
+  successful: 'bg-health/15 text-ink',
+  scheduled: 'bg-invest/15 text-ink',
+  pending: 'bg-brand-50 text-brand-700',
+  failed: 'bg-expense/15 text-expense',
+  refunded: 'border border-line bg-canvas text-muted'
+};
+
 /** Matches QUANTITY_TYPES on the server. */
 const QUANTITY_TYPES = ['stocks'];
 
 export function InvestmentsPage() {
   const { user } = useAuth();
   const [range, setRange] = useState<Range>('year');
+  const [statusFilter, setStatusFilter] = useState<InvestmentStatus | 'all'>('all');
   const [adding, setAdding] = useState(false);
+  const [addingPlan, setAddingPlan] = useState(false);
   const [editing, setEditing] = useState<Investment | null>(null);
 
-  const { data, loading, error, reload } = useFetch(() => investmentApi.list(range), [range]);
+  const { data, loading, error, reload } = useFetch(
+    () => investmentApi.list(range, 0, statusFilter),
+    [range, statusFilter]
+  );
+  const plansQuery = useFetch(() => investmentApi.plans(), []);
   const currency = user?.currency ?? 'INR';
   const money = (value: number) => formatMoney(value, currency);
 
   const rows = useLoadMore({
     first: data?.items ?? [],
     firstPage: data?.page,
-    resetKey: range,
-    fetchMore: (offset) => investmentApi.list(range, offset)
+    resetKey: `${range}|${statusFilter}`,
+    fetchMore: (offset) => investmentApi.list(range, offset, statusFilter)
   });
+
+  const reloadAll = () => {
+    void reload();
+    void plansQuery.reload();
+  };
 
   const remove = async (id: string) => {
     await investmentApi.remove(id);
-    void reload();
+    reloadAll();
   };
 
+  const plans = plansQuery.data?.items ?? [];
+  const planSummary = plansQuery.data?.summary ?? {
+    activeCount: 0,
+    pausedCount: 0,
+    completedCount: 0,
+    cancelledCount: 0,
+    monthlyCommitment: 0,
+    yearlyCommitment: 0,
+    dueInNext30Days: 0,
+    upcomingCount: 0,
+    upcoming: []
+  };
+  const planNameById = new Map(plans.map((p) => [p._id, p.name]));
+
   const monthCount = data?.summary.byMonth.length ?? 0;
+  const statusCounts = new Map(
+    (data?.summary.byStatus ?? []).map((entry) => [entry.status, entry])
+  );
+  const nonRealisedCount = STATUSES.filter((s) => s !== 'successful').reduce(
+    (sum, s) => sum + (statusCounts.get(s)?.count ?? 0),
+    0
+  );
+  const totalRowsAllStatuses = (data?.summary.byStatus ?? []).reduce((sum, s) => sum + s.count, 0);
 
   return (
     <Page>
       <PageHeader
         title="Investments"
-        subtitle="Contributions you have recorded. These are amounts invested, not live market value."
+        subtitle="Realised contributions, recurring SIP plans and upcoming deductions."
         action={
-          <button type="button" className="btn-primary" onClick={() => setAdding(true)}>
-            <PlusIcon className="h-4 w-4" />
-            Add investment
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn-ghost" onClick={() => setAddingPlan(true)}>
+              <PlusIcon className="h-4 w-4" />
+              New SIP plan
+            </button>
+            <button type="button" className="btn-primary" onClick={() => setAdding(true)}>
+              <PlusIcon className="h-4 w-4" />
+              Add investment
+            </button>
+          </div>
         }
       />
 
@@ -85,7 +135,7 @@ export function InvestmentsPage() {
         />
       </div>
 
-      <TipsPanel domain="investment" range={range} accent="#6B87A8" disabled={!data?.items.length} />
+      <TipsPanel domain="investment" range={range} accent="#6B87A8" disabled={!data?.summary.count} />
 
       <HoldingsPanel
         key={`${range}:${currency}:${data?.summary.total}`}
@@ -97,16 +147,32 @@ export function InvestmentsPage() {
       {loading ? (
         <Loading label="Loading investments" />
       ) : error || !data ? (
-        <ErrorState message={error ?? 'No data'} onRetry={reload} />
+        <ErrorState message={error ?? 'No data'} onRetry={reloadAll} />
       ) : (
         <>
-          <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Stat
-              label={`Contributed ${data.summary.range}`}
+              label={`Realised ${data.summary.range}`}
               value={money(data.summary.total)}
-              hint={`${data.summary.count} contribution${data.summary.count === 1 ? '' : 's'}`}
+              hint={
+                nonRealisedCount > 0
+                  ? `${data.summary.count} successful · ${nonRealisedCount} excluded (non-successful)`
+                  : `${data.summary.count} contribution${data.summary.count === 1 ? '' : 's'}`
+              }
               icon={<TrendIcon className="h-4 w-4" />}
               accent="#6B87A8"
+            />
+            <Stat
+              label="Monthly SIP commitment"
+              value={money(planSummary.monthlyCommitment)}
+              hint={
+                planSummary.upcoming[0]
+                  ? `Next: ${formatDay(planSummary.upcoming[0].scheduledFor)} (${money(planSummary.upcoming[0].amount)})`
+                  : planSummary.activeCount
+                    ? `${planSummary.activeCount} active plan${planSummary.activeCount === 1 ? '' : 's'}`
+                    : 'No active recurring plans'
+              }
+              accent="#4E7C6B"
             />
             <Stat
               label="Monthly average"
@@ -122,8 +188,16 @@ export function InvestmentsPage() {
             />
           </div>
 
+          <InvestmentPlansPanel
+            plans={plans}
+            summary={planSummary}
+            currency={currency}
+            onChanged={reloadAll}
+            onNewPlan={() => setAddingPlan(true)}
+          />
+
           <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-5">
-            <Card title="Contributions by month" className="lg:col-span-3">
+            <Card title="Realised contributions by month" className="lg:col-span-3">
               <BarsChart
                 data={data.summary.byMonth.map((m) => ({ month: m.month, amount: m.amount }))}
                 xKey="month"
@@ -158,37 +232,94 @@ export function InvestmentsPage() {
             </Card>
           </div>
 
-          <Card title="Contributions" bodyClassName="p-0 sm:p-0">
+          <Card
+            title="Contributions"
+            action={
+              (nonRealisedCount > 0 || statusFilter !== 'all') && (
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by payment status">
+                  <button
+                    type="button"
+                    onClick={() => setStatusFilter('all')}
+                    className={statusFilter === 'all' ? 'chip-active' : 'chip'}
+                  >
+                    All {totalRowsAllStatuses > 0 ? totalRowsAllStatuses : ''}
+                  </button>
+                  {STATUSES.map((st) => {
+                    const count = statusCounts.get(st)?.count ?? 0;
+                    if (count === 0 && statusFilter !== st) return null;
+                    return (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setStatusFilter(st)}
+                        className={statusFilter === st ? 'chip-active' : 'chip'}
+                      >
+                        {labelise(st)} {count}
+                      </button>
+                    );
+                  })}
+                </div>
+              )
+            }
+            bodyClassName="p-0 sm:p-0"
+          >
             {rows.items.length ? (
               <>
                 <ul className="scroll-list divide-y divide-line">
-                  {rows.items.map((item) => (
-                    <li key={item._id} className="group flex items-center gap-3 px-5 py-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-ink">
-                          {item.instrument || labelise(item.type)}
-                        </p>
-                        <p className="truncate text-xs text-muted">
-                          {labelise(item.type)}
-                          {item.quantity ? ` · ${item.quantity} × ${money(item.amount / item.quantity)}` : ''}
-                          {item.source === 'chat' && ' · via chat'}
-                        </p>
-                      </div>
-                      <div className="shrink-0 text-right">
-                        <p className="text-sm font-medium text-ink">{money(item.amount)}</p>
-                        <p className="text-xs text-muted">{formatRelativeDay(item.date)}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setEditing(item)}
-                        aria-label={`Edit ${item.instrument || item.type}`}
-                        className="row-action rounded-lg p-1.5 text-muted transition hover:bg-canvas hover:text-ink"
-                      >
-                        <PencilIcon className="h-4 w-4" />
-                      </button>
-                      <DeleteButton label="investment" onDelete={() => remove(item._id)} />
-                    </li>
-                  ))}
+                  {rows.items.map((item) => {
+                    const status: InvestmentStatus = item.status ?? 'successful';
+                    const linkedPlan = item.plan ? planNameById.get(item.plan) : undefined;
+                    return (
+                      <li key={item._id} className="group flex items-center gap-3 px-5 py-3">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="truncate text-sm font-medium text-ink">
+                              {item.instrument || labelise(item.type)}
+                            </p>
+                            {status !== 'successful' && (
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_BADGE[status]}`}
+                              >
+                                {labelise(status)}
+                              </span>
+                            )}
+                            {linkedPlan && (
+                              <span className="rounded-full border border-line bg-canvas px-2 py-0.5 text-[11px] text-muted">
+                                SIP: {linkedPlan}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-0.5 truncate text-xs text-muted">
+                            {labelise(item.type)}
+                            {item.quantity ? ` · ${item.quantity} × ${money(item.amount / item.quantity)}` : ''}
+                            {item.note && ` · ${item.note}`}
+                            {item.source === 'chat' && ' · via chat'}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p
+                            className={`text-sm font-medium ${
+                              status === 'failed' || status === 'refunded'
+                                ? 'text-muted line-through'
+                                : 'text-ink'
+                            }`}
+                          >
+                            {money(item.amount)}
+                          </p>
+                          <p className="text-xs text-muted">{formatRelativeDay(item.date)}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setEditing(item)}
+                          aria-label={`Edit ${item.instrument || item.type}`}
+                          className="row-action rounded-lg p-1.5 text-muted transition hover:bg-canvas hover:text-ink"
+                        >
+                          <PencilIcon className="h-4 w-4" />
+                        </button>
+                        <DeleteButton label="investment" onDelete={() => remove(item._id)} />
+                      </li>
+                    );
+                  })}
                 </ul>
 
                 <LoadMore
@@ -203,8 +334,12 @@ export function InvestmentsPage() {
               </>
             ) : (
               <EmptyState
-                title="No investments in this period"
-                description='Try telling the assistant: "Invested ₹10,000 through SIP this month".'
+                title={
+                  statusFilter !== 'all'
+                    ? `No ${statusFilter} investments in this period`
+                    : 'No investments in this period'
+                }
+                description='Try telling the assistant: "Start a 10,000 monthly SIP in Nifty 50 on the 5th with 10% step-up for 10 years".'
               />
             )}
           </Card>
@@ -214,6 +349,8 @@ export function InvestmentsPage() {
       <InvestmentModal
         key={editing?._id ?? 'new'}
         existing={editing}
+        plans={plans}
+        currency={currency}
         open={adding || editing !== null}
         onClose={() => {
           setAdding(false);
@@ -222,7 +359,19 @@ export function InvestmentsPage() {
         onSaved={() => {
           setAdding(false);
           setEditing(null);
-          void reload();
+          reloadAll();
+        }}
+      />
+
+      <PlanModal
+        key={addingPlan ? 'new-plan' : 'closed-plan'}
+        existing={null}
+        currency={currency}
+        open={addingPlan}
+        onClose={() => setAddingPlan(false)}
+        onSaved={() => {
+          setAddingPlan(false);
+          reloadAll();
         }}
       />
     </Page>
@@ -231,11 +380,15 @@ export function InvestmentsPage() {
 
 function InvestmentModal({
   existing,
+  plans,
+  currency,
   open,
   onClose,
   onSaved
 }: {
   existing: Investment | null;
+  plans: InvestmentPlan[];
+  currency: string;
   open: boolean;
   onClose: () => void;
   onSaved: () => void;
@@ -243,8 +396,11 @@ function InvestmentModal({
   const [amount, setAmount] = useState(existing ? String(existing.amount) : '');
   const [type, setType] = useState(existing?.type ?? 'sip');
   const [instrument, setInstrument] = useState(existing?.instrument ?? '');
+  const [status, setStatus] = useState<InvestmentStatus>(existing?.status ?? 'successful');
+  const [plan, setPlan] = useState<string>(existing?.plan ?? '');
   const [quantity, setQuantity] = useState(existing?.quantity ? String(existing.quantity) : '');
   const [symbol, setSymbol] = useState(existing?.symbol ?? '');
+  const [note, setNote] = useState(existing?.note ?? '');
   const [date, setDate] = useState(() =>
     (existing?.date ?? new Date().toISOString()).slice(0, 10)
   );
@@ -262,10 +418,13 @@ function InvestmentModal({
         amount: Number(amount),
         type,
         instrument: instrument.trim(),
+        status,
+        plan: plan || null,
         // Cleared when switching away from a type that counts units, so a
         // leftover number cannot make a SIP look like 12 shares.
         quantity: needsQuantity && quantity !== '' ? Number(quantity) : null,
         symbol: needsQuantity ? symbol.trim().toUpperCase() : '',
+        note: note.trim(),
         date: new Date(`${date}T12:00:00`).toISOString()
       };
 
@@ -283,34 +442,92 @@ function InvestmentModal({
   return (
     <Modal open={open} title={existing ? 'Edit investment' : 'Add investment'} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
-        <div>
-          <label className="label" htmlFor="inv-amount">
-            Amount
-          </label>
-          <input
-            id="inv-amount"
-            className="input"
-            type="number"
-            min="0"
-            step="0.01"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            required
-            autoFocus
-          />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="inv-amount">
+              Amount
+            </label>
+            <input
+              id="inv-amount"
+              className="input"
+              type="number"
+              min="0"
+              step="0.01"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              required
+              autoFocus
+            />
+          </div>
+
+          <div>
+            <label className="label" htmlFor="inv-status">
+              Payment status
+            </label>
+            <select
+              id="inv-status"
+              className="input"
+              value={status}
+              onChange={(e) => setStatus(e.target.value as InvestmentStatus)}
+            >
+              {STATUSES.map((value) => (
+                <option key={value} value={value}>
+                  {labelise(value)}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <div>
-          <label className="label" htmlFor="inv-type">
-            Type
-          </label>
-          <select id="inv-type" className="input" value={type} onChange={(e) => setType(e.target.value)}>
-            {TYPES.map((value) => (
-              <option key={value} value={value}>
-                {labelise(value)}
-              </option>
-            ))}
-          </select>
+        {status !== 'successful' && (
+          <p className="rounded-xl border border-line bg-canvas px-3 py-2 text-xs text-muted">
+            Only successful entries are counted in realised investment totals and charts.
+          </p>
+        )}
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="inv-type">
+              Type
+            </label>
+            <select id="inv-type" className="input" value={type} onChange={(e) => setType(e.target.value)}>
+              {TYPES.map((value) => (
+                <option key={value} value={value}>
+                  {labelise(value)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {plans.length > 0 && (
+            <div>
+              <label className="label" htmlFor="inv-plan">
+                Recurring plan <span className="normal-case text-muted/70">(optional)</span>
+              </label>
+              <select
+                id="inv-plan"
+                className="input"
+                value={plan}
+                onChange={(e) => {
+                  const chosen = e.target.value;
+                  setPlan(chosen);
+                  const found = plans.find((p) => p._id === chosen);
+                  if (found && !instrument) {
+                    setInstrument(found.instrument || found.name);
+                    setType(found.type);
+                    if (!amount) setAmount(String(found.currentAmount));
+                  }
+                }}
+              >
+                <option value="">One-off contribution</option>
+                {plans.map((p) => (
+                  <option key={p._id} value={p._id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
         <div>
@@ -347,7 +564,7 @@ function InvestmentModal({
               />
               {quantity && Number(quantity) > 0 && Number(amount) > 0 && (
                 <p className="mt-1.5 text-xs text-muted">
-                  {formatMoney(Number(amount) / Number(quantity), 'INR')} per share
+                  {formatMoney(Number(amount) / Number(quantity), currency)} per share
                 </p>
               )}
             </div>
@@ -370,17 +587,32 @@ function InvestmentModal({
           </div>
         )}
 
-        <div>
-          <label className="label" htmlFor="inv-date">
-            Date
-          </label>
-          <input
-            id="inv-date"
-            className="input"
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-          />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="inv-date">
+              Date
+            </label>
+            <input
+              id="inv-date"
+              className="input"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label className="label" htmlFor="inv-note">
+              Note <span className="normal-case text-muted/70">(optional)</span>
+            </label>
+            <input
+              id="inv-note"
+              className="input"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              maxLength={300}
+            />
+          </div>
         </div>
 
         {error && (

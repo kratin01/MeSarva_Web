@@ -28,6 +28,11 @@ import type {
   HoldingsResponse,
   Inspiration,
   Investment,
+  InvestmentPlan,
+  InvestmentPlanFrequency,
+  InvestmentPlanStatus,
+  InvestmentPlanSummary,
+  InvestmentStatus,
   InvestmentSummary,
   Meal,
   MonthReview,
@@ -250,19 +255,45 @@ export const mealApi = {
 };
 
 export const investmentApi = {
-  list: (range: Range = 'year', offset = 0) =>
-      http
+  list: (range: Range = 'year', offset = 0, status?: InvestmentStatus | 'all', plan?: string) =>
+    http
       .get<{ items: Investment[]; summary: InvestmentSummary; page: PageInfo }>('/investments', {
-        params: { range, offset }
+        params: {
+          range,
+          offset,
+          ...(status && status !== 'all' ? { status } : {}),
+          ...(plan ? { plan } : {})
+        }
       })
       .then((r) => r.data),
 
-  create: (body: { amount: number; type: string; instrument?: string; quantity?: number | null; symbol?: string; note?: string; date?: string }) =>
-    http.post<{ investment: Investment }>('/investments', body).then((r) => r.data.investment),
+  create: (body: {
+    amount: number;
+    type: string;
+    instrument?: string;
+    quantity?: number | null;
+    symbol?: string;
+    status?: InvestmentStatus;
+    plan?: string | null;
+    scheduledFor?: string;
+    note?: string;
+    date?: string;
+  }) => http.post<{ investment: Investment }>('/investments', body).then((r) => r.data.investment),
 
   update: (
     id: string,
-    body: Partial<{ amount: number; type: string; instrument: string; quantity: number | null; symbol: string; note: string; date: string }>
+    body: Partial<{
+      amount: number;
+      type: string;
+      instrument: string;
+      quantity: number | null;
+      symbol: string;
+      status: InvestmentStatus;
+      plan: string | null;
+      scheduledFor: string;
+      note: string;
+      date: string;
+    }>
   ) =>
     http.patch<{ investment: Investment }>(`/investments/${id}`, body).then((r) => r.data.investment),
 
@@ -272,7 +303,70 @@ export const investmentApi = {
       .get<HoldingsResponse>('/investments/holdings', { params: { range }, timeout: 30_000 })
       .then((r) => r.data),
 
-  remove: (id: string) => http.delete(`/investments/${id}`).then(() => undefined)
+  remove: (id: string) => http.delete(`/investments/${id}`).then(() => undefined),
+
+  plans: (status: InvestmentPlanStatus | 'all' = 'all') =>
+    http
+      .get<{ items: InvestmentPlan[]; summary: InvestmentPlanSummary }>('/investments/plans', {
+        params: status !== 'all' ? { status } : {}
+      })
+      .then((r) => r.data),
+
+  createPlan: (body: {
+    name: string;
+    instrument?: string;
+    type?: string;
+    amount: number;
+    frequency?: InvestmentPlanFrequency;
+    deductionDay?: number;
+    stepUpPercent?: number;
+    horizonMonths?: number | null;
+    startedOn?: string;
+    status?: InvestmentPlanStatus;
+    symbol?: string;
+    note?: string;
+  }) => http.post<{ plan: InvestmentPlan }>('/investments/plans', body).then((r) => r.data.plan),
+
+  updatePlan: (
+    id: string,
+    body: Partial<{
+      name: string;
+      instrument: string;
+      type: string;
+      amount: number;
+      frequency: InvestmentPlanFrequency;
+      deductionDay: number;
+      stepUpPercent: number;
+      horizonMonths: number | null;
+      startedOn: string;
+      status: InvestmentPlanStatus;
+      endedOn: string | null;
+      symbol: string;
+      note: string;
+    }>
+  ) =>
+    http
+      .patch<{ plan: InvestmentPlan }>(`/investments/plans/${id}`, body)
+      .then((r) => r.data.plan),
+
+  removePlan: (id: string) => http.delete(`/investments/plans/${id}`).then(() => undefined),
+
+  recordInstalment: (
+    planId: string,
+    body: {
+      status?: InvestmentStatus;
+      amount?: number;
+      scheduledFor?: string;
+      date?: string;
+      note?: string;
+    }
+  ) =>
+    http
+      .post<{ investment: Investment; updated: boolean }>(
+        `/investments/plans/${planId}/instalments`,
+        body
+      )
+      .then((r) => r.data)
 };
 
 /**

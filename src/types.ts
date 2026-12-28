@@ -159,6 +159,10 @@ export interface Meal {
   source: 'manual' | 'chat';
 }
 
+export type InvestmentStatus = 'successful' | 'scheduled' | 'pending' | 'failed' | 'refunded';
+export type InvestmentPlanFrequency = 'weekly' | 'monthly' | 'quarterly' | 'yearly';
+export type InvestmentPlanStatus = 'active' | 'paused' | 'completed' | 'cancelled';
+
 export interface Investment {
   _id: string;
   amount: number;
@@ -166,9 +170,73 @@ export interface Investment {
   instrument: string;
   quantity: number | null;
   symbol: string;
+  status?: InvestmentStatus;
+  plan?: string | null;
+  scheduledFor?: string;
   note: string;
   date: string;
-  source: 'manual' | 'chat';
+  source: 'manual' | 'chat' | 'import';
+}
+
+export interface InvestmentPlan {
+  _id: string;
+  name: string;
+  type: string;
+  instrument: string;
+  symbol: string;
+  amount: number;
+  frequency: InvestmentPlanFrequency;
+  deductionDay: number;
+  stepUpPercent: number;
+  horizonMonths: number | null;
+  startedOn: string;
+  status: InvestmentPlanStatus;
+  endedOn: string | null;
+  note: string;
+  source: 'manual' | 'chat' | 'import';
+  currentAmount: number;
+  monthlyEquivalent: number;
+  yearlyEquivalent: number;
+  endsOn: string | null;
+  projectedTotal: number | null;
+  nextDeductionOn: string | null;
+  nextScheduledFor: string | null;
+  nextAmount: number | null;
+  nextDeductionInDays: number | null;
+  progress: {
+    completedCount: number;
+    scheduledCount: number;
+    pendingCount: number;
+    failedCount: number;
+    refundedCount: number;
+    realisedTotal: number;
+    remainingMonths: number | null;
+  };
+}
+
+export interface UpcomingDeduction {
+  planId: string;
+  investmentId?: string;
+  name: string;
+  instrument: string;
+  type: string;
+  amount: number;
+  scheduledFor: string;
+  on: string;
+  inDays: number;
+  status: 'unrecorded' | 'scheduled' | 'pending';
+}
+
+export interface InvestmentPlanSummary {
+  activeCount: number;
+  pausedCount: number;
+  completedCount: number;
+  cancelledCount: number;
+  monthlyCommitment: number;
+  yearlyCommitment: number;
+  dueInNext30Days: number;
+  upcomingCount: number;
+  upcoming: UpcomingDeduction[];
 }
 
 export type BillingCycle = 'weekly' | 'monthly' | 'quarterly' | 'yearly';
@@ -315,6 +383,7 @@ export interface AgentRun {
     expenses: number;
     meals: number;
     investments: number;
+    investmentPlans?: number;
     subscriptions: number;
     custom: number;
   };
@@ -357,6 +426,7 @@ export interface InvestmentSummary {
   byType: { type: string; amount: number; count: number }[];
   byMonth: { month: string; amount: number }[];
   topInstruments: { instrument: string; amount: number }[];
+  byStatus?: { status: InvestmentStatus; amount: number; count: number }[];
 }
 
 export interface Insight {
@@ -400,7 +470,14 @@ export interface Dashboard {
     series: { date: string; calories: number; protein: number }[];
   };
   /** Always this calendar month, whichever period is showing. */
-  investments: { total: number; count: number };
+  investments: {
+    total: number;
+    count: number;
+    recurringMonthly?: number;
+    activePlans?: number;
+    upcomingCount?: number;
+    next?: UpcomingDeduction | null;
+  };
   subscriptions: {
     monthly: number;
     activeCount: number;

@@ -1,0 +1,209 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { investmentApi } from '@/api';
+import { InvestmentsPage } from './InvestmentsPage';
+import type { Investment, InvestmentPlan } from '@/types';
+
+vi.mock('@/api', () => ({
+  investmentApi: {
+    list: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+    holdings: vi.fn(),
+    plans: vi.fn(),
+    createPlan: vi.fn(),
+    updatePlan: vi.fn(),
+    removePlan: vi.fn(),
+    recordInstalment: vi.fn()
+  }
+}));
+vi.mock('@/context/AuthContext', () => ({
+  useAuth: () => ({ user: { currency: 'INR' }, setUser: vi.fn() })
+}));
+vi.mock('@/components/insights/TipsPanel', () => ({ TipsPanel: () => null }));
+vi.mock('@/components/investments/HoldingsPanel', () => ({ HoldingsPanel: () => null }));
+vi.mock('@/components/charts/Charts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/components/charts/Charts')>()),
+  BarsChart: () => null,
+  DonutChart: () => null
+}));
+
+const sipPlan: InvestmentPlan = {
+  _id: 'plan-1',
+  name: 'Parag Parikh Flexi Cap SIP',
+  instrument: 'Parag Parikh Flexi Cap',
+  type: 'sip',
+  symbol: '',
+  amount: 10000,
+  frequency: 'monthly',
+  deductionDay: 5,
+  stepUpPercent: 10,
+  horizonMonths: 120,
+  startedOn: '2026-01-05T12:00:00.000Z',
+  status: 'active',
+  endedOn: null,
+  note: '',
+  source: 'manual',
+  currentAmount: 10000,
+  monthlyEquivalent: 10000,
+  yearlyEquivalent: 120000,
+  endsOn: '2036-01-05T12:00:00.000Z',
+  projectedTotal: 1912490,
+  nextDeductionOn: '2027-01-05T12:00:00.000Z',
+  nextScheduledFor: '2027-01-05',
+  nextAmount: 11000,
+  nextDeductionInDays: 8,
+  progress: {
+    completedCount: 1,
+    scheduledCount: 0,
+    pendingCount: 0,
+    failedCount: 1,
+    refundedCount: 0,
+    realisedTotal: 10000,
+    remainingMonths: 108
+  }
+};
+
+const paidRow: Investment = {
+  _id: 'inv-1',
+  amount: 10000,
+  type: 'sip',
+  instrument: 'Parag Parikh Flexi Cap',
+  quantity: null,
+  symbol: '',
+  status: 'successful',
+  plan: 'plan-1',
+  scheduledFor: '2026-12-05',
+  note: '',
+  date: '2026-12-05T12:00:00.000Z',
+  source: 'manual'
+};
+
+const failedRow: Investment = {
+  _id: 'inv-2',
+  amount: 5000,
+  type: 'sip',
+  instrument: 'Nifty 50 Index',
+  quantity: null,
+  symbol: '',
+  status: 'failed',
+  plan: null,
+  scheduledFor: '',
+  note: 'Low balance',
+  date: '2026-12-12T12:00:00.000Z',
+  source: 'chat'
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(investmentApi.recordInstalment).mockResolvedValue({
+    investment: paidRow,
+    updated: false
+  });
+  vi.mocked(investmentApi.createPlan).mockResolvedValue(sipPlan);
+  vi.mocked(investmentApi.plans).mockResolvedValue({
+    items: [sipPlan],
+    summary: {
+      activeCount: 1,
+      pausedCount: 0,
+      completedCount: 0,
+      cancelledCount: 0,
+      monthlyCommitment: 10000,
+      yearlyCommitment: 120000,
+      dueInNext30Days: 11000,
+      upcomingCount: 1,
+      upcoming: [
+        {
+          planId: 'plan-1',
+          name: 'Parag Parikh Flexi Cap SIP',
+          instrument: 'Parag Parikh Flexi Cap',
+          type: 'sip',
+          amount: 11000,
+          scheduledFor: '2027-01-05',
+          on: '2027-01-05T12:00:00.000Z',
+          inDays: 8,
+          status: 'unrecorded'
+        }
+      ]
+    }
+  });
+  vi.mocked(investmentApi.list).mockImplementation(async (_range = 'year', offset = 0, status) => {
+    const items =
+      status && status !== 'all'
+        ? [paidRow, failedRow].filter((r) => (r.status ?? 'successful') === status)
+        : [paidRow, failedRow];
+    return {
+      items,
+      summary: {
+        range: 'this year',
+        total: 10000,
+        count: 1,
+        byType: [{ type: 'sip', amount: 10000, count: 1 }],
+        byMonth: [{ month: '2026-12', amount: 10000 }],
+        topInstruments: [{ instrument: 'Parag Parikh Flexi Cap', amount: 10000 }],
+        byStatus: [
+          { status: 'successful', amount: 10000, count: 1 },
+          { status: 'scheduled', amount: 0, count: 0 },
+          { status: 'pending', amount: 0, count: 0 },
+          { status: 'failed', amount: 5000, count: 1 },
+          { status: 'refunded', amount: 0, count: 0 }
+        ]
+      },
+      page: { limit: 7, offset, total: items.length, hasMore: false }
+    };
+  });
+});
+afterEach(cleanup);
+
+it('renders recurring SIP plans, marks an upcoming deduction paid and filters by payment status', async () => {
+  render(<InvestmentsPage />);
+  expect(await screen.findByText('Upcoming and pending deductions')).toBeTruthy();
+  expect(screen.getByText('+10%/yr step-up')).toBeTruthy();
+  expect(screen.getByText('Nifty 50 Index')).toBeTruthy();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Mark paid' }));
+  await waitFor(() =>
+    expect(investmentApi.recordInstalment).toHaveBeenCalledWith(
+      'plan-1',
+      expect.objectContaining({
+        status: 'successful',
+        amount: 11000,
+        scheduledFor: '2027-01-05'
+      })
+    )
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: /Failed 1/ }));
+  await waitFor(() => expect(investmentApi.list).toHaveBeenCalledWith('year', 0, 'failed'));
+  expect(screen.queryByText('Parag Parikh Flexi Cap')).toBeNull();
+  expect(screen.getByText('Nifty 50 Index')).toBeTruthy();
+});
+
+it('creates a new recurring SIP plan with deduction day, annual step-up and horizon', async () => {
+  render(<InvestmentsPage />);
+  await screen.findByText('Recurring plans (SIPs)');
+
+  fireEvent.click(screen.getAllByRole('button', { name: /New SIP plan/i })[0]);
+  fireEvent.change(screen.getByLabelText('Plan or fund name'), {
+    target: { value: 'UTI Nifty 50 SIP' }
+  });
+  fireEvent.change(screen.getByLabelText('Instalment amount'), { target: { value: '5000' } });
+  fireEvent.change(screen.getByLabelText('Deduction day (1 to 31)'), { target: { value: '10' } });
+  fireEvent.change(screen.getByLabelText(/Annual step-up %/i), { target: { value: '15' } });
+  fireEvent.change(screen.getByLabelText(/Horizon in years/i), { target: { value: '5' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Create plan' }));
+
+  await waitFor(() =>
+    expect(investmentApi.createPlan).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'UTI Nifty 50 SIP',
+        amount: 5000,
+        frequency: 'monthly',
+        deductionDay: 10,
+        stepUpPercent: 15,
+        horizonMonths: 60
+      })
+    )
+  );
+});

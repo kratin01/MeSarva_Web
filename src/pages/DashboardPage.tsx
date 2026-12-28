@@ -215,16 +215,18 @@ function OverviewCards({ data, show, aiShown, onCustomise }: OverviewCardsProps)
     );
   }
   if (show('investments')) {
+    const sipHint = investments.recurringMonthly
+      ? `${money(investments.recurringMonthly)}/mo SIP planned`
+      : '';
+    const countHint = investments.count
+      ? `${investments.count} contribution${investments.count === 1 ? '' : 's'}`
+      : 'Nothing invested yet this month';
     stats.push(
       <Stat
         key="investments"
         label="Invested this month"
         value={money(investments.total)}
-        hint={
-          investments.count
-            ? `${investments.count} contribution${investments.count === 1 ? '' : 's'}`
-            : 'Nothing invested yet this month'
-        }
+        hint={sipHint ? `${countHint} · ${sipHint}` : countHint}
         icon={<TrendIcon className="h-4 w-4" />}
         accent="#6B87A8"
       />
