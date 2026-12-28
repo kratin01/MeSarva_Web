@@ -69,7 +69,7 @@ const organizationNode = {
   founder: { '@type': 'Person', name: 'Kratin Aggarwal', url: 'https://github.com/kratin01' },
   logo: {
     '@type': 'ImageObject',
-    url: home + 'icon-512.png?v=ms2',
+    url: home + 'icon-512.png?v=ms3',
     width: 512,
     height: 512
   },
@@ -94,7 +94,7 @@ const schema = {
       '@type': 'WebApplication',
       name: 'MeSarva',
       url: home,
-      image: home + 'icon-512.png?v=ms2',
+      image: home + 'icon-512.png?v=ms3',
       publisher: { '@id': organizationId },
       applicationCategory: 'LifestyleApplication',
       operatingSystem: 'Web browser',
