@@ -29,7 +29,15 @@ http.interceptors.request.use((config) => {
  * A 401 from these means "wrong credentials", not "your session died", so they
  * must not bounce you to the sign-in page.
  */
-const NO_REDIRECT = ['/auth/login', '/auth/register', '/auth/google'];
+const NO_REDIRECT = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/google',
+  '/auth/verify-email',
+  '/auth/resend-code',
+  '/auth/forgot-password',
+  '/auth/reset-password'
+];
 
 const isAuthPage = () => ['/login', '/register'].includes(window.location.pathname);
 

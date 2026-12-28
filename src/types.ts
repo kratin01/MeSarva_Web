@@ -21,6 +21,8 @@ export interface User {
   /** Cards shown on the Overview. Missing = `DEFAULT_OVERVIEW_CARDS`. */
   overviewCards?: string[];
   inspirationKind?: InspirationKind;
+  emailVerified?: boolean;
+  emailUpdates?: boolean;
 }
 
 export type InspirationKind =
@@ -110,7 +112,19 @@ export interface TipsResponse {
 
 export interface AuthProviders {
   google: { enabled: boolean; clientId: string };
+  email?: { verificationRequired: boolean; passwordResetEnabled: boolean };
 }
+
+export interface AuthVerificationChallenge {
+  requiresVerification: true;
+  email: string;
+  expiresInMinutes: number;
+  resendAfterSeconds: number;
+}
+
+export type AuthResult =
+  | { token: string; user: User; requiresVerification?: false }
+  | AuthVerificationChallenge;
 
 export interface ServiceState {
   ok: boolean;

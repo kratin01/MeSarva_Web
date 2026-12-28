@@ -11,6 +11,7 @@ import type {
   AiStatus,
   AppStatus,
   AuthProviders,
+  AuthResult,
   BodyGoal,
   BodyTargets,
   Conversation,
@@ -51,11 +52,33 @@ import type {
 } from '@/types';
 
 export const authApi = {
-  register: (body: { name: string; email: string; password: string }) =>
-    http.post<{ token: string; user: User }>('/auth/register', body).then((r) => r.data),
+  register: (body: { name: string; email: string; password: string; emailUpdates?: boolean }) =>
+    http.post<AuthResult>('/auth/register', body).then((r) => r.data),
 
   login: (body: { email: string; password: string }) =>
-    http.post<{ token: string; user: User }>('/auth/login', body).then((r) => r.data),
+    http.post<AuthResult>('/auth/login', body).then((r) => r.data),
+
+  verifyEmail: (body: { email: string; code: string }) =>
+    http.post<{ token: string; user: User }>('/auth/verify-email', body).then((r) => r.data),
+
+  resendCode: (body: { email: string; purpose: 'verify_email' | 'reset_password' }) =>
+    http
+      .post<{ ok: boolean; message: string; expiresInMinutes: number; resendAfterSeconds: number }>(
+        '/auth/resend-code',
+        body
+      )
+      .then((r) => r.data),
+
+  forgotPassword: (body: { email: string }) =>
+    http
+      .post<{ ok: boolean; message: string; expiresInMinutes: number; resendAfterSeconds: number }>(
+        '/auth/forgot-password',
+        body
+      )
+      .then((r) => r.data),
+
+  resetPassword: (body: { email: string; code: string; password: string }) =>
+    http.post<{ token: string; user: User }>('/auth/reset-password', body).then((r) => r.data),
 
   /** `credential` is the ID token from the Google button. */
   google: (credential: string) =>
@@ -66,8 +89,24 @@ export const authApi = {
 
   me: () => http.get<{ user: User }>('/auth/me').then((r) => r.data.user),
 
-  updateProfile: (body: Partial<Pick<User, 'name' | 'currency' | 'monthlyBudget' | 'dailyCalorieGoal' | 'dailyProteinGoal' | 'heightCm' | 'weightKg' | 'bodyGoal' | 'overviewCards' | 'inspirationKind'>> & { tutorialStatus?: 'skipped' | 'completed' }) =>
-    http.patch<{ user: User }>('/auth/me', body).then((r) => r.data.user),
+  updateProfile: (
+    body: Partial<
+      Pick<
+        User,
+        | 'name'
+        | 'currency'
+        | 'monthlyBudget'
+        | 'dailyCalorieGoal'
+        | 'dailyProteinGoal'
+        | 'heightCm'
+        | 'weightKg'
+        | 'bodyGoal'
+        | 'overviewCards'
+        | 'inspirationKind'
+        | 'emailUpdates'
+      >
+    > & { tutorialStatus?: 'skipped' | 'completed' }
+  ) => http.patch<{ user: User }>('/auth/me', body).then((r) => r.data.user),
 
   /** Works out BMI and suggested targets. Saves nothing. */
   bodyTargets: (body: { heightCm: number; weightKg: number; bodyGoal: BodyGoal }) =>

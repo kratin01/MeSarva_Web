@@ -26,9 +26,28 @@ export function SettingsPage() {
   const [currency, setCurrency] = useState(user?.currency ?? 'INR');
   const [budget, setBudget] = useState(user?.monthlyBudget?.toString() ?? '');
   const [calorieGoal, setCalorieGoal] = useState(user?.dailyCalorieGoal?.toString() ?? '2000');
+  const [emailUpdates, setEmailUpdates] = useState(user?.emailUpdates !== false);
+  const [updatesBusy, setUpdatesBusy] = useState(false);
+  const [updatesNotice, setUpdatesNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const toggleEmailUpdates = async (checked: boolean) => {
+    setEmailUpdates(checked);
+    setUpdatesBusy(true);
+    setUpdatesNotice(null);
+    try {
+      const updated = await authApi.updateProfile({ emailUpdates: checked });
+      setUser(updated);
+      setUpdatesNotice(checked ? 'Product updates turned on.' : 'Product updates turned off.');
+    } catch (err) {
+      setEmailUpdates(!checked);
+      setUpdatesNotice(errorMessage(err, 'Could not update email preferences.'));
+    } finally {
+      setUpdatesBusy(false);
+    }
+  };
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -159,6 +178,27 @@ export function SettingsPage() {
             {user?.googleId && (
               <p className="mt-1 text-sm text-muted">Connected with your Google account.</p>
             )}
+
+            <div className="mt-4 border-t border-line pt-4">
+              <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  checked={emailUpdates}
+                  disabled={updatesBusy}
+                  onChange={(e) => void toggleEmailUpdates(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-line accent-brand-600"
+                />
+                <span>
+                  <span className="font-medium">Product updates by email</span>
+                  <span className="mt-0.5 block text-xs text-muted">
+                    Occasional feature updates from MeSarva. Security and verification codes are
+                    always sent when requested.
+                  </span>
+                </span>
+              </label>
+              {updatesNotice && <p className="mt-2 text-xs text-muted">{updatesNotice}</p>}
+            </div>
+
             <button type="button" className="btn-ghost mt-4" onClick={logout}>
               Sign out
             </button>
