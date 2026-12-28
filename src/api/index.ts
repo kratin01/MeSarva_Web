@@ -42,6 +42,7 @@ import type {
   Range,
   RecentItem,
   ReviewStory,
+  SipValuationResponse,
   Subscription,
   SubscriptionSummary,
   ThreadPageInfo,
@@ -301,6 +302,12 @@ export const investmentApi = {
   holdings: (range: Range = 'all') =>
     http
       .get<HoldingsResponse>('/investments/holdings', { params: { range }, timeout: 30_000 })
+      .then((r) => r.data),
+
+  /** Live AMFI NAV valuation, estimated units and XIRR for SIPs and mutual funds. */
+  sipValuation: (range: Range = 'all') =>
+    http
+      .get<SipValuationResponse>('/investments/sip-valuation', { params: { range }, timeout: 30_000 })
       .then((r) => r.data),
 
   remove: (id: string) => http.delete(`/investments/${id}`).then(() => undefined),

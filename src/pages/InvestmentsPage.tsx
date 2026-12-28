@@ -15,6 +15,7 @@ import { EmptyState, ErrorState, Loading, Spinner } from '@/components/ui/States
 import { LoadMore } from '@/components/ui/LoadMore';
 import { TipsPanel } from '@/components/insights/TipsPanel';
 import { HoldingsPanel } from '@/components/investments/HoldingsPanel';
+import { SipValuationPanel } from '@/components/investments/SipValuationPanel';
 import { InvestmentPlansPanel, PlanModal } from '@/components/investments/InvestmentPlansPanel';
 import { PencilIcon, PlusIcon, TrendIcon } from '@/components/ui/Icons';
 import { BarsChart, DonutChart, Legend } from '@/components/charts/Charts';
@@ -43,8 +44,9 @@ const STATUS_BADGE: Record<InvestmentStatus, string> = {
   refunded: 'border border-line bg-canvas text-muted'
 };
 
-/** Matches QUANTITY_TYPES on the server. */
+/** Matches QUANTITY_TYPES and MUTUAL_FUND_TYPES on the server. */
 const QUANTITY_TYPES = ['stocks'];
+const MUTUAL_FUND_TYPES = ['sip', 'mutual_fund', 'liquid_fund'];
 
 export function InvestmentsPage() {
   const { user } = useAuth();
@@ -136,6 +138,15 @@ export function InvestmentsPage() {
       </div>
 
       <TipsPanel domain="investment" range={range} accent="#6B87A8" disabled={!data?.summary.count} />
+
+      <SipValuationPanel
+        key={`mf:${range}:${data?.summary.total}`}
+        range={range}
+        hasMutualFunds={
+          !loading &&
+          Boolean(data?.summary.byType.some((item) => MUTUAL_FUND_TYPES.includes(item.type)))
+        }
+      />
 
       <HoldingsPanel
         key={`${range}:${currency}:${data?.summary.total}`}
@@ -408,6 +419,7 @@ function InvestmentModal({
   const [error, setError] = useState<string | null>(null);
 
   const needsQuantity = QUANTITY_TYPES.includes(type);
+  const isMutualFund = MUTUAL_FUND_TYPES.includes(type);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -420,10 +432,10 @@ function InvestmentModal({
         instrument: instrument.trim(),
         status,
         plan: plan || null,
-        // Cleared when switching away from a type that counts units, so a
-        // leftover number cannot make a SIP look like 12 shares.
-        quantity: needsQuantity && quantity !== '' ? Number(quantity) : null,
-        symbol: needsQuantity ? symbol.trim().toUpperCase() : '',
+        // Stocks track share counts; mutual funds optionally accept exact units
+        // or an AMFI scheme code in `symbol`.
+        quantity: (needsQuantity || isMutualFund) && quantity !== '' ? Number(quantity) : null,
+        symbol: needsQuantity || isMutualFund ? symbol.trim().toUpperCase() : '',
         note: note.trim(),
         date: new Date(`${date}T12:00:00`).toISOString()
       };
@@ -583,6 +595,40 @@ function InvestmentModal({
               <p className="mt-1.5 text-xs text-muted">
                 Leave blank and it is looked up from the company name.
               </p>
+            </div>
+          </div>
+        )}
+
+        {isMutualFund && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="label" htmlFor="inv-units">
+                Units allotted <span className="normal-case text-muted/70">(optional)</span>
+              </label>
+              <input
+                id="inv-units"
+                className="input"
+                type="number"
+                min="0"
+                step="any"
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                placeholder="Estimated from NAV if blank"
+              />
+            </div>
+
+            <div>
+              <label className="label" htmlFor="inv-amfi">
+                AMFI scheme code <span className="normal-case text-muted/70">(optional)</span>
+              </label>
+              <input
+                id="inv-amfi"
+                className="input"
+                value={symbol}
+                onChange={(e) => setSymbol(e.target.value)}
+                placeholder="Auto-detected (e.g. 122639)"
+                maxLength={20}
+              />
             </div>
           </div>
         )}

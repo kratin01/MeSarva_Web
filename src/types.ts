@@ -323,6 +323,44 @@ export interface HoldingsResponse {
   checkedAt: string;
 }
 
+export interface MutualFundHolding {
+  key: string;
+  name: string;
+  planId: string | null;
+  schemeCode: string;
+  schemeName: string;
+  fundHouse: string;
+  category: string;
+  instalments: number;
+  invested: number;
+  units: number | null;
+  unitsEstimated: boolean;
+  avgNav: number | null;
+  latestNav: number | null;
+  latestNavDate: string | null;
+  value: number | null;
+  change: number | null;
+  changePercent: number | null;
+  xirr: number | null;
+  priced: boolean;
+}
+
+export interface SipValuationResponse {
+  range: string;
+  funds: MutualFundHolding[];
+  totals: {
+    currency: string;
+    counted: number;
+    unpriced: number;
+    invested: number;
+    value: number;
+    change: number;
+    changePercent: number;
+    xirr: number | null;
+  };
+  checkedAt: string;
+}
+
 export type CustomFieldType = 'number' | 'text' | 'date' | 'select';
 
 export interface CustomAgentField {

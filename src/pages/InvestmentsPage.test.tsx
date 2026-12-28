@@ -11,6 +11,7 @@ vi.mock('@/api', () => ({
     update: vi.fn(),
     remove: vi.fn(),
     holdings: vi.fn(),
+    sipValuation: vi.fn(),
     plans: vi.fn(),
     createPlan: vi.fn(),
     updatePlan: vi.fn(),
@@ -20,6 +21,9 @@ vi.mock('@/api', () => ({
 }));
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: { currency: 'INR' }, setUser: vi.fn() })
+}));
+vi.mock('@/context/StatusContext', () => ({
+  useServiceNotice: () => ''
 }));
 vi.mock('@/components/insights/TipsPanel', () => ({ TipsPanel: () => null }));
 vi.mock('@/components/investments/HoldingsPanel', () => ({ HoldingsPanel: () => null }));
@@ -102,6 +106,43 @@ beforeEach(() => {
     updated: false
   });
   vi.mocked(investmentApi.createPlan).mockResolvedValue(sipPlan);
+  vi.mocked(investmentApi.sipValuation).mockResolvedValue({
+    range: 'this year',
+    funds: [
+      {
+        key: 'plan:plan-1',
+        name: 'Parag Parikh Flexi Cap SIP',
+        planId: 'plan-1',
+        schemeCode: '122639',
+        schemeName: 'Parag Parikh Flexi Cap Fund - Direct Plan - Growth',
+        fundHouse: 'PPFAS Mutual Fund',
+        category: 'Equity Scheme - Flexi Cap Fund',
+        instalments: 1,
+        invested: 10000,
+        units: 105.2632,
+        unitsEstimated: true,
+        avgNav: 95,
+        latestNav: 104.5,
+        latestNavDate: '2026-12-24',
+        value: 11000,
+        change: 1000,
+        changePercent: 10,
+        xirr: 18.4,
+        priced: true
+      }
+    ],
+    totals: {
+      currency: 'INR',
+      counted: 1,
+      unpriced: 0,
+      invested: 10000,
+      value: 11000,
+      change: 1000,
+      changePercent: 10,
+      xirr: 18.4
+    },
+    checkedAt: '2026-12-28T06:30:00.000Z'
+  });
   vi.mocked(investmentApi.plans).mockResolvedValue({
     items: [sipPlan],
     summary: {
@@ -206,4 +247,15 @@ it('creates a new recurring SIP plan with deduction day, annual step-up and hori
       })
     )
   );
+});
+
+it('fetches live AMFI SIP valuation with current value, profit and XIRR on click', async () => {
+  render(<InvestmentsPage />);
+  await screen.findByText('How your SIPs and mutual funds are doing');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Check SIP values' }));
+  await waitFor(() => expect(investmentApi.sipValuation).toHaveBeenCalledWith('year'));
+  expect(await screen.findByText('AMFI 122639')).toBeTruthy();
+  expect(screen.getByText('+18.4%')).toBeTruthy();
+  expect(screen.getAllByText('₹11,000').length).toBeGreaterThan(0);
 });

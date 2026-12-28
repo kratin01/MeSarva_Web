@@ -395,6 +395,7 @@ export function PlanModal({
     (existing?.startedOn ?? new Date().toISOString()).slice(0, 10)
   );
   const [status, setStatus] = useState<InvestmentPlanStatus>(existing?.status ?? 'active');
+  const [symbol, setSymbol] = useState(existing?.symbol ?? '');
   const [note, setNote] = useState(existing?.note ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -425,6 +426,7 @@ export function PlanModal({
         horizonMonths,
         startedOn: new Date(`${startedOn}T12:00:00`).toISOString(),
         status,
+        symbol: symbol.trim().toUpperCase(),
         note: note.trim()
       };
 
@@ -615,18 +617,34 @@ export function PlanModal({
           )}
         </div>
 
-        <div>
-          <label className="label" htmlFor="plan-note">
-            Note <span className="normal-case text-muted/70">(optional)</span>
-          </label>
-          <input
-            id="plan-note"
-            className="input"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Autopay via HDFC mandate"
-            maxLength={300}
-          />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="plan-symbol">
+              AMFI scheme code <span className="normal-case text-muted/70">(optional)</span>
+            </label>
+            <input
+              id="plan-symbol"
+              className="input"
+              value={symbol}
+              onChange={(e) => setSymbol(e.target.value)}
+              placeholder="Auto-detected (e.g. 122639)"
+              maxLength={20}
+            />
+          </div>
+
+          <div>
+            <label className="label" htmlFor="plan-note">
+              Note <span className="normal-case text-muted/70">(optional)</span>
+            </label>
+            <input
+              id="plan-note"
+              className="input"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Autopay via HDFC mandate"
+              maxLength={300}
+            />
+          </div>
         </div>
 
         {error && (
