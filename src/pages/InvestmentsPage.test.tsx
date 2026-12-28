@@ -106,6 +106,7 @@ beforeEach(() => {
     updated: false
   });
   vi.mocked(investmentApi.createPlan).mockResolvedValue(sipPlan);
+  vi.mocked(investmentApi.updatePlan).mockResolvedValue(sipPlan);
   vi.mocked(investmentApi.sipValuation).mockResolvedValue({
     range: 'this year',
     funds: [
@@ -213,6 +214,11 @@ it('renders recurring SIP plans, marks an upcoming deduction paid and filters by
         scheduledFor: '2027-01-05'
       })
     )
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+  await waitFor(() =>
+    expect(investmentApi.updatePlan).toHaveBeenCalledWith('plan-1', { skipCycle: '2027-01-05' })
   );
 
   fireEvent.click(screen.getByRole('button', { name: /Failed 1/ }));

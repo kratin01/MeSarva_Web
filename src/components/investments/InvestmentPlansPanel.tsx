@@ -119,6 +119,20 @@ export function InvestmentPlansPanel({
     }
   };
 
+  const handleSkipCycle = async (item: UpcomingDeduction) => {
+    const key = `${item.planId}:${item.scheduledFor}:skip`;
+    setBusyId(key);
+    setError(null);
+    try {
+      await investmentApi.updatePlan(item.planId, { skipCycle: item.scheduledFor });
+      onChanged();
+    } catch (err) {
+      setError(errorMessage(err, 'Could not skip that deduction.'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const togglePause = async (plan: InvestmentPlan) => {
     setBusyId(plan._id);
     setError(null);
@@ -209,6 +223,17 @@ export function InvestmentPlansPanel({
                     >
                       Failed
                     </button>
+                    {item.status === 'unrecorded' && (
+                      <button
+                        type="button"
+                        disabled={Boolean(working)}
+                        onClick={() => void handleSkipCycle(item)}
+                        className="rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-muted transition hover:bg-canvas hover:text-ink disabled:opacity-50"
+                        title="Skip this cycle (for example, broker 30-day initial gap)"
+                      >
+                        Skip
+                      </button>
+                    )}
                   </div>
                 </li>
               );
@@ -394,6 +419,9 @@ export function PlanModal({
   const [startedOn, setStartedOn] = useState(() =>
     (existing?.startedOn ?? new Date().toISOString()).slice(0, 10)
   );
+  const [firstDeductionOn, setFirstDeductionOn] = useState(() =>
+    existing?.firstDeductionOn ? existing.firstDeductionOn.slice(0, 10) : ''
+  );
   const [status, setStatus] = useState<InvestmentPlanStatus>(existing?.status ?? 'active');
   const [symbol, setSymbol] = useState(existing?.symbol ?? '');
   const [note, setNote] = useState(existing?.note ?? '');
@@ -410,6 +438,26 @@ export function PlanModal({
   const yearTwoAmount =
     numAmount > 0 && numStepUp > 0 ? Math.round(numAmount * (1 + numStepUp / 100) * 100) / 100 : null;
 
+  // Suggest the next monthly cycle >= 28 days after startedOn when the immediate
+  // deductionDay is too close (matches Groww / NACH initial 30-day gap).
+  const brokerGapSuggestion = (() => {
+    if (frequency !== 'monthly' || !startedOn) return null;
+    const match = startedOn.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return null;
+    const [, y, m, d] = match.map(Number);
+    const start = new Date(y, m - 1, d, 12);
+    const day = Math.max(1, Math.min(31, Number(deductionDay) || d));
+    const clamp = (yr: number, mo: number) =>
+      new Date(yr, mo, Math.min(day, new Date(yr, mo + 1, 0).getDate()), 12);
+    let candidate = clamp(y, m - 1);
+    if (candidate < start) candidate = clamp(y, m);
+    const diffDays = Math.round((candidate.getTime() - start.getTime()) / 86_400_000);
+    if (diffDays >= 25) return null;
+    const deferred = clamp(candidate.getFullYear(), candidate.getMonth() + 1);
+    const iso = `${deferred.getFullYear()}-${String(deferred.getMonth() + 1).padStart(2, '0')}-${String(deferred.getDate()).padStart(2, '0')}`;
+    return iso === firstDeductionOn ? null : iso;
+  })();
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setBusy(true);
@@ -425,6 +473,9 @@ export function PlanModal({
         stepUpPercent: Math.max(0, Math.min(100, Number(stepUpPercent) || 0)),
         horizonMonths,
         startedOn: new Date(`${startedOn}T12:00:00`).toISOString(),
+        firstDeductionOn: firstDeductionOn
+          ? new Date(`${firstDeductionOn}T12:00:00`).toISOString()
+          : null,
         status,
         symbol: symbol.trim().toUpperCase(),
         note: note.trim()
@@ -596,26 +647,48 @@ export function PlanModal({
             />
           </div>
 
-          {existing && (
-            <div>
-              <label className="label" htmlFor="plan-status">
-                Plan status
-              </label>
-              <select
-                id="plan-status"
-                className="input"
-                value={status}
-                onChange={(e) => setStatus(e.target.value as InvestmentPlanStatus)}
+          <div>
+            <label className="label" htmlFor="plan-first-deduction">
+              First auto-debit <span className="normal-case text-muted/70">(optional)</span>
+            </label>
+            <input
+              id="plan-first-deduction"
+              className="input"
+              type="date"
+              value={firstDeductionOn}
+              onChange={(e) => setFirstDeductionOn(e.target.value)}
+            />
+            {brokerGapSuggestion && (
+              <button
+                type="button"
+                className="mt-1 text-left text-xs font-medium text-brand-700 hover:underline"
+                onClick={() => setFirstDeductionOn(brokerGapSuggestion)}
               >
-                {PLAN_STATUSES.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+                Use 30-day broker gap ({formatDay(brokerGapSuggestion)})
+              </button>
+            )}
+          </div>
         </div>
+
+        {existing && (
+          <div>
+            <label className="label" htmlFor="plan-status">
+              Plan status
+            </label>
+            <select
+              id="plan-status"
+              className="input"
+              value={status}
+              onChange={(e) => setStatus(e.target.value as InvestmentPlanStatus)}
+            >
+              {PLAN_STATUSES.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>

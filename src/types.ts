@@ -190,6 +190,8 @@ export interface InvestmentPlan {
   stepUpPercent: number;
   horizonMonths: number | null;
   startedOn: string;
+  firstDeductionOn?: string | null;
+  skippedCycles?: string[];
   status: InvestmentPlanStatus;
   endedOn: string | null;
   note: string;

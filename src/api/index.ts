@@ -329,6 +329,8 @@ export const investmentApi = {
     stepUpPercent?: number;
     horizonMonths?: number | null;
     startedOn?: string;
+    firstDeductionOn?: string | null;
+    skippedCycles?: string[];
     status?: InvestmentPlanStatus;
     symbol?: string;
     note?: string;
@@ -346,6 +348,9 @@ export const investmentApi = {
       stepUpPercent: number;
       horizonMonths: number | null;
       startedOn: string;
+      firstDeductionOn: string | null;
+      skippedCycles: string[];
+      skipCycle: string;
       status: InvestmentPlanStatus;
       endedOn: string | null;
       symbol: string;
