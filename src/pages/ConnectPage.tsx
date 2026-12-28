@@ -327,13 +327,17 @@ export function ConnectGuide({
                 </div>
                 <div>
                   <dt>Log</dt>
-                  <dd>Add entries to MeSarva. Recording an investment or subscription never moves money.</dd>
+                  <dd>
+                    Add, batch-log and update entries in MeSarva directly without using MeSarva AI
+                    calls. Recording an investment or subscription never moves money.
+                  </dd>
                 </div>
                 <div>
                   <dt>Agents</dt>
                   <dd>
-                    Create a custom tracker with fields and reusable rules. Try “Create a Reading tracker with
-                    a Pages field.”
+                    Create or edit a custom tracker with numbers, text, dates, fixed dropdowns and
+                    reusable rules. Try “Create an Orders tracker with Order Status and Payment
+                    Status dropdowns.”
                   </dd>
                 </div>
                 <div>

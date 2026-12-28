@@ -255,11 +255,14 @@ export interface HoldingsResponse {
   checkedAt: string;
 }
 
+export type CustomFieldType = 'number' | 'text' | 'date' | 'select';
+
 export interface CustomAgentField {
   key: string;
   label: string;
-  type: 'number' | 'text';
+  type: CustomFieldType;
   unit: string;
+  options?: string[];
 }
 
 /** An agent the user built in Settings. */
@@ -289,6 +292,7 @@ export interface CustomAgentSummary {
   range: string;
   count: number;
   totals: { key: string; label: string; unit: string; total: number; average: number }[];
+  breakdowns?: { key: string; label: string; counts: { value: string; count: number }[] }[];
   byDay: ({ date: string; count: number } & Record<string, number>)[];
 }
 

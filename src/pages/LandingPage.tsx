@@ -707,9 +707,9 @@ function CustomAgentsShowcase() {
 
           <ul className="mt-6 grid grid-cols-1 gap-3 border-t border-line/80 pt-5 text-xs font-medium text-ink/85 sm:text-sm lg:grid-cols-3">
             {[
-              'Pick a name, an icon and up to 6 stats with units.',
+              'Pick a name, an icon and up to 10 fields (numbers, text, dates or dropdowns).',
               'Write short plain-English instructions so the assistant recognises your messages.',
-              'Get a dedicated sidebar page with totals, averages, a trend chart and full history.'
+              'Get a dedicated sidebar page with totals, status filters, charts and Excel export.'
             ].map((point) => (
               <li key={point} className="flex items-start gap-2.5">
                 <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />

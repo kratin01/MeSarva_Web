@@ -6,22 +6,56 @@
  * planner, and the stats become the schema its data is validated against.
  */
 import { useState } from 'react';
-import { agentApi } from '@/api';
+import { agentApi, type AgentFieldPayload } from '@/api';
 import { errorMessage } from '@/api/http';
 import { useAgents } from '@/context/AgentsContext';
 import { Card } from '@/components/ui/Card';
 import { Modal } from '@/components/ui/Modal';
 import { Spinner } from '@/components/ui/States';
 import { AGENT_ICONS, PlusIcon, TrashIcon, agentIcon } from '@/components/ui/Icons';
-import type { CustomAgent } from '@/types';
+import type { CustomAgent, CustomFieldType } from '@/types';
 
-interface DraftField {
-  label: string;
-  type: 'number' | 'text';
-  unit: string;
+const MAX_FIELDS = 10;
+const MAX_OPTIONS = 20;
+
+interface DraftOption {
+  original?: string;
+  value: string;
 }
 
-const BLANK_FIELD: DraftField = { label: '', type: 'number', unit: '' };
+interface DraftField {
+  key?: string;
+  label: string;
+  type: CustomFieldType;
+  unit: string;
+  options: DraftOption[];
+  optionInput: string;
+}
+
+const BLANK_FIELD: DraftField = {
+  label: '',
+  type: 'number',
+  unit: '',
+  options: [],
+  optionInput: ''
+};
+
+function parseOptionDrafts(raw: string, existing: DraftOption[]): DraftOption[] {
+  const parts = raw
+    .split(',')
+    .map((part) => part.trim().slice(0, 40))
+    .filter(Boolean);
+  if (!parts.length) return existing;
+  const seen = new Set(existing.map((item) => item.value.trim().toLowerCase()));
+  const next = [...existing];
+  for (const part of parts) {
+    const folded = part.toLowerCase();
+    if (seen.has(folded) || next.length >= MAX_OPTIONS) continue;
+    seen.add(folded);
+    next.push({ value: part });
+  }
+  return next;
+}
 
 export function CustomAgentsCard() {
   const { agents, max, refresh } = useAgents();
@@ -192,7 +226,7 @@ export function CustomAgentsCard() {
   );
 }
 
-function AgentModal({
+export function AgentModal({
   agent,
   open,
   onClose,
@@ -201,16 +235,21 @@ function AgentModal({
   agent: CustomAgent | null;
   open: boolean;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (saved: CustomAgent) => void;
 }) {
   const [name, setName] = useState(agent?.name ?? '');
   const [description, setDescription] = useState(agent?.description ?? '');
   const [prompt, setPrompt] = useState(agent?.prompt ?? '');
   const [icon, setIcon] = useState(agent?.icon ?? 'spark');
   const [fields, setFields] = useState<DraftField[]>(
-    agent?.fields.map((f) => ({ label: f.label, type: f.type, unit: f.unit })) ?? [
-      { ...BLANK_FIELD }
-    ]
+    agent?.fields.map((f) => ({
+      key: f.key,
+      label: f.label,
+      type: f.type,
+      unit: f.unit,
+      options: (f.options ?? []).map((value) => ({ original: value, value })),
+      optionInput: ''
+    })) ?? [{ ...BLANK_FIELD }]
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -218,30 +257,102 @@ function AgentModal({
   const setField = (index: number, patch: Partial<DraftField>) =>
     setFields((list) => list.map((f, i) => (i === index ? { ...f, ...patch } : f)));
 
+  const commitOptions = (index: number) => {
+    setFields((list) =>
+      list.map((f, i) =>
+        i === index
+          ? { ...f, options: parseOptionDrafts(f.optionInput, f.options), optionInput: '' }
+          : f
+      )
+    );
+  };
+
+  const updateOption = (fieldIndex: number, optIndex: number, value: string) => {
+    setFields((list) =>
+      list.map((f, i) =>
+        i === fieldIndex
+          ? {
+              ...f,
+              options: f.options.map((opt, oi) => (oi === optIndex ? { ...opt, value } : opt))
+            }
+          : f
+      )
+    );
+  };
+
+  const removeOption = (fieldIndex: number, optIndex: number) => {
+    setFields((list) =>
+      list.map((f, i) =>
+        i === fieldIndex ? { ...f, options: f.options.filter((_, oi) => oi !== optIndex) } : f
+      )
+    );
+  };
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const usable = fields.filter((f) => f.label.trim() !== '');
+    const usable = fields
+      .filter((f) => f.label.trim() !== '')
+      .map((f) => ({
+        ...f,
+        options:
+          f.type === 'select'
+            ? parseOptionDrafts(f.optionInput, f.options).filter((o) => o.value.trim() !== '')
+            : []
+      }));
 
     if (usable.length === 0) {
-      setError('Add at least one stat for this agent to track.');
+      setError('Add at least one field for this agent to track.');
+      return;
+    }
+
+    const emptyDropdown = usable.find((f) => f.type === 'select' && f.options.length === 0);
+    if (emptyDropdown) {
+      setError(`Add at least one dropdown option for "${emptyDropdown.label.trim()}".`);
       return;
     }
 
     setBusy(true);
     setError(null);
     try {
+      const payloadFields: AgentFieldPayload[] = usable.map((f) => {
+        const optionRenames: Record<string, string> = {};
+        const deduped: string[] = [];
+        const seen = new Set<string>();
+        for (const opt of f.options) {
+          const clean = opt.value.trim();
+          if (!clean) continue;
+          if (opt.original && opt.original.toLowerCase() !== clean.toLowerCase()) {
+            optionRenames[opt.original] = clean;
+          }
+          const folded = clean.toLowerCase();
+          if (!seen.has(folded)) {
+            seen.add(folded);
+            deduped.push(clean);
+          }
+        }
+        return {
+          ...(f.key ? { key: f.key } : {}),
+          label: f.label.trim(),
+          type: f.type,
+          unit: f.type === 'number' ? f.unit.trim() : '',
+          ...(f.type === 'select' ? { options: deduped } : {}),
+          ...(f.type === 'select' && Object.keys(optionRenames).length ? { optionRenames } : {})
+        };
+      });
+
       const body = {
         name: name.trim(),
         description: description.trim(),
         prompt: prompt.trim(),
         icon,
-        fields: usable.map((f) => ({ label: f.label.trim(), type: f.type, unit: f.unit.trim() }))
+        fields: payloadFields
       };
 
-      if (agent) await agentApi.update(agent._id, body);
-      else await agentApi.create(body);
+      const saved = agent
+        ? await agentApi.update(agent._id, body)
+        : await agentApi.create(body);
 
-      onSaved();
+      onSaved(saved);
     } catch (err) {
       setError(errorMessage(err, 'Could not save this agent.'));
     } finally {
@@ -261,7 +372,7 @@ function AgentModal({
             className="input"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Workouts"
+            placeholder="Orders"
             minLength={2}
             maxLength={40}
             required
@@ -278,7 +389,7 @@ function AgentModal({
             className="input"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Runs, gym sessions and cycling"
+            placeholder="Customer orders, delivery dates and payment status"
             maxLength={160}
           />
         </div>
@@ -307,61 +418,122 @@ function AgentModal({
 
         <div>
           <span className="label">What it tracks</span>
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {fields.map((field, index) => (
-              <div key={index} className="flex gap-2">
-                <input
-                  className="input flex-1"
-                  value={field.label}
-                  onChange={(e) => setField(index, { label: e.target.value })}
-                  placeholder="Distance"
-                  maxLength={40}
-                  aria-label={`Stat ${index + 1} name`}
-                />
-                <select
-                  className="input w-28 shrink-0"
-                  value={field.type}
-                  onChange={(e) => setField(index, { type: e.target.value as DraftField['type'] })}
-                  aria-label={`Stat ${index + 1} type`}
-                >
-                  <option value="number">Number</option>
-                  <option value="text">Text</option>
-                </select>
-                <input
-                  className="input w-20 shrink-0"
-                  value={field.unit}
-                  onChange={(e) => setField(index, { unit: e.target.value })}
-                  placeholder="km"
-                  maxLength={12}
-                  disabled={field.type === 'text'}
-                  aria-label={`Stat ${index + 1} unit`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setFields((list) => list.filter((_, i) => i !== index))}
-                  disabled={fields.length === 1}
-                  aria-label={`Remove stat ${index + 1}`}
-                  className="shrink-0 rounded-lg p-2 text-muted transition hover:bg-canvas hover:text-expense disabled:opacity-40"
-                >
-                  <TrashIcon className="h-4 w-4" />
-                </button>
+              <div key={field.key ?? index} className="rounded-xl border border-line/80 bg-canvas/40 p-2.5">
+                <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+                  <input
+                    className="input min-w-0 flex-1"
+                    value={field.label}
+                    onChange={(e) => setField(index, { label: e.target.value })}
+                    placeholder="Order Status"
+                    maxLength={40}
+                    aria-label={`Field ${index + 1} name`}
+                  />
+                  <select
+                    className="input w-32 shrink-0"
+                    value={field.type}
+                    onChange={(e) =>
+                      setField(index, { type: e.target.value as CustomFieldType })
+                    }
+                    aria-label={`Field ${index + 1} type`}
+                  >
+                    <option value="number">Number</option>
+                    <option value="text">Text</option>
+                    <option value="date">Date</option>
+                    <option value="select">Dropdown</option>
+                  </select>
+                  {field.type === 'number' && (
+                    <input
+                      className="input w-20 shrink-0"
+                      value={field.unit}
+                      onChange={(e) => setField(index, { unit: e.target.value })}
+                      placeholder="unit"
+                      maxLength={12}
+                      aria-label={`Field ${index + 1} unit`}
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setFields((list) => list.filter((_, i) => i !== index))}
+                    disabled={fields.length === 1}
+                    aria-label={`Remove field ${index + 1}`}
+                    className="shrink-0 rounded-lg p-2 text-muted transition hover:bg-canvas hover:text-expense disabled:opacity-40"
+                  >
+                    <TrashIcon className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {field.type === 'select' && (
+                  <div className="mt-2.5 space-y-2 border-t border-line/70 pt-2.5">
+                    {field.options.length > 0 && (
+                      <div className="space-y-1.5">
+                        {field.options.map((opt, optIdx) => (
+                          <div key={opt.original ?? optIdx} className="flex items-center gap-1.5">
+                            <input
+                              className="input py-1.5 text-xs"
+                              value={opt.value}
+                              onChange={(e) => updateOption(index, optIdx, e.target.value)}
+                              maxLength={40}
+                              aria-label={`${field.label || `Field ${index + 1}`} option ${optIdx + 1}`}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeOption(index, optIdx)}
+                              aria-label={`Remove option ${opt.value || optIdx + 1}`}
+                              className="shrink-0 rounded-lg p-1.5 text-muted transition hover:bg-surface hover:text-expense"
+                            >
+                              <TrashIcon className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {field.options.length < MAX_OPTIONS && (
+                      <div className="flex gap-1.5">
+                        <input
+                          className="input min-w-0 flex-1 py-1.5 text-xs"
+                          value={field.optionInput}
+                          onChange={(e) => setField(index, { optionInput: e.target.value })}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              commitOptions(index);
+                            }
+                          }}
+                          placeholder="Add options separated by commas (e.g. Delivered, To be delivered)"
+                          aria-label={`Add dropdown options for ${field.label || `field ${index + 1}`}`}
+                        />
+                        <button
+                          type="button"
+                          className="btn-ghost shrink-0 px-3 py-1.5 text-xs"
+                          onClick={() => commitOptions(index)}
+                        >
+                          Add
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>
 
-          {fields.length < 6 && (
+          {fields.length < MAX_FIELDS && (
             <button
               type="button"
               className="mt-2 text-xs font-medium text-brand-700"
               onClick={() => setFields((list) => [...list, { ...BLANK_FIELD }])}
             >
-              + Add another stat
+              + Add another field
             </button>
           )}
 
           <p className="mt-1.5 text-xs text-muted">
-            Up to 6. These become the columns on the agent's page, and the only values the assistant
-            is allowed to fill in.
+            Up to {MAX_FIELDS} fields (numbers, text, dates or dropdowns).
+            {agent
+              ? ' Existing entries matching updated dropdown options or dates are converted automatically.'
+              : ' These become the columns on the tracker page and the only values the assistant may fill in.'}
           </p>
         </div>
 

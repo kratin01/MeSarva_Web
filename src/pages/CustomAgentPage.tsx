@@ -5,10 +5,11 @@
  * and the add form are all generated from `agent.fields`, which is the schema
  * the user designed in Settings.
  */
-import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { agentApi } from '@/api';
 import { errorMessage } from '@/api/http';
+import { useAgents } from '@/context/AgentsContext';
 import { useFetch } from '@/hooks/useFetch';
 import { useLoadMore } from '@/hooks/useLoadMore';
 import { Page, PageHeader } from '@/components/layout/Page';
@@ -17,9 +18,11 @@ import { Stat } from '@/components/ui/Stat';
 import { Modal } from '@/components/ui/Modal';
 import { DeleteButton } from '@/components/ui/DeleteButton';
 import { RangePicker } from '@/components/ui/RangePicker';
+import { ReportButton } from '@/components/ui/ReportButton';
 import { EmptyState, ErrorState, Loading, Spinner } from '@/components/ui/States';
 import { LoadMore } from '@/components/ui/LoadMore';
 import { TipsPanel } from '@/components/insights/TipsPanel';
+import { AgentModal } from '@/components/settings/CustomAgentsCard';
 import { PencilIcon, PlusIcon, agentIcon } from '@/components/ui/Icons';
 import { TrendChart } from '@/components/charts/Charts';
 import { formatDay, formatRelativeDay } from '@/lib/format';
@@ -27,22 +30,43 @@ import type { CustomAgent, CustomAgentField, CustomEntry, Range } from '@/types'
 
 const ACCENT = '#8E7CC3';
 
+function formatFieldDate(value: string) {
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return String(value);
+  const [, y, m, d] = match.map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+}
+
 export function CustomAgentPage() {
   const { slug = '' } = useParams();
+  const navigate = useNavigate();
+  const { refresh: refreshAgents } = useAgents();
   const [range, setRange] = useState<Range>('month');
+  const [filters, setFilters] = useState<Record<string, string>>({});
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<CustomEntry | null>(null);
+  const [editingAgent, setEditingAgent] = useState(false);
+
+  useEffect(() => {
+    setFilters({});
+  }, [slug]);
+
+  const filterKey = JSON.stringify(filters);
 
   const { data, loading, error, reload } = useFetch(
-    () => agentApi.entries(slug, range),
-    [slug, range]
+    () => agentApi.entries(slug, range, 0, { filters }),
+    [slug, range, filterKey]
   );
 
   const rows = useLoadMore({
     first: data?.items ?? [],
     firstPage: data?.page,
-    resetKey: `${slug}|${range}`,
-    fetchMore: (offset) => agentApi.entries(slug, range, offset)
+    resetKey: `${slug}|${range}|${filterKey}`,
+    fetchMore: (offset) => agentApi.entries(slug, range, offset, { filters })
   });
 
   const remove = async (id: string) => {
@@ -50,9 +74,21 @@ export function CustomAgentPage() {
     void reload();
   };
 
+  const toggleFilter = (key: string, value: string) => {
+    setFilters((prev) => {
+      const next = { ...prev };
+      if (!value || next[key] === value) delete next[key];
+      else next[key] = value;
+      return next;
+    });
+  };
+
+  const activeFilterCount = Object.keys(filters).length;
   const Icon = agentIcon(data?.agent.icon ?? 'spark');
   const numberFields = data?.agent.fields.filter((f) => f.type === 'number') ?? [];
+  const selectFields = data?.agent.fields.filter((f) => f.type === 'select') ?? [];
   const chartKey = numberFields[0]?.key ?? 'count';
+  const breakdowns = data?.summary.breakdowns ?? [];
 
   return (
     <Page>
@@ -60,18 +96,35 @@ export function CustomAgentPage() {
         title={data?.agent.name ?? 'Agent'}
         subtitle={data?.agent.description || 'Everything this agent has logged for you.'}
         action={
-          <button type="button" className="btn-primary" onClick={() => setAdding(true)}>
-            <PlusIcon className="h-4 w-4" />
-            Add entry
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {data?.agent && (
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => setEditingAgent(true)}
+              >
+                <PencilIcon className="h-4 w-4" />
+                Edit fields
+              </button>
+            )}
+            <button type="button" className="btn-primary" onClick={() => setAdding(true)}>
+              <PlusIcon className="h-4 w-4" />
+              Add entry
+            </button>
+          </div>
         }
       />
 
-      <div className="mb-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <RangePicker value={range} onChange={setRange} />
+        <ReportButton
+          download={(r) => agentApi.report(slug, r, data?.agent.name)}
+          range={range}
+          empty={!data?.summary.count}
+        />
       </div>
 
-      <TipsPanel domain={slug} range={range} accent={ACCENT} disabled={!data?.items.length} />
+      <TipsPanel domain={slug} range={range} accent={ACCENT} disabled={!data?.summary.count} />
 
       {loading ? (
         <Loading label="Loading entries" />
@@ -97,6 +150,35 @@ export function CustomAgentPage() {
             ))}
           </div>
 
+          {breakdowns.length > 0 && (
+            <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {breakdowns.map((group) => (
+                <Card key={group.key} title={group.label}>
+                  <div className="flex flex-wrap gap-2">
+                    {group.counts.map((item) => {
+                      const active = filters[group.key] === item.value;
+                      return (
+                        <button
+                          key={item.value}
+                          type="button"
+                          onClick={() => toggleFilter(group.key, item.value)}
+                          aria-pressed={active}
+                          className={active ? 'chip-active' : 'chip'}
+                        >
+                          <span>{item.value}</span>
+                          <span className="ml-1.5 opacity-75">{item.count}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-2.5 text-xs text-muted">
+                    Tap any option to filter the entries below.
+                  </p>
+                </Card>
+              ))}
+            </div>
+          )}
+
           {data.summary.byDay.length > 0 && (
             <Card
               title={numberFields[0] ? `${numberFields[0].label} over time` : 'Entries over time'}
@@ -113,32 +195,86 @@ export function CustomAgentPage() {
             </Card>
           )}
 
-          <Card title="Entries" bodyClassName="p-0 sm:p-0">
+          <Card
+            title="Entries"
+            action={
+              selectFields.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {selectFields.map((field) => (
+                    <select
+                      key={field.key}
+                      className="input w-auto py-1.5 text-xs"
+                      aria-label={`Filter by ${field.label}`}
+                      value={filters[field.key] ?? ''}
+                      onChange={(e) => toggleFilter(field.key, e.target.value)}
+                    >
+                      <option value="">All {field.label.toLowerCase()}</option>
+                      {(field.options ?? []).map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  ))}
+                  {activeFilterCount > 0 && (
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-brand-700 hover:underline"
+                      onClick={() => setFilters({})}
+                    >
+                      Show all
+                    </button>
+                  )}
+                </div>
+              )
+            }
+            bodyClassName="p-0 sm:p-0"
+          >
             {rows.items.length ? (
               <>
                 <ul className="scroll-list divide-y divide-line">
-                  {rows.items.map((item) => (
-                    <li key={item._id} className="group flex items-center gap-3 px-5 py-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-ink">{item.title}</p>
-                        <p className="truncate text-xs text-muted">
-                          {describeValues(data.agent, item.values)}
-                          {item.note && ` · ${item.note}`}
-                          {item.source === 'chat' && ' · via chat'}
-                        </p>
-                      </div>
-                      <p className="shrink-0 text-xs text-muted">{formatRelativeDay(item.date)}</p>
-                      <button
-                        type="button"
-                        onClick={() => setEditing(item)}
-                        aria-label={`Edit ${item.title}`}
-                        className="row-action rounded-lg p-1.5 text-muted transition hover:bg-canvas hover:text-ink"
-                      >
-                        <PencilIcon className="h-4 w-4" />
-                      </button>
-                      <DeleteButton label="entry" onDelete={() => remove(item._id)} />
-                    </li>
-                  ))}
+                  {rows.items.map((item) => {
+                    const badges = selectFields
+                      .map((field) => {
+                        const v = item.values?.[field.key];
+                        return v ? { key: field.key, label: field.label, value: String(v) } : null;
+                      })
+                      .filter((b): b is { key: string; label: string; value: string } => Boolean(b));
+                    const details = describeValues(data.agent, item.values);
+                    return (
+                      <li key={item._id} className="group flex items-center gap-3 px-5 py-3">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="truncate text-sm font-medium text-ink">{item.title}</p>
+                            {badges.map((badge) => (
+                              <span
+                                key={badge.key}
+                                className="rounded-full border border-line bg-canvas px-2 py-0.5 text-[11px] font-medium text-ink/85"
+                                title={badge.label}
+                              >
+                                {badge.label}: {badge.value}
+                              </span>
+                            ))}
+                          </div>
+                          <p className="mt-0.5 truncate text-xs text-muted">
+                            {details}
+                            {item.note && `${details ? ' · ' : ''}${item.note}`}
+                            {item.source === 'chat' && ' · via chat'}
+                          </p>
+                        </div>
+                        <p className="shrink-0 text-xs text-muted">{formatRelativeDay(item.date)}</p>
+                        <button
+                          type="button"
+                          onClick={() => setEditing(item)}
+                          aria-label={`Edit ${item.title}`}
+                          className="row-action rounded-lg p-1.5 text-muted transition hover:bg-canvas hover:text-ink"
+                        >
+                          <PencilIcon className="h-4 w-4" />
+                        </button>
+                        <DeleteButton label="entry" onDelete={() => remove(item._id)} />
+                      </li>
+                    );
+                  })}
                 </ul>
 
                 <LoadMore
@@ -153,10 +289,12 @@ export function CustomAgentPage() {
               </>
             ) : (
               <EmptyState
-                title="Nothing logged yet"
-                description={`Add one by hand, or just tell the assistant. It knows about ${
-                  data.agent.name
-                }.`}
+                title={activeFilterCount > 0 ? 'No matching entries' : 'Nothing logged yet'}
+                description={
+                  activeFilterCount > 0
+                    ? 'Try clearing a status filter to see every entry in this period.'
+                    : `Add one by hand, or just tell the assistant. It knows about ${data.agent.name}.`
+                }
               />
             )}
           </Card>
@@ -176,23 +314,49 @@ export function CustomAgentPage() {
               void reload();
             }}
           />
+
+          <AgentModal
+            key={`edit-agent-${data.agent._id}-${data.agent.fields.length}`}
+            agent={data.agent}
+            open={editingAgent}
+            onClose={() => setEditingAgent(false)}
+            onSaved={async (saved) => {
+              setEditingAgent(false);
+              setFilters({});
+              await refreshAgents();
+              if (saved.slug && saved.slug !== slug) {
+                navigate(`/a/${saved.slug}`, { replace: true });
+              } else {
+                void reload();
+              }
+            }}
+          />
         </>
       )}
     </Page>
   );
 }
 
-/** "5 km · 32 mins" — only the stats that were actually filled in. */
+/** Non-select field summary line (select fields render as pills next to the title). */
 function describeValues(agent: CustomAgent, values: Record<string, number | string>) {
   const parts = agent.fields
+    .filter((field) => field.type !== 'select')
     .map((field) => {
       const value = values?.[field.key];
       if (value === undefined || value === null || value === '') return null;
-      return `${value}${field.unit ? ` ${field.unit}` : ''} ${field.label.toLowerCase()}`;
+      if (field.type === 'number') {
+        return `${value}${field.unit ? ` ${field.unit}` : ''} ${field.label.toLowerCase()}`;
+      }
+      if (field.type === 'date') {
+        return `${field.label}: ${formatFieldDate(String(value))}`;
+      }
+      return `${field.label}: ${value}`;
     })
     .filter(Boolean);
 
-  return parts.length ? parts.join(' · ') : 'No stats recorded';
+  if (parts.length) return parts.join(' · ');
+  const hasSelect = agent.fields.some((f) => f.type === 'select' && values?.[f.key]);
+  return hasSelect ? '' : 'No fields recorded';
 }
 
 function EntryModal({
@@ -269,29 +433,62 @@ function EntryModal({
             className="input"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Morning run"
+            placeholder="Order #104"
             required
             autoFocus
           />
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {agent.fields.map((field: CustomAgentField) => (
-            <div key={field.key}>
-              <label className="label" htmlFor={`entry-${field.key}`}>
-                {field.label}
-                {field.unit && <span className="normal-case text-muted/70"> ({field.unit})</span>}
-              </label>
-              <input
-                id={`entry-${field.key}`}
-                className="input"
-                type={field.type === 'number' ? 'number' : 'text'}
-                step={field.type === 'number' ? 'any' : undefined}
-                value={values[field.key] ?? ''}
-                onChange={(e) => setValues((v) => ({ ...v, [field.key]: e.target.value }))}
-              />
-            </div>
-          ))}
+          {agent.fields.map((field: CustomAgentField) => {
+            const current = values[field.key] ?? '';
+            const options = field.options ?? [];
+            const isLegacySelect =
+              field.type === 'select' && current !== '' && !options.includes(current);
+            return (
+              <div key={field.key}>
+                <label className="label" htmlFor={`entry-${field.key}`}>
+                  {field.label}
+                  {field.type === 'number' && field.unit && (
+                    <span className="normal-case text-muted/70"> ({field.unit})</span>
+                  )}
+                </label>
+                {field.type === 'select' ? (
+                  <select
+                    id={`entry-${field.key}`}
+                    className="input"
+                    value={current}
+                    onChange={(e) => setValues((v) => ({ ...v, [field.key]: e.target.value }))}
+                  >
+                    <option value="">Choose an option</option>
+                    {isLegacySelect && (
+                      <option value={current}>{current} (previous)</option>
+                    )}
+                    {options.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    id={`entry-${field.key}`}
+                    className="input"
+                    type={
+                      field.type === 'number'
+                        ? 'number'
+                        : field.type === 'date'
+                          ? 'date'
+                          : 'text'
+                    }
+                    step={field.type === 'number' ? 'any' : undefined}
+                    value={current}
+                    onChange={(e) => setValues((v) => ({ ...v, [field.key]: e.target.value }))}
+                  />
+                )}
+              </div>
+            );
+          })}
         </div>
 
         <div>
@@ -308,7 +505,7 @@ function EntryModal({
 
         <div>
           <label className="label" htmlFor="entry-date">
-            Date
+            Entry date
           </label>
           <input
             id="entry-date"

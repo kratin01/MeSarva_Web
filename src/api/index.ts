@@ -317,6 +317,15 @@ export const subscriptionApi = {
 };
 
 /** Agents the user built themselves. `max` is the server's configured limit. */
+export interface AgentFieldPayload {
+  key?: string;
+  label: string;
+  type: string;
+  unit?: string;
+  options?: string[];
+  optionRenames?: Record<string, string>;
+}
+
 export const agentApi = {
   list: () =>
     http.get<{ agents: CustomAgent[]; max: number }>('/agents').then((r) => r.data),
@@ -325,7 +334,7 @@ export const agentApi = {
     name: string;
     description?: string;
     prompt?: string;
-    fields: { label: string; type: string; unit?: string }[];
+    fields: AgentFieldPayload[];
     icon?: string;
   }) => http.post<{ agent: CustomAgent }>('/agents', body).then((r) => r.data.agent),
 
@@ -335,23 +344,43 @@ export const agentApi = {
       name: string;
       description: string;
       prompt: string;
-      fields: { label: string; type: string; unit?: string }[];
+      fields: AgentFieldPayload[];
       icon: string;
       active: boolean;
     }>
-  ) => http.patch<{ agent: CustomAgent }>(`/agents/${id}`, body).then((r) => r.data.agent),
+  ) => http.patch<{ agent: CustomAgent; migratedEntries?: number }>(`/agents/${id}`, body).then((r) => r.data.agent),
 
   remove: (id: string) => http.delete(`/agents/${id}`).then(() => undefined),
 
-  entries: (slug: string, range: Range = 'month', offset = 0) =>
-    http
+  entries: (
+    slug: string,
+    range: Range = 'month',
+    offset = 0,
+    options?: { filters?: Record<string, string>; search?: string }
+  ) => {
+    const activeFilters = Object.fromEntries(
+      Object.entries(options?.filters ?? {}).filter(([, v]) => Boolean(v))
+    );
+    return http
       .get<{
         agent: CustomAgent;
         items: CustomEntry[];
         summary: CustomAgentSummary;
         page: PageInfo;
-      }>(`/agents/${slug}/entries`, { params: { range, offset } })
-      .then((r) => r.data),
+      }>(`/agents/${slug}/entries`, {
+        params: {
+          range,
+          offset,
+          ...(Object.keys(activeFilters).length ? { filters: JSON.stringify(activeFilters) } : {}),
+          ...(options?.search?.trim() ? { search: options.search.trim() } : {})
+        }
+      })
+      .then((r) => r.data);
+  },
+
+  /** Downloads the period as a spreadsheet. The server names the file. */
+  report: (slug: string, range: Range = 'month', name?: string) =>
+    downloadFile(`/agents/${slug}/report`, { range }, `${name || slug}.xlsx`),
 
   createEntry: (
     slug: string,
@@ -360,7 +389,13 @@ export const agentApi = {
 
   updateEntry: (
     id: string,
-    body: Partial<{ title: string; values: Record<string, number | string>; note: string; date: string }>
+    body: Partial<{
+      title: string;
+      values: Record<string, number | string | null>;
+      note: string;
+      date: string;
+      mergeValues: boolean;
+    }>
   ) => http.patch<{ entry: CustomEntry }>(`/agents/entries/${id}`, body).then((r) => r.data.entry),
 
   removeEntry: (id: string) => http.delete(`/agents/entries/${id}`).then(() => undefined)
