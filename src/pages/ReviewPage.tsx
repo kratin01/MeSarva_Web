@@ -300,6 +300,16 @@ export function ReviewPage() {
                 <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink/80">
                   {plainPunctuation(story.headline)}
                 </p>
+                {story.roast && (
+                  <div className="mt-4 max-w-2xl rounded-xl border border-expense/25 bg-expense/[0.07] px-4 py-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-expense">
+                      Reality check
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-ink/90">
+                      {plainPunctuation(story.roast)}
+                    </p>
+                  </div>
+                )}
                 {story.notice && (
                   <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted">
                     <p className="flex max-w-2xl items-start gap-2">
@@ -1317,6 +1327,7 @@ function recapText(data: MonthReview, story: ReviewStory | null, money: (value: 
   return [
     `My ${data.label}${data.isCurrent ? ' so far' : ''} on MeSarva${story ? `: ${story.persona}` : ''}`,
     story?.headline ?? '',
+    story?.roast ? `Reality check: ${story.roast}` : '',
     `Spent ${money(m.total)} across ${plural(m.transactions, 'transaction')}.`,
     m.longestNoSpend ? `Longest no-spend streak: ${plural(m.longestNoSpend.days, 'day')}.` : '',
     m.biggest ? `Biggest purchase: ${m.biggest.label}, ${money(m.biggest.amount)}.` : '',

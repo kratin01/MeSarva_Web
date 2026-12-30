@@ -642,6 +642,7 @@ export interface ReviewStory {
   source?: 'ai' | 'rules';
   persona: string;
   headline: string;
+  roast?: string;
   highlights: { title: string; text: string }[];
   nudge: string;
   notice?: string;

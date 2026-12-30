@@ -103,6 +103,7 @@ const review: MonthReview = {
 const story = {
   persona: 'The Quiet Saver',
   headline: 'You spent less than September and kept four days free of spending.',
+  roast: 'Five trips to Chai Point for INR 600: they basically owe you a loyalty mug.',
   highlights: [{ title: 'Groceries led the way', text: 'Nearly half of the month went on groceries.' }],
   nudge: 'Try one more no-spend weekend in November.',
   generatedAt: '2026-11-01T09:00:00.000Z'
@@ -127,6 +128,8 @@ it('tells the month through its numbers, moments and story', async () => {
   await screen.findByText('The Quiet Saver');
   expect(reviewApi.month).toHaveBeenCalledWith('2026-10');
   expect(screen.getByText(story.headline)).toBeTruthy();
+  expect(screen.getByText('Reality check')).toBeTruthy();
+  expect(screen.getByText(story.roast)).toBeTruthy();
   expect(screen.getByText('Down 17% on September 2026')).toBeTruthy();
   expect(screen.getByText(/Laptop stand at Desk Co/)).toBeTruthy();
   expect(screen.getByText('4 days')).toBeTruthy();
@@ -148,6 +151,7 @@ it('copies a plain recap of the month', async () => {
   await screen.findByText('Copied');
   const text = writeText.mock.calls[0][0] as string;
   expect(text).toContain('My October 2026 on MeSarva: The Quiet Saver');
+  expect(text).toContain('Reality check: Five trips to Chai Point');
   expect(text).toContain('Longest no-spend streak: 4 days.');
   expect(text).toContain('Next month: Try one more no-spend weekend');
 });
