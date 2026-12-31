@@ -20,6 +20,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { chatApi } from '@/api';
 import { errorMessage } from '@/api/http';
+import { isNativeApp } from '@/lib/native';
 
 export type VoiceState = 'idle' | 'listening' | 'transcribing';
 
@@ -156,7 +157,9 @@ export function useVoiceInput({ onText }: { onText: (text: string) => void }) {
     } catch (err) {
       setError(
         (err as Error)?.name === 'NotAllowedError'
-          ? 'Microphone access was blocked. Allow it in your browser settings.'
+          ? isNativeApp()
+            ? 'Microphone access was blocked. Allow it for MeSarva in your phone settings.'
+            : 'Microphone access was blocked. Allow it in your browser settings.'
           : 'Could not start the microphone.'
       );
       return;

@@ -204,6 +204,15 @@
     display: none;
   }
 
+  /* Respect Android/iOS notches and bottom gesture bars (0px on standard browsers). */
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
   .label {
     @apply mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted;
   }

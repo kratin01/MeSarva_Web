@@ -7,6 +7,13 @@ import { articleSlugs } from './pages/readingList';
 
 const auth = vi.hoisted(() => ({ user: null as null | { _id: string }, loading: false }));
 const statusProps = vi.hoisted(() => ({ enabled: undefined as boolean | undefined }));
+const nativeState = vi.hoisted(() => ({ native: false }));
+
+vi.mock('@/lib/native', () => ({
+  isNativeApp: () => nativeState.native,
+  hideNativeSplash: vi.fn(),
+  bindNativeBackButton: () => () => {}
+}));
 
 vi.mock('@/context/AuthContext', () => ({
   AuthProvider: ({ children }: { children: ReactNode }) => children,
@@ -47,6 +54,7 @@ beforeEach(() => {
   auth.user = null;
   auth.loading = false;
   statusProps.enabled = undefined;
+  nativeState.native = false;
 });
 afterEach(cleanup);
 
@@ -86,4 +94,11 @@ it('waits for the session check before choosing a page', () => {
   auth.loading = true;
   visit('/');
   expect(screen.getByText(/Opening MeSarva/)).toBeTruthy();
+});
+
+it('sends signed-out users directly to sign-in inside the native mobile app', async () => {
+  nativeState.native = true;
+  visit('/');
+  expect(await screen.findByText('login page')).toBeTruthy();
+  expect(screen.queryByText('Landing page')).toBeNull();
 });

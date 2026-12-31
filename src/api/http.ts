@@ -4,6 +4,11 @@
  * into a plain readable string.
  */
 import axios, { AxiosError } from 'axios';
+import {
+  DEFAULT_NATIVE_API_ORIGIN,
+  isNativeApp,
+  nativeSaveAndShareFile
+} from '@/lib/native';
 
 const TOKEN_KEY = 'saarthios.token';
 
@@ -13,7 +18,8 @@ export const tokenStore = {
   clear: () => localStorage.removeItem(TOKEN_KEY)
 };
 
-const apiRoot = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+const rawApiRoot = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+const apiRoot = rawApiRoot || (isNativeApp() ? DEFAULT_NATIVE_API_ORIGIN : '');
 export const http = axios.create({
   baseURL: apiRoot.endsWith('/api') ? apiRoot : `${apiRoot}/api`,
   timeout: 60_000
@@ -88,7 +94,12 @@ export async function downloadFile(
       timeout: 120_000
     });
     const header = String(response.headers['content-disposition'] ?? '');
-    saveBlob(response.data, /filename="?([^";]+)"?/i.exec(header)?.[1] ?? fallbackName);
+    const filename = /filename="?([^";]+)"?/i.exec(header)?.[1] ?? fallbackName;
+    if (isNativeApp()) {
+      await nativeSaveAndShareFile(response.data, filename);
+    } else {
+      saveBlob(response.data, filename);
+    }
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.data instanceof Blob) {
       try {

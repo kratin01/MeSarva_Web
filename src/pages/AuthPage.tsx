@@ -10,6 +10,7 @@ import { useStatus } from '@/context/StatusContext';
 import { GoogleButton } from '@/components/auth/GoogleButton';
 import { EyeIcon, EyeOffIcon } from '@/components/ui/Icons';
 import { Spinner } from '@/components/ui/States';
+import { isNativeApp } from '@/lib/native';
 
 type AuthStep = 'credentials' | 'verify' | 'forgot_request' | 'forgot_reset';
 
@@ -186,18 +187,26 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             ? 'One quiet place for your money, meals and investments.'
             : 'Sign in to your private space.';
 
+  const native = isNativeApp();
+
   return (
-    <div className="app-prism-canvas flex min-h-screen items-center justify-center px-4 py-10">
+    <div className="app-prism-canvas safe-top safe-bottom flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm animate-fade-up">
         <div className="mb-8 text-center">
-          <Link
-            reloadDocument
-            to="/"
-            aria-label="MeSarva home"
-            className="mx-auto mb-4 inline-flex items-center gap-2 rounded-lg text-xl font-semibold text-brand-900"
-          >
-            <BrandLogo className="w-48" />
-          </Link>
+          {native ? (
+            <div className="mx-auto mb-4 inline-flex items-center gap-2 rounded-lg text-xl font-semibold text-brand-900">
+              <BrandLogo className="w-48" />
+            </div>
+          ) : (
+            <Link
+              reloadDocument
+              to="/"
+              aria-label="MeSarva home"
+              className="mx-auto mb-4 inline-flex items-center gap-2 rounded-lg text-xl font-semibold text-brand-900"
+            >
+              <BrandLogo className="w-48" />
+            </Link>
+          )}
           <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">{heading}</h1>
           <p className="mt-1.5 text-sm text-muted">{subtitle}</p>
         </div>
@@ -552,11 +561,13 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             {isRegister ? 'Sign in' : 'Create one'}
           </Link>
         </p>
-        <p className="mt-2 text-center text-sm">
-          <Link reloadDocument to="/" className="text-muted hover:text-ink">
-            See what MeSarva does
-          </Link>
-        </p>
+        {!native && (
+          <p className="mt-2 text-center text-sm">
+            <Link reloadDocument to="/" className="text-muted hover:text-ink">
+              See what MeSarva does
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   );

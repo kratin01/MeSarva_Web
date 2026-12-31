@@ -83,7 +83,7 @@ export function AppShell() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-line/80 bg-surface/90 backdrop-blur-md
+        className={`safe-top safe-bottom fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-line/80 bg-surface/90 backdrop-blur-md
                     transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0
                     ${open ? 'translate-x-0' : '-translate-x-full'}`}
       >
@@ -167,7 +167,7 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <NoticeBanner />
 
-        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-canvas/85 px-4 py-3 backdrop-blur lg:hidden">
+        <header className="safe-top sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-canvas/85 px-4 py-3 backdrop-blur lg:hidden">
           <button
             type="button"
             onClick={() => setOpen(true)}
@@ -180,7 +180,7 @@ export function AppShell() {
           <BrandLogo className="ml-auto w-8" compact />
         </header>
 
-        <main className="min-w-0 flex-1">
+        <main className="safe-bottom min-w-0 flex-1">
           <Outlet />
         </main>
       </div>

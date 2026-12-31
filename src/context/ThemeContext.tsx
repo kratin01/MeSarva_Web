@@ -7,6 +7,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { syncNativeStatusBar } from '@/lib/native';
 
 type Theme = 'light' | 'dark';
 
@@ -40,10 +41,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     const restore = window.setTimeout(() => root.classList.remove('theme-switching'), 0);
 
-    // Keeps the mobile browser chrome in step with the page.
+    // Keeps the mobile browser chrome and native status bar in step with the page.
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#151917' : '#F6F7F4');
+      ?.setAttribute('content', theme === 'dark' ? '#091613' : '#F9FAF6');
+    void syncNativeStatusBar(theme);
 
     return () => window.clearTimeout(restore);
   }, [theme]);

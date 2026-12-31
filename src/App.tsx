@@ -1,12 +1,13 @@
 /** Routes. Everything inside <AppShell> requires a signed-in user. */
-import { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { AgentsProvider } from '@/context/AgentsContext';
 import { StatusProvider } from '@/context/StatusContext';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Loading } from '@/components/ui/States';
+import { bindNativeBackButton, hideNativeSplash, isNativeApp } from '@/lib/native';
 import { articleSlugs } from '@/pages/readingList';
 import { LandingPage } from '@/pages/LandingPage';
 
@@ -62,9 +63,29 @@ function OpeningScreen() {
 function AppRoutes() {
   const { user, loading } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const native = isNativeApp();
   const isPublicGuide = PUBLIC_GUIDE_PATHS.includes(location.pathname);
   // Skip status polling on signed-out public pages so first-time visitors and crawlers make no API call.
-  const pollStatus = Boolean(user) || (!isPublicGuide && (loading || location.pathname !== '/'));
+  const pollStatus =
+    native || Boolean(user) || (!isPublicGuide && (loading || location.pathname !== '/'));
+
+  useEffect(() => {
+    if (!loading) void hideNativeSplash();
+  }, [loading]);
+
+  useEffect(() => {
+    if (!native) return undefined;
+    return bindNativeBackButton(() => {
+      if (location.pathname === '/' || location.pathname === '/login') return false;
+      if (window.history.length > 1) {
+        navigate(-1);
+        return true;
+      }
+      navigate(user ? '/' : '/login', { replace: true });
+      return true;
+    });
+  }, [native, location.pathname, navigate, user]);
 
   return (
     <StatusProvider enabled={pollStatus}>
@@ -118,8 +139,9 @@ function RequireAuth({ children }: { children: ReactNode }) {
   if (loading) return <OpeningScreen />;
 
   if (!user) {
-    // Visitors arriving at the root should learn what the app is before being asked to sign in.
-    if (location.pathname === '/') return <LandingPage />;
+    // Visitors arriving at the web root see the public overview; inside the
+    // native mobile app, go straight to sign-in.
+    if (location.pathname === '/' && !isNativeApp()) return <LandingPage />;
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 

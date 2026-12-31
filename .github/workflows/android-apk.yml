@@ -1,0 +1,131 @@
+name: Build Android App (APK / AAB)
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: Build artifact type
+        required: true
+        default: debug-apk
+        type: choice
+        options:
+          - debug-apk
+          - release-aab
+      version_name:
+        description: App version name (e.g. 1.0.0)
+        required: false
+        default: '1.0.0'
+        type: string
+      version_code:
+        description: Monotonic Play Store versionCode integer
+        required: false
+        default: '1'
+        type: string
+  push:
+    tags:
+      - 'mobile-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Build Android (${{ github.event.inputs.build_type || 'debug-apk' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build mobile web bundle (pointing to https://mesarva.com/api)
+        env:
+          VITE_API_URL: https://mesarva.com/api
+        run: npm run build:mobile
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Prepare optional release keystore
+        id: signing
+        if: ${{ (github.event.inputs.build_type || 'debug-apk') == 'release-aab' }}
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD repository secrets to build a signed Play Store .aab."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 --decode > "${RUNNER_TEMP}/mesarva-release.keystore"
+          echo "keystore_path=${RUNNER_TEMP}/mesarva-release.keystore" >> "$GITHUB_OUTPUT"
+
+      - name: Build Debug APK
+        if: ${{ (github.event.inputs.build_type || 'debug-apk') == 'debug-apk' }}
+        env:
+          MESARVA_VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.0' }}
+          MESARVA_VERSION_CODE: ${{ github.event.inputs.version_code || '1' }}
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "${RUNNER_TEMP}/MeSarva-${MESARVA_VERSION_NAME}-debug.apk"
+          echo "### Debug APK built" >> "$GITHUB_STEP_SUMMARY"
+          echo "SHA-1 fingerprint for Google Cloud Android OAuth client (debug builds):" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          keytool -printcert -jarfile "${RUNNER_TEMP}/MeSarva-${MESARVA_VERSION_NAME}-debug.apk" | grep -E "SHA1:|SHA256:" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build Signed Release AAB & APK (Play Store)
+        if: ${{ (github.event.inputs.build_type || 'debug-apk') == 'release-aab' }}
+        env:
+          MESARVA_VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.0' }}
+          MESARVA_VERSION_CODE: ${{ github.event.inputs.version_code || '1' }}
+          MESARVA_KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
+          MESARVA_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          MESARVA_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          MESARVA_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew bundleRelease assembleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab "${RUNNER_TEMP}/MeSarva-${MESARVA_VERSION_NAME}-release.aab"
+          cp app/build/outputs/apk/release/app-release.apk "${RUNNER_TEMP}/MeSarva-${MESARVA_VERSION_NAME}-release.apk"
+          echo "### Signed Play Store Release built" >> "$GITHUB_STEP_SUMMARY"
+          echo "Upload key SHA-1 fingerprint:" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          keytool -printcert -jarfile "${RUNNER_TEMP}/MeSarva-${MESARVA_VERSION_NAME}-release.apk" | grep -E "SHA1:|SHA256:" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Debug APK artifact
+        if: ${{ (github.event.inputs.build_type || 'debug-apk') == 'debug-apk' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeSarva-debug-apk
+          path: ${{ runner.temp }}/MeSarva-*-debug.apk
+          retention-days: 30
+
+      - name: Upload Release AAB & APK artifacts
+        if: ${{ (github.event.inputs.build_type || 'debug-apk') == 'release-aab' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeSarva-release-bundle
+          path: |
+            ${{ runner.temp }}/MeSarva-*-release.aab
+            ${{ runner.temp }}/MeSarva-*-release.apk
+          retention-days: 30

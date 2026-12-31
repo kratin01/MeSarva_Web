@@ -1,13 +1,14 @@
 /**
  * The "Continue with Google" button.
  *
- * Google's script is loaded on demand — only visitors who reach the sign-in
- * page ever download it, and nothing loads at all when Google sign-in is off.
- *
- * The button itself is rendered by Google. Their branding rules require it, and
- * it keeps us out of the business of handling passwords or popups.
+ * - On Web: loads Google Identity Services on demand and lets Google render
+ *   the branded button.
+ * - On Native (Android/iOS Capacitor): Google blocks web GSI inside WebViews,
+ *   so we trigger native Google Sign-In via Credential Manager / iOS SDK and
+ *   pass the resulting ID token to the exact same backend endpoint.
  */
 import { useEffect, useRef, useState } from 'react';
+import { isNativeApp, nativeGoogleSignIn } from '@/lib/native';
 
 const SCRIPT_ID = 'google-identity-services';
 const SCRIPT_SRC = 'https://accounts.google.com/gsi/client';
@@ -46,15 +47,41 @@ interface GoogleButtonProps {
   disabled?: boolean;
 }
 
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.89Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3.02c-1.07.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.12A12 12 0 0 0 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.27 14.26A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.55.37-2.26V6.62H1.27a12 12 0 0 0 0 10.76l4-3.12Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.62l4 3.12c.95-2.85 3.6-4.97 6.73-4.97Z"
+      />
+    </svg>
+  );
+}
+
 export function GoogleButton({ clientId, onCredential, onError, disabled }: GoogleButtonProps) {
+  const native = isNativeApp();
   const containerRef = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(native);
+  const [signingIn, setSigningIn] = useState(false);
 
   // Keeps the latest callbacks without re-rendering Google's button.
   const handlers = useRef({ onCredential, onError });
   handlers.current = { onCredential, onError };
 
   useEffect(() => {
+    if (native) return undefined;
     let cancelled = false;
 
     loadGoogleScript()
@@ -93,7 +120,38 @@ export function GoogleButton({ clientId, onCredential, onError, disabled }: Goog
     return () => {
       cancelled = true;
     };
-  }, [clientId]);
+  }, [clientId, native]);
+
+  if (native) {
+    const startNativeGoogle = async () => {
+      setSigningIn(true);
+      try {
+        const idToken = await nativeGoogleSignIn(clientId);
+        handlers.current.onCredential(idToken);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : '';
+        if (!/cancel/i.test(message)) {
+          handlers.current.onError(
+            message || 'Could not sign in with Google. Please try email and password.'
+          );
+        }
+      } finally {
+        setSigningIn(false);
+      }
+    };
+
+    return (
+      <button
+        type="button"
+        disabled={disabled || signingIn}
+        onClick={() => void startNativeGoogle()}
+        className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-line bg-surface px-4 text-sm font-medium text-ink shadow-sm transition hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <GoogleMark />
+        <span>{signingIn ? 'Connecting to Google...' : 'Continue with Google'}</span>
+      </button>
+    );
+  }
 
   return (
     <div className="relative">
