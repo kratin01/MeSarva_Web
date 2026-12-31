@@ -26,7 +26,7 @@ on:
       - 'mobile-v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -37,6 +37,17 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" == mobile-v* ]]; then
+            V="${GITHUB_REF_NAME#mobile-v}"
+          else
+            V="${{ github.event.inputs.version_name || '1.0.0' }}"
+          fi
+          echo "name=${V}" >> "$GITHUB_OUTPUT"
+          echo "code=${{ github.event.inputs.version_code || '1' }}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
@@ -78,24 +89,24 @@ jobs:
       - name: Build Debug APK
         if: ${{ (github.event.inputs.build_type || 'debug-apk') == 'debug-apk' }}
         env:
-          MESARVA_VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.0' }}
-          MESARVA_VERSION_CODE: ${{ github.event.inputs.version_code || '1' }}
+          MESARVA_VERSION_NAME: ${{ steps.ver.outputs.name }}
+          MESARVA_VERSION_CODE: ${{ steps.ver.outputs.code }}
         run: |
           chmod +x android/gradlew
           cd android
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk "${RUNNER_TEMP}/MeSarva-${MESARVA_VERSION_NAME}-debug.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "${RUNNER_TEMP}/MeSarva-${MESARVA_VERSION_NAME}.apk"
           echo "### Debug APK built" >> "$GITHUB_STEP_SUMMARY"
           echo "SHA-1 fingerprint for Google Cloud Android OAuth client (debug builds):" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          keytool -printcert -jarfile "${RUNNER_TEMP}/MeSarva-${MESARVA_VERSION_NAME}-debug.apk" | grep -E "SHA1:|SHA256:" || true
+          keytool -printcert -jarfile "${RUNNER_TEMP}/MeSarva-${MESARVA_VERSION_NAME}.apk" | grep -E "SHA1:|SHA256:" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build Signed Release AAB & APK (Play Store)
         if: ${{ (github.event.inputs.build_type || 'debug-apk') == 'release-aab' }}
         env:
-          MESARVA_VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.0' }}
-          MESARVA_VERSION_CODE: ${{ github.event.inputs.version_code || '1' }}
+          MESARVA_VERSION_NAME: ${{ steps.ver.outputs.name }}
+          MESARVA_VERSION_CODE: ${{ steps.ver.outputs.code }}
           MESARVA_KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
           MESARVA_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           MESARVA_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -117,7 +128,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: MeSarva-debug-apk
-          path: ${{ runner.temp }}/MeSarva-*-debug.apk
+          path: ${{ runner.temp }}/MeSarva-*.apk
           retention-days: 30
 
       - name: Upload Release AAB & APK artifacts
@@ -129,3 +140,19 @@ jobs:
             ${{ runner.temp }}/MeSarva-*-release.aab
             ${{ runner.temp }}/MeSarva-*-release.apk
           retention-days: 30
+
+      - name: Publish shareable GitHub Release (on mobile-v* tags)
+        if: ${{ github.ref_type == 'tag' && startsWith(github.ref_name, 'mobile-v') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION_NAME: ${{ steps.ver.outputs.name }}
+        run: |
+          APK="${RUNNER_TEMP}/MeSarva-${VERSION_NAME}.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" \
+              --title "MeSarva Android v${VERSION_NAME}" \
+              --notes "Direct-install Android APK for MeSarva (https://mesarva.com). Download the .apk file on your Android phone and tap to install."
+          fi
