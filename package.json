@@ -10,6 +10,7 @@
         "build:mobile": "node scripts/build-mobile.mjs",
         "mobile:sync": "npm run build:mobile && npx cap sync",
         "mobile:android": "npm run build:mobile && npx cap sync android",
+        "mobile:run": "powershell -ExecutionPolicy Bypass -File scripts/run-android-emulator.ps1",
         "preview": "vite preview",
         "typecheck": "tsc --noEmit",
         "test": "vitest run"
