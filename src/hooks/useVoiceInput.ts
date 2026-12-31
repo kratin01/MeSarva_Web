@@ -1,19 +1,14 @@
 /**
  * Speaking instead of typing.
  *
- * Both engines run at once, and they do different jobs:
- *
- * - The browser's `SpeechRecognition` streams words while you talk, so there is
- *   something on screen immediately. It is only a preview. Its `en-IN` model
- *   mangles code-switched speech — "aaj maine" comes back as "Aa Mane" — so its
- *   text is never what gets used.
- * - Meanwhile the clip is recorded and sent to the server, which transcribes it
- *   with the configured AI provider. That costs a second or two and is far
- *   better at a sentence that changes language halfway through.
- *
- * The server's answer wins. If it cannot answer — no provider, no network, a
- * provider with no audio support — whatever the browser heard is used instead,
- * so pressing the button always produces something.
+ * Supports two engines:
+ * - **On-device private voice (TinyASR WebAssembly, default):** runs 100%
+ *   locally inside a Web Worker on the user's phone or browser. Streams live
+ *   words while speaking, runs a punctuated second pass on Stop, spends zero
+ *   EC2/API quota, and never uploads raw audio.
+ * - **Cloud AI voice (fallback / optional):** records audio and transcribes via
+ *   the server's configured AI provider (Gemini / Groq / OpenAI Whisper), with
+ *   browser `SpeechRecognition` as live preview and offline fallback.
  *
  * Nothing is ever sent on its own; the text lands in the message box to be read.
  */
@@ -21,10 +16,24 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { chatApi } from '@/api';
 import { errorMessage } from '@/api/http';
 import { isNativeApp } from '@/lib/native';
+import {
+  isTinyAsrSupported,
+  startTinyAsrSession,
+  type TinyAsrDownloadProgress,
+  type TinyAsrSessionHandle
+} from '@/lib/tinyAsr';
+import {
+  getVoiceLanguage,
+  getVoiceMode,
+  setVoiceLanguage,
+  setVoiceMode,
+  subscribeVoicePrefs,
+  type VoiceMode
+} from '@/lib/voicePrefs';
 
-export type VoiceState = 'idle' | 'listening' | 'transcribing';
+export type VoiceState = 'idle' | 'downloading' | 'listening' | 'transcribing';
 
-/** Closest preset for Hinglish: Indian-accented English with Hindi loanwords. */
+/** Closest preset for Hinglish in browser SpeechRecognition preview. */
 const LANG = 'en-IN';
 
 /** Below this there is no speech in the clip, only the click of the button. */
@@ -62,22 +71,52 @@ export function useVoiceInput({ onText }: { onText: (text: string) => void }) {
   const [state, setState] = useState<VoiceState>('idle');
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState('');
+  const [downloadProgress, setDownloadProgress] = useState<TinyAsrDownloadProgress | null>(null);
+  const [mode, setModeState] = useState<VoiceMode>(() => getVoiceMode());
+  const [lang, setLangState] = useState<string>(() => getVoiceLanguage());
+
+  const localSupported = isTinyAsrSupported();
+  const effectiveMode: VoiceMode = mode === 'local' && localSupported ? 'local' : 'cloud';
 
   const recogniser = useRef<Recogniser | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const stream = useRef<MediaStream | null>(null);
+  const localSession = useRef<TinyAsrSessionHandle | null>(null);
+  const cancelled = useRef(false);
   const chunks = useRef<Blob[]>([]);
   /** What the browser heard, kept only in case the server cannot answer. */
   const heard = useRef('');
   /** Distinguishes "the user pressed stop" from "the engine gave up". */
   const wanted = useRef(false);
 
-  const supported = canRecord() || Boolean(SpeechRecognitionCtor());
+  const supported = localSupported || canRecord() || Boolean(SpeechRecognitionCtor());
+
+  useEffect(
+    () =>
+      subscribeVoicePrefs(() => {
+        setModeState(getVoiceMode());
+        setLangState(getVoiceLanguage());
+      }),
+    []
+  );
+
+  const setMode = useCallback((next: VoiceMode) => {
+    setVoiceMode(next);
+    setModeState(next);
+    setError(null);
+  }, []);
+
+  const setLang = useCallback((next: string) => {
+    setVoiceLanguage(next);
+    setLangState(next);
+    setError(null);
+  }, []);
 
   const reset = useCallback(() => {
     wanted.current = false;
     heard.current = '';
     setPreview('');
+    setDownloadProgress(null);
     setState('idle');
   }, []);
 
@@ -86,7 +125,7 @@ export function useVoiceInput({ onText }: { onText: (text: string) => void }) {
     stream.current = null;
   }, []);
 
-  /** The preview engine. Its transcript is a fallback, never the answer. */
+  /** The preview engine for cloud mode. Its transcript is a fallback, never the answer. */
   const startPreview = useCallback(() => {
     const Ctor = SpeechRecognitionCtor();
     if (!Ctor) return;
@@ -96,7 +135,7 @@ export function useVoiceInput({ onText }: { onText: (text: string) => void }) {
       engine.lang = LANG;
       engine.interimResults = true;
       engine.maxAlternatives = 1;
-      // Ignored on Android Chrome, which stops at every pause — the restart in
+      // Ignored on Android Chrome, which stops at every pause - the restart in
       // `onend` is what actually keeps it running there.
       engine.continuous = true;
 
@@ -112,8 +151,6 @@ export function useVoiceInput({ onText }: { onText: (text: string) => void }) {
         setPreview(`${heard.current} ${pending}`.trim());
       };
 
-      // A failing preview is not worth a message — the recording is the thing
-      // that matters and it is still running.
       engine.onerror = () => {};
 
       engine.onend = () => {
@@ -132,13 +169,7 @@ export function useVoiceInput({ onText }: { onText: (text: string) => void }) {
     }
   }, []);
 
-  const start = useCallback(async () => {
-    if (state !== 'idle') return;
-    setError(null);
-    heard.current = '';
-    setPreview('');
-
-    // Without microphone access the browser engine is the only option left.
+  const startCloud = useCallback(async () => {
     if (!canRecord()) {
       if (!SpeechRecognitionCtor()) {
         setError('This browser cannot record audio. Type your message instead.');
@@ -195,8 +226,6 @@ export function useVoiceInput({ onText }: { onText: (text: string) => void }) {
         else if (fallback) onText(fallback);
         else setError('That came through silent. Try again.');
       } catch (err) {
-        // The browser already heard something usable, so use it rather than
-        // making the user say the whole thing over again.
         if (fallback) onText(fallback);
         else setError(errorMessage(err, 'Could not transcribe that. Try typing instead.'));
       } finally {
@@ -209,30 +238,119 @@ export function useVoiceInput({ onText }: { onText: (text: string) => void }) {
     setState('listening');
     engine.start();
     startPreview();
-  }, [releaseMic, reset, startPreview, state]);
+  }, [onText, releaseMic, reset, startPreview]);
+
+  const startLocal = useCallback(async () => {
+    cancelled.current = false;
+    setState('downloading');
+    setDownloadProgress(null);
+
+    try {
+      const handle = await startTinyAsrSession({
+        lang,
+        onProgress: (progress) => {
+          if (!cancelled.current) setDownloadProgress(progress);
+        },
+        onPartial: (text) => {
+          if (!cancelled.current) setPreview(text);
+        },
+        onError: (msg) => {
+          if (!cancelled.current) setError(msg);
+        }
+      });
+
+      if (cancelled.current) {
+        handle.abort();
+        reset();
+        return;
+      }
+
+      localSession.current = handle;
+      setDownloadProgress(null);
+      setState('listening');
+    } catch (err) {
+      if (cancelled.current) {
+        reset();
+        return;
+      }
+      const errName = (err as Error)?.name;
+      if (errName === 'NotAllowedError') {
+        reset();
+        setError(
+          isNativeApp()
+            ? 'Microphone access was blocked. Allow it for MeSarva in your phone settings.'
+            : 'Microphone access was blocked. Allow it in your browser settings.'
+        );
+        return;
+      }
+      // If on-device WASM or CDN download fails, fall back smoothly to cloud voice.
+      reset();
+      setError('On-device voice could not start, switching to cloud voice.');
+      await startCloud();
+    }
+  }, [lang, reset, startCloud]);
+
+  const start = useCallback(async () => {
+    if (state !== 'idle') return;
+    setError(null);
+    heard.current = '';
+    setPreview('');
+    if (effectiveMode === 'local') {
+      await startLocal();
+    } else {
+      await startCloud();
+    }
+  }, [effectiveMode, startCloud, startLocal, state]);
 
   const stop = useCallback(() => {
+    if (state === 'downloading') {
+      cancelled.current = true;
+      reset();
+      return;
+    }
+
+    if (localSession.current) {
+      const handle = localSession.current;
+      localSession.current = null;
+      setState('transcribing');
+      void handle
+        .stop()
+        .then((finalText) => {
+          const clean = finalText.trim();
+          if (clean) onText(clean);
+          else setError('That came through silent. Try again.');
+        })
+        .catch(() => {
+          setError('Could not finish on-device transcription. Try again.');
+        })
+        .finally(() => {
+          reset();
+        });
+      return;
+    }
+
     wanted.current = false;
     recogniser.current?.stop();
     recogniser.current = null;
 
     if (recorder.current?.state === 'recording') {
-      // `onstop` takes it from here, including the transcription request.
       recorder.current.stop();
       recorder.current = null;
       return;
     }
 
-    // Preview-only mode: what the browser heard is all there is.
     const fallback = heard.current.trim();
     if (fallback) onText(fallback);
     reset();
-  }, [onText, reset]);
+  }, [onText, reset, state]);
 
   // Leaving the page mid-sentence must not leave the microphone open.
   useEffect(
     () => () => {
+      cancelled.current = true;
       wanted.current = false;
+      localSession.current?.abort();
+      localSession.current = null;
       recogniser.current?.abort();
       if (recorder.current?.state === 'recording') recorder.current.stop();
       stream.current?.getTracks().forEach((track) => track.stop());
@@ -242,7 +360,14 @@ export function useVoiceInput({ onText }: { onText: (text: string) => void }) {
 
   return {
     supported,
+    localSupported,
+    mode: effectiveMode,
+    lang,
+    setMode,
+    setLang,
     state,
+    downloading: state === 'downloading',
+    downloadProgress,
     listening: state === 'listening',
     busy: state === 'transcribing',
     preview,

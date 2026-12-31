@@ -7,6 +7,7 @@ import { Page, PageHeader } from '@/components/layout/Page';
 import { Card } from '@/components/ui/Card';
 import { AiProviderCard } from '@/components/settings/AiProviderCard';
 import { CustomAgentsCard } from '@/components/settings/CustomAgentsCard';
+import { VoiceCard } from '@/components/settings/VoiceCard';
 import { Spinner } from '@/components/ui/States';
 import { currencySymbol } from '@/lib/format';
 
@@ -168,6 +169,8 @@ export function SettingsPage() {
 
         <div className="space-y-4">
           <AiProviderCard />
+
+          <VoiceCard />
 
           <CustomAgentsCard />
 
