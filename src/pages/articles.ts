@@ -64,13 +64,14 @@ export const articles: Record<ArticleSlug, Article> = {
     next: ['voice-expense-tracker', 'how-it-works']
   },
   'voice-expense-tracker': {
-    title: 'Voice expense tracker | Log spending by voice in MeSarva',
-    description: 'Record an expense by voice in MeSarva. Learn what to say for two purchases, a shared bill or a cash payment, and how to check the saved amounts.',
+    title: 'Voice expense tracker | Private on-device voice | MeSarva',
+    description: 'Log expenses by voice in MeSarva with private on-device speech recognition or cloud voice. Dictate multiple purchases in English, Hindi or Hinglish.',
     heading: 'Say what you spent while you still remember',
     example: 'Paid ₹85 for the bus and ₹45 for coffee this morning.',
     caption: 'Two purchases should add up to ₹130. Check the bus fare and coffee separately in Expenses.',
     sections: [
       ['Record in Assistant', 'Open Assistant, tap the microphone and allow microphone access if you want to dictate. Say the amount next to the purchase. If you are on a noisy train, the same sentence works as a typed message.'],
+      ['Use private on-device voice or cloud voice', 'Switch the voice pill beside the microphone to Local to transcribe speech directly inside your browser without sending audio to an external server. After a one-time language download cached on your device, on-device voice works for English, Hindi with mixed English words and 12 other languages. You can switch back to Cloud voice anytime in Assistant or Settings.'],
       ['Make a split bill unambiguous', 'If four friends split a ₹1,200 dinner equally, try “My share of dinner was ₹300”. Giving only your share avoids recording the whole table’s spend in your personal total.'],
       ['Check similar sounding numbers', 'Open Expenses after recording. Look for easy mix-ups such as fifteen and fifty. Edit the existing row if an amount is wrong. Repeating the entire voice message could record the purchase twice.']
     ],
