@@ -37,18 +37,31 @@ if (-not $SkipBuild) {
 }
 
 # Boot the Pixel emulator if not already running
-$running = (& $adb devices) -match '^emulator-\d+\s+device'
+$prevPref = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+$running = (& $adb devices 2>$null) -match '^emulator-\d+\s+device'
 if (-not $running) {
   Write-Host "Starting official Google Android Emulator ($AvdName)..."
   Start-Process -FilePath $emulator -ArgumentList @('-avd', $AvdName, '-gpu', 'auto', '-no-boot-anim')
-  & $adb wait-for-device | Out-Null
   Write-Host 'Waiting for Android to finish booting...'
-  for ($i = 0; $i -lt 90; $i++) {
-    $booted = (& $adb shell getprop sys.boot_completed 2>$null)
-    if ("$booted".Trim() -eq '1') { break }
+  for ($i = 0; $i -lt 120; $i++) {
+    $state = ((& $adb get-state 2>$null) -join '').Trim()
+    if ($state -eq 'device') {
+      $booted = ((& $adb shell getprop sys.boot_completed 2>$null) -join '').Trim()
+      if ($booted -eq '1') { break }
+    }
     Start-Sleep -Seconds 2
   }
 }
+$ErrorActionPreference = $prevPref
+
+$finalState = ((& $adb get-state 2>$null) -join '').Trim()
+if ($finalState -ne 'device') {
+  throw 'Emulator did not finish booting in time. Check the emulator window and re-run with -SkipBuild.'
+}
+
+# Brief pause so Package Manager is ready right after sys.boot_completed=1
+Start-Sleep -Seconds 3
 
 Write-Host "Installing $apkPath..."
 & $adb install -r $apkPath
